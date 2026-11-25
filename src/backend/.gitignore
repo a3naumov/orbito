@@ -1,0 +1,16 @@
+# Local environment and Composer credentials
+.env
+.env.*
+!.env.example
+/auth.json
+
+# Composer dependencies
+/vendor/
+
+# Laravel runtime files
+/storage/
+/public/storage
+*.log
+
+# macOS
+.DS_Store
