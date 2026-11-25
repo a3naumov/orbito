@@ -1,0 +1,29 @@
+{
+    "name": "orbito-frontend",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "format": "oxfmt --write src vite.config.ts",
+        "format:check": "oxfmt --check src vite.config.ts",
+        "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
+        "lint": "oxlint --type-aware --deny-warnings src vite.config.ts",
+        "build": "npm run typecheck && npm run lint && vite build"
+    },
+    "dependencies": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.10",
+        "@types/react": "19.3.2",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.0",
+        "oxfmt": "0.80.0",
+        "oxlint": "1.95.0",
+        "oxlint-tsgolint": "7.0.2008",
+        "typescript": "7.0.2",
+        "vite": "8.3.8"
+    }
+}

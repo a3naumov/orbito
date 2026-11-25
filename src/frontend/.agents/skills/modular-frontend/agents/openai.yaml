@@ -1,0 +1,4 @@
+interface:
+  display_name: "Modular Frontend"
+  short_description: "Independent frontend modules with explicit public APIs"
+  default_prompt: "Use $modular-frontend to add or refactor a frontend module with an explicit public API and wire its integrations through application composition."
