@@ -1,0 +1,116 @@
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "127.0.0.1:${SERVICE_CADDY_PORT:-80}:80"
+    volumes:
+      - type: bind
+        source: ./docker/caddy/Caddyfile.dev
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: true
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - frontend
+
+  backend:
+    build:
+      target: dev
+    env_file:
+      - path: ./src/backend/.env.dev
+        required: true
+      - path: ./src/backend/.env.dev.local
+        required: false
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:${SERVICE_BACKEND_PORT:-8080}:8000"
+    develop:
+      watch:
+        - action: sync
+          path: ./src/backend
+          target: /app
+          initial_sync: true
+          # Match source paths so directory events at the watch root cannot copy vendor.
+          include:
+            - app/
+            - bin/
+            - bootstrap/*.php
+            - config/
+            - database/
+            - lang/
+            - public/
+            - resources/
+            - routes/
+          ignore:
+            - .agents/
+            - bootstrap/cache/
+            - composer.json
+            - composer.lock
+            - storage/
+            - vendor/
+        - action: rebuild
+          path: ./src/backend/composer.json
+        - action: rebuild
+          path: ./src/backend/composer.lock
+        - action: rebuild
+          path: ./docker/backend
+
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: ../../docker/frontend/Dockerfile
+      target: dev
+    restart: unless-stopped
+    env_file:
+      - path: ./src/frontend/.env.example
+        required: true
+      - path: ./src/frontend/.env
+        required: false
+    ports:
+      - "127.0.0.1:${SERVICE_FRONTEND_PORT:-5173}:5173"
+    networks:
+      - frontend
+    develop:
+      watch:
+        - action: sync
+          path: ./src/frontend
+          target: /app
+          initial_sync: true
+          # Keep the container's Linux node_modules when host installs replace that directory.
+          include:
+            - .oxfmtrc.json
+            - .oxlintrc.json
+            - index.html
+            - public/
+            - src/
+            - tsconfig*.json
+            - vite.config.*
+          ignore:
+            - .agents/
+            - node_modules/
+            - package.json
+            - package-lock.json
+        - action: rebuild
+          path: ./src/frontend/package.json
+        - action: rebuild
+          path: ./src/frontend/package-lock.json
+        - action: rebuild
+          path: ./docker/frontend
+
+  postgres:
+    ports:
+      - "127.0.0.1:${SERVICE_POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${SERVICE_REDIS_PORT:-6379}:6379"
+
+networks:
+  frontend:
+    name: ${COMPOSE_PROJECT_NAME}_frontend
+    driver: bridge

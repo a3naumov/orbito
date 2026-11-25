@@ -1,0 +1,34 @@
+{
+	auto_https disable_redirects
+}
+
+http://{$CADDY_DOMAIN} {
+	# Redirect to the HTTPS port published on the host.
+	redir https://{$CADDY_DOMAIN}:{$CADDY_HTTPS_PORT:443}{uri} 308
+}
+
+https://{$CADDY_DOMAIN} {
+	# Advertise the host's UDP port for HTTP/3.
+	header >Alt-Svc `h3=":443"` `h3=":{$CADDY_HTTPS_PORT:443}"`
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		encode zstd gzip
+
+		handle /assets/* {
+			# Serve built assets and return 404 when a file is missing.
+			file_server
+		}
+
+		handle {
+			try_files {path} /index.html
+			# Serve the requested file or the React entry point for client-side routes.
+			file_server
+		}
+	}
+}

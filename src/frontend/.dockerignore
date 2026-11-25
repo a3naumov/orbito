@@ -1,0 +1,21 @@
+# Allow application sources, npm manifests, and build configuration.
+**
+!index.html
+!package.json
+!package-lock.json
+!tsconfig*.json
+!vite.config.*
+!public/**
+!src/**
+
+# Hidden files and frontend tool configuration
+**/.*
+!.oxfmtrc.json
+!.oxlintrc.json
+
+# Local credentials, dependencies, and build output
+**/auth.json
+**/vendor
+**/node_modules
+**/dist
+**/*.log

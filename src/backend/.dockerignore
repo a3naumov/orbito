@@ -1,0 +1,27 @@
+# Allow Laravel source files and Composer manifests.
+**
+!composer.json
+!composer.lock
+!app/**
+!bin/**
+!bootstrap/**
+!config/**
+!database/**
+!lang/**
+!public/**
+!resources/**
+!routes/**
+
+# Hidden files and the Laravel cache directory placeholder
+**/.*
+!bootstrap/cache/.gitignore
+
+# Local credentials, dependencies, and runtime files
+**/auth.json
+**/vendor
+**/node_modules
+**/dist
+**/*.log
+bootstrap/cache/*.php
+database/*.sqlite*
+public/storage

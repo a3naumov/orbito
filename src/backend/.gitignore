@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!.env.dev
+!.env.prod
 /auth.json
 
 # Composer dependencies

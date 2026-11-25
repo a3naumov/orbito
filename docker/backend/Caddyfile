@@ -1,0 +1,11 @@
+{
+	# Disable Caddy's configuration API in the development backend.
+	admin off
+	auto_https off
+	frankenphp
+}
+
+:8000 {
+	root * /app/public
+	php_server
+}

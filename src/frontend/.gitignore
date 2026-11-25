@@ -1,0 +1,6 @@
+# Local environment
+/.env
+
+# Dependencies and build output
+/node_modules/
+/dist/
