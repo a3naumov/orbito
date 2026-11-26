@@ -12,7 +12,7 @@ services:
           create_host_path: true
     depends_on:
       frontend:
-        condition: service_healthy
+        condition: service_started
     networks:
       - frontend
 
