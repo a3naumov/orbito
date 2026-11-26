@@ -1,0 +1,33 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build backend development image
+        # The backend Dockerfile uses COPY --parents.
+        run: >-
+          docker compose --env-file .env.example
+          -f compose.yaml -f compose.dev.yaml
+          build --build-arg BUILDKIT_SYNTAX=docker/dockerfile:1.20 backend
+
+      - name: Run PHPStan
+        run: >-
+          docker compose --env-file .env.example
+          -f compose.yaml -f compose.dev.yaml
+          run --rm --no-deps -T backend composer analyse -- --no-progress
