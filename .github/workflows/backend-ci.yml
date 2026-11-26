@@ -19,15 +19,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build backend development image
+      - name: Build backend CI image
         # The backend Dockerfile uses COPY --parents.
         run: >-
-          docker compose --env-file .env.example
-          -f compose.yaml -f compose.dev.yaml
-          build --build-arg BUILDKIT_SYNTAX=docker/dockerfile:1.20 backend
+          docker buildx build --load
+          --file docker/backend/Dockerfile
+          --target ci
+          --build-arg BUILDKIT_SYNTAX=docker/dockerfile:1.20
+          --tag orbito-backend-ci
+          ./src/backend
 
       - name: Run PHPStan
-        run: >-
-          docker compose --env-file .env.example
-          -f compose.yaml -f compose.dev.yaml
-          run --rm --no-deps -T backend composer analyse -- --no-progress
+        run: docker run --rm orbito-backend-ci composer analyse -- --no-progress

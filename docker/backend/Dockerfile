@@ -42,7 +42,7 @@ HEALTHCHECK NONE
 EXPOSE 8000
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
 
-FROM base AS production
+FROM base AS production-runtime
 
 RUN install-php-extensions opcache \
     && printf '%s\n' \
@@ -58,3 +58,9 @@ RUN composer dump-autoload --no-dev --no-interaction --optimize
 
 EXPOSE 8000
 CMD ["php", "bin/artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000"]
+
+FROM production-runtime AS ci
+
+RUN composer install --no-interaction --no-progress --no-scripts --prefer-dist --optimize-autoloader
+
+FROM production-runtime AS production
