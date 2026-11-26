@@ -60,6 +60,7 @@ services:
           path: ./docker/backend
 
   frontend:
+    container_name: ${COMPOSE_PROJECT_NAME}-frontend
     build:
       context: ./src/frontend
       dockerfile: ../../docker/frontend/Dockerfile
