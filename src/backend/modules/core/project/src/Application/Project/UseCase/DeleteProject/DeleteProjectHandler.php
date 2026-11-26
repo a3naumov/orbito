@@ -14,6 +14,9 @@ final readonly class DeleteProjectHandler
     ) {
     }
 
+    /**
+     * @throws ProjectNotFound
+     */
     public function handle(DeleteProjectCommand $command): void
     {
         if (!$this->projects->delete(id: $command->id)) {

@@ -43,6 +43,7 @@ services:
             - database/
             - lang/
             - modules/
+            - phpstan.neon
             - public/
             - resources/
             - routes/

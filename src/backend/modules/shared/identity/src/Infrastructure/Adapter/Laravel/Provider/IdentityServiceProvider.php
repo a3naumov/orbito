@@ -10,6 +10,9 @@ use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServic
 
 final class IdentityServiceProvider extends ModuleServiceProvider
 {
+    /**
+     * @var array<class-string, class-string>
+     */
     public array $bindings = [
         UuidGenerator::class => RamseyUuidGenerator::class,
     ];

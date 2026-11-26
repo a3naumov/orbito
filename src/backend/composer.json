@@ -16,6 +16,7 @@
         }
     },
     "scripts": {
+        "analyse": "@php vendor/bin/phpstan analyse",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php bin/artisan package:discover --ansi"
@@ -49,5 +50,8 @@
                 "reference": "config"
             }
         }
-    ]
+    ],
+    "require-dev": {
+        "phpstan/phpstan": "^2.3"
+    }
 }

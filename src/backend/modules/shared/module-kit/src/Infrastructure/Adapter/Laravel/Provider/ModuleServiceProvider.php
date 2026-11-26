@@ -4,33 +4,44 @@ declare(strict_types=1);
 
 namespace Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider;
 
+use Exception;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Support\ServiceProvider;
-use LogicException;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\ExceptionMapper;
+use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\ModuleConfigurationException;
 use ReflectionClass;
 
 abstract class ModuleServiceProvider extends ServiceProvider
 {
     /**
-     * @var string|array<array-key, string>|null
+     * Array entries are validated as paths before loading.
+     *
+     * @var string|array<array-key, mixed>|null
      */
     protected string|array|null $routes = 'routes/api.php';
 
     protected ?string $migrations = 'database/migrations';
 
     /**
-     * @var list<class-string<ExceptionMapper<*>>>
+     * Each class must resolve to an ExceptionMapper through the container.
+     *
+     * @var list<class-string>
      */
     protected array $exceptionMappers = [];
 
+    /**
+     * @throws ModuleConfigurationException
+     */
     public function boot(): void
     {
         $this->loadModuleResources();
     }
 
+    /**
+     * @throws ModuleConfigurationException
+     */
     protected function loadModuleResources(): void
     {
         $modulePath = $this->getModulePath();
@@ -40,23 +51,29 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->loadModuleExceptionMappers();
     }
 
+    /**
+     * @throws ModuleConfigurationException
+     */
     protected function getModulePath(): string
     {
         $providerPath = new ReflectionClass($this)->getFileName();
 
         if ($providerPath === false) {
-            throw new LogicException('Cannot determine the package root for '.static::class.'.');
+            throw new ModuleConfigurationException(message: 'Cannot determine the package root for '.static::class.'.');
         }
 
         // The provider lives under src/Infrastructure/Adapter/Laravel/Provider.
         return dirname($providerPath, 6);
     }
 
+    /**
+     * @throws ModuleConfigurationException If a route path is not a string.
+     */
     protected function loadModuleRoutes(string $modulePath): void
     {
         foreach ((array) $this->routes as $route) {
             if (!is_string($route)) {
-                throw new LogicException(static::class.'::$routes must contain only string paths.');
+                throw new ModuleConfigurationException(message: static::class.'::$routes must contain only string paths.');
             }
 
             $routesPath = $modulePath.'/'.$route;
@@ -80,6 +97,9 @@ abstract class ModuleServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * @throws ModuleConfigurationException
+     */
     protected function loadModuleExceptionMappers(): void
     {
         if ($this->exceptionMappers === []) {
@@ -92,13 +112,22 @@ abstract class ModuleServiceProvider extends ServiceProvider
             ExceptionHandler::class,
             static function (Handler $handler, Container $app) use ($mapperClasses): void {
                 foreach ($mapperClasses as $mapperClass) {
-                    $mapper = $app->make($mapperClass);
+                    try {
+                        $mapper = $app->make($mapperClass);
 
-                    if (!$mapper instanceof ExceptionMapper) {
-                        throw new LogicException($mapperClass.' must implement '.ExceptionMapper::class.'.');
+                        if ($mapper instanceof ExceptionMapper) {
+                            $handler->map($mapper->mapping());
+
+                            continue;
+                        }
+                    } catch (Exception $exception) {
+                        throw new ModuleConfigurationException(
+                            message: 'Could not register exception mapper '.$mapperClass.'.',
+                            previous: $exception,
+                        );
                     }
 
-                    $handler->map($mapper->mapping());
+                    throw new ModuleConfigurationException(message: $mapperClass.' must implement '.ExceptionMapper::class.'.');
                 }
             },
         );

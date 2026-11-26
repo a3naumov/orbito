@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Presentation\Project\Http\V1\Controller;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Response;
+use Illuminate\Http\Request;
 use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectHandler;
 use Orbito\Core\Project\Application\Project\UseCase\DeleteProject\DeleteProjectCommand;
@@ -19,44 +17,74 @@ use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectC
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
 use Orbito\Core\Project\Presentation\Project\Http\V1\Request\ProjectNameRequest;
 use Orbito\Core\Project\Presentation\Project\Http\V1\Resource\ProjectResource;
+use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 final readonly class ProjectController
 {
-    public function index(ListProjectsHandler $handler): AnonymousResourceCollection
-    {
-        return ProjectResource::collection($handler->handle(query: new ListProjectsQuery()));
+    public function __construct(
+        private ApiExceptionResponder $errors,
+    ) {
     }
 
-    public function store(ProjectNameRequest $request, CreateProjectHandler $handler): JsonResponse
+    public function index(Request $request, ListProjectsHandler $handler): Response
     {
-        $project = $handler->handle(command: new CreateProjectCommand(name: $request->validated('name')));
+        try {
+            $projects = $handler->handle(query: new ListProjectsQuery());
 
-        return new ProjectResource($project)->response()->setStatusCode(201);
+            return ProjectResource::collection($projects)->response($request);
+        } catch (Throwable $exception) {
+            return $this->errors->respond(request: $request, exception: $exception);
+        }
     }
 
-    public function show(GetProjectHandler $handler, string $id): ProjectResource
+    public function store(ProjectNameRequest $request, CreateProjectHandler $handler): Response
     {
-        $project = $handler->handle(query: new GetProjectQuery(id: Uuid::fromString(value: $id)));
+        try {
+            $project = $handler->handle(command: new CreateProjectCommand(name: $request->validatedName()));
 
-        return new ProjectResource($project);
+            return new ProjectResource($project)->response($request)->setStatusCode(Response::HTTP_CREATED);
+        } catch (Throwable $exception) {
+            return $this->errors->respond(request: $request, exception: $exception);
+        }
     }
 
-    public function update(ProjectNameRequest $request, UpdateProjectHandler $handler, string $id): ProjectResource
+    public function show(Request $request, GetProjectHandler $handler, string $id): Response
     {
-        $command = new UpdateProjectCommand(
-            id: Uuid::fromString(value: $id),
-            name: $request->validated('name'),
-        );
-        $project = $handler->handle(command: $command);
+        try {
+            $project = $handler->handle(query: new GetProjectQuery(id: Uuid::fromString(value: $id)));
 
-        return new ProjectResource($project);
+            return new ProjectResource($project)->response($request);
+        } catch (Throwable $exception) {
+            return $this->errors->respond(request: $request, exception: $exception);
+        }
     }
 
-    public function destroy(DeleteProjectHandler $handler, string $id): Response
+    public function update(ProjectNameRequest $request, UpdateProjectHandler $handler, string $id): Response
     {
-        $handler->handle(command: new DeleteProjectCommand(id: Uuid::fromString(value: $id)));
+        try {
+            $command = new UpdateProjectCommand(
+                id: Uuid::fromString(value: $id),
+                name: $request->validatedName(),
+            );
+            $project = $handler->handle(command: $command);
 
-        return response()->noContent();
+            return new ProjectResource($project)->response($request);
+        } catch (Throwable $exception) {
+            return $this->errors->respond(request: $request, exception: $exception);
+        }
+    }
+
+    public function destroy(Request $request, DeleteProjectHandler $handler, string $id): Response
+    {
+        try {
+            $handler->handle(command: new DeleteProjectCommand(id: Uuid::fromString(value: $id)));
+
+            return response()->noContent();
+        } catch (Throwable $exception) {
+            return $this->errors->respond(request: $request, exception: $exception);
+        }
     }
 }

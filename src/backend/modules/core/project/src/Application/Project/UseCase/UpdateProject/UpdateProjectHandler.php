@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Application\Project\UseCase\UpdateProject;
 
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Domain\Project\Exception\InvalidProjectName;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectNotFound;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 use Orbito\Core\Project\Domain\Project\ValueObject\ProjectName;
@@ -16,6 +17,10 @@ final readonly class UpdateProjectHandler
     ) {
     }
 
+    /**
+     * @throws InvalidProjectName
+     * @throws ProjectNotFound
+     */
     public function handle(UpdateProjectCommand $command): Project
     {
         $project = new Project(

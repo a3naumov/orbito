@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Application\Project\UseCase\ListProjects;
 
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Domain\Project\Exception\InvalidStoredProject;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 
 final readonly class ListProjectsHandler
@@ -16,6 +18,8 @@ final readonly class ListProjectsHandler
 
     /**
      * @return list<Project>
+     * @throws InvalidStoredProject
+     * @throws ProjectReadFailed
      */
     public function handle(ListProjectsQuery $query): array
     {

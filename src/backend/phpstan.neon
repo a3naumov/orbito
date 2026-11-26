@@ -1,0 +1,17 @@
+parameters:
+    level: 10
+
+    paths:
+        - modules
+
+    excludePaths:
+        analyse:
+            - modules/*/*/database/migrations/*
+            - modules/*/*/src/Infrastructure/Adapter/Laravel/Provider/*ServiceProvider.php
+
+    exceptions:
+        implicitThrows: false
+        checkedExceptionClasses:
+            - Throwable
+        check:
+            missingCheckedExceptionInThrows: true

@@ -7,11 +7,15 @@ namespace Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final readonly class ApiExceptionRenderer
 {
+    /**
+     * @throws ApiResponseEncodingFailed
+     */
     public function render(Response $response, Throwable $exception, Request $request): Response
     {
         if (!$request->is('api', 'api/*') || (!$response->isClientError() && !$response->isServerError())) {
@@ -19,11 +23,15 @@ final readonly class ApiExceptionRenderer
         }
 
         $status = $response->getStatusCode();
+        $headers = $response->headers->all();
+
+        unset($headers['content-type'], $headers['content-length'], $headers['content-encoding'], $headers['etag']);
+
+        if ($response->isServerError()) {
+            return $this->serverError(status: $status, headers: $headers);
+        }
+
         $error = match (true) {
-            $response->isServerError() => [
-                'code' => 'internal_error',
-                'message' => 'Server Error',
-            ],
             $exception instanceof ValidationException => [
                 'code' => 'validation_failed',
                 'message' => $exception->getMessage(),
@@ -47,9 +55,22 @@ final readonly class ApiExceptionRenderer
             ],
         };
 
-        $headers = $response->headers->all();
-        unset($headers['content-type'], $headers['content-length'], $headers['content-encoding'], $headers['etag']);
+        try {
+            return new JsonResponse(['error' => $error], $status, $headers);
+        } catch (InvalidArgumentException $exception) {
+            throw new ApiResponseEncodingFailed(message: 'Could not encode the API error response.', previous: $exception);
+        }
+    }
 
-        return new JsonResponse(['error' => $error], $status, $headers);
+    /**
+     * @param array<string, list<string|null>> $headers
+     */
+    public function serverError(int $status = Response::HTTP_INTERNAL_SERVER_ERROR, array $headers = []): JsonResponse
+    {
+        return JsonResponse::fromJsonString(
+            '{"error":{"code":"internal_error","message":"Server Error"}}',
+            $status,
+            $headers,
+        );
     }
 }

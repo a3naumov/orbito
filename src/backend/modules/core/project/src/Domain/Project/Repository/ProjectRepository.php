@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Domain\Project\Repository;
 
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Domain\Project\Exception\InvalidStoredProject;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 interface ProjectRepository
 {
     public function add(Project $project): void;
 
+    /**
+     * @throws InvalidStoredProject
+     */
     public function find(Uuid $id): ?Project;
 
     /**
      * @return list<Project>
+     * @throws InvalidStoredProject
+     * @throws ProjectReadFailed
      */
     public function all(): array;
 

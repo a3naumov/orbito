@@ -2,6 +2,7 @@
 **
 !composer.json
 !composer.lock
+!phpstan.neon
 !app/**
 !bin/**
 !bootstrap/**

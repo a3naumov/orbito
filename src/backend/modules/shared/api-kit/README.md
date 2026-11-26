@@ -33,3 +33,5 @@ A request missing a required `name` field returns HTTP 422 with messages grouped
 ```
 
 For domain validation errors, return `ApiValidationException::withMessages(messages: $messages)` with messages keyed by field. API Kit delegates exception creation to Laravel. For other domain errors, return an `ApiHttpException` with an HTTP status, stable error code, and public message.
+
+Inject `ApiExceptionResponder` into API controllers. Catch errors while running the use case and building the response, then return `$errors->respond(request: $request, exception: $exception)`. The responder uses Laravel's reporting and the registered exception mappings.

@@ -15,6 +15,9 @@ final readonly class ProjectName
     ) {
     }
 
+    /**
+     * @throws InvalidProjectName
+     */
     public static function fromString(string $value): self
     {
         $value = trim($value, " \t\n\r\v\f");
