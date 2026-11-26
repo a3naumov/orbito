@@ -1,2 +1,7 @@
-*
+/*
 !/.gitignore
+
+!/backend-code-style/
+!/laravel-modules/
+!/modular-backend/
+!/module-readme/

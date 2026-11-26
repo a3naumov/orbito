@@ -1,0 +1,28 @@
+# Backend modules
+
+## AI
+
+- Use the DDD conventions for module boundaries, layers, domain contracts, and use cases. [$modular-backend](.agents/skills/modular-backend/SKILL.md)
+- Use the Laravel package conventions for service providers, routes, migrations, and Composer integration. [$laravel-modules](.agents/skills/laravel-modules/SKILL.md)
+- Follow the backend PHP conventions for class modifiers, constructors, named arguments, and PHPDoc. [$backend-code-style](.agents/skills/backend-code-style/SKILL.md)
+- Use the standard template when writing or updating a module README. [$module-readme](.agents/skills/module-readme/SKILL.md)
+
+## Module boundaries
+
+`modules/core/` contains business features and their use cases. Core modules can use shared packages through Composer.
+
+`modules/shared/` contains reusable contracts, adapters, and framework integration. Shared modules are independent of core modules.
+
+## Core
+
+| Module | Version | When to use |
+| --- | --- | --- |
+| [orbito/project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
+
+## Shared
+
+| Module | Version | When to use |
+| --- | --- | --- |
+| [orbito/api-kit](modules/shared/api-kit/README.md) | 0.1.0 | Return Laravel API errors in a consistent JSON format. |
+| [orbito/identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
+| [orbito/module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |

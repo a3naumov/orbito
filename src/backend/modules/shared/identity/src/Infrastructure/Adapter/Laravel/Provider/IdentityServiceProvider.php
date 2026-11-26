@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbito\Shared\Identity\Infrastructure\Adapter\Laravel\Provider;
+
+use Orbito\Shared\Identity\Application\Identifier\Contract\UuidGenerator;
+use Orbito\Shared\Identity\Infrastructure\Adapter\Ramsey\RamseyUuidGenerator;
+use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
+
+final class IdentityServiceProvider extends ModuleServiceProvider
+{
+    public array $bindings = [
+        UuidGenerator::class => RamseyUuidGenerator::class,
+    ];
+}

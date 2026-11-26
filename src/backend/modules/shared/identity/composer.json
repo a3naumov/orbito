@@ -1,0 +1,24 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/identity",
+    "version": "0.1.0",
+    "description": "Shared identifier value objects and generators.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "orbito/module-kit": "^0.1.0",
+        "ramsey/uuid": "^4.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Shared\\Identity\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Shared\\Identity\\Infrastructure\\Adapter\\Laravel\\Provider\\IdentityServiceProvider"
+            ]
+        }
+    }
+}

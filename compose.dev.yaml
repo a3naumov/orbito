@@ -42,6 +42,7 @@ services:
             - config/
             - database/
             - lang/
+            - modules/
             - public/
             - resources/
             - routes/
@@ -50,12 +51,15 @@ services:
             - bootstrap/cache/
             - composer.json
             - composer.lock
+            - modules/*/*/composer.json
             - storage/
             - vendor/
         - action: rebuild
-          path: ./src/backend/composer.json
-        - action: rebuild
-          path: ./src/backend/composer.lock
+          path: ./src/backend
+          include:
+            - composer.json
+            - composer.lock
+            - modules/*/*/composer.json
         - action: rebuild
           path: ./docker/backend
 

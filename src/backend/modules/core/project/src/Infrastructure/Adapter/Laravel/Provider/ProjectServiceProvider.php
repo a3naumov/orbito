@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbito\Core\Project\Infrastructure\Adapter\Laravel\Provider;
+
+use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
+use Orbito\Core\Project\Infrastructure\Adapter\Laravel\Exception\Mapper\InvalidProjectNameMapper;
+use Orbito\Core\Project\Infrastructure\Adapter\Laravel\Exception\Mapper\ProjectNotFoundMapper;
+use Orbito\Core\Project\Infrastructure\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentProjectRepository;
+use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\ExceptionMapper;
+use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
+
+final class ProjectServiceProvider extends ModuleServiceProvider
+{
+    public array $bindings = [
+        ProjectRepository::class => EloquentProjectRepository::class,
+    ];
+
+    /**
+     * @var list<class-string<ExceptionMapper<*>>>
+     */
+    protected array $exceptionMappers = [
+        InvalidProjectNameMapper::class,
+        ProjectNotFoundMapper::class,
+    ];
+}

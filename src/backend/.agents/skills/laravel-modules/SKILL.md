@@ -1,0 +1,34 @@
+---
+name: laravel-modules
+description: Build and integrate modules as Laravel packages. Use for package discovery, service providers, container bindings, module routes, HTTP classes, Eloquent, migrations, or local package integration with Composer and Docker.
+---
+
+# Laravel modules
+
+Follow the package development guide for the Laravel version installed in the application. [Laravel 13 package development](https://laravel.com/framework/docs/13.x/packages)
+
+When the task also changes module or subdomain boundaries, apply the DDD layout from [modular-backend](../modular-backend/SKILL.md).
+
+## Package and service provider
+
+- Keep `composer.json` at the package root and map the package's PSR-4 namespace to `src/`. Follow the application's Composer vendor prefix and PHP namespace conventions.
+- Give each module exactly one provider at `src/Infrastructure/Adapter/Laravel/Provider/<ModuleName>ServiceProvider.php`. Declare it in the package manifest under `extra.laravel.providers` for discovery.
+- When the application provides a shared `ModuleServiceProvider`, require its Composer package from each module and extend that class. Its `boot()` discovers resources relative to the concrete provider's file. When a module overrides `boot()`, call `parent::boot()` before module-specific logic.
+- If the shared provider exposes `$routes` and `$migrations`, override them for non-default paths or set either property to `null` to disable that resource.
+- If the shared provider exposes `$exceptionMappers`, declare the mapper classes in that property. Put one `ExceptionMapper` implementation per source exception under `src/Infrastructure/Adapter/Laravel/Exception/Mapper/`. Declare the source type with `@implements ExceptionMapper<SourceException>`. Have `mapping()` return a closure that accepts the concrete source exception and returns the mapped exception. The shared provider resolves and registers the mappers with Laravel.
+- Declare simple interface-to-implementation bindings in the provider's public `$bindings` array. Use `register()` for bindings that need registration logic.
+- For a module maintained in the same repository, reuse the application's Composer `path` repository when its glob covers the module. Declare the version in the module manifest when packages lack individual version tags or another version source. Add the dependency with `composer require` and keep unrelated package versions fixed.
+
+## Routes and persistence
+
+- Put API routes in `routes/api.php` at the package root. The shared provider loads the file when it exists. In applications without a shared provider, use `loadRoutesFrom()` in the provider's `boot()`. Group routes by shared prefix, name prefix, middleware, and controller when applicable. Follow the host application's prefix, route naming, versioning, and middleware conventions.
+- Under `src/Presentation/<Subdomain>/Http/`, put controllers in `Controller/`, form requests in `Request/`, and resources in `Resource/`. Group version-specific classes under the matching version directory, such as `Http/V1/`. Controllers pass validated input to use-case handlers and use resources to shape responses.
+- Under `src/Infrastructure/Adapter/Laravel/Persistence/Eloquent/`, put models in `Model/`, repository implementations in `Repository/`, and mappers in `Mapper/`. Repositories use the mapper's `fromDomain()` and `toDomain()` methods to convert between domain entities and Eloquent models.
+- Put migrations in `database/migrations/` relative to the package root. The shared provider registers the directory when it exists so Artisan discovers the migrations. In applications without a shared provider, register the directory with `loadMigrationsFrom()` in the provider's `boot()`.
+
+## Builds and verification
+
+- When the application uses staged Docker builds, reuse its shared module rules. Make each symlinked path package's manifest available before `composer install` and copy its full source before generating the autoloader. Copy a mirrored package's full source before installation.
+- With Compose Watch, reuse the shared rules to sync module sources and reinstall dependencies or rebuild when a module manifest changes.
+- Check that Composer installs the package and Laravel discovers its provider. Check routes with `route:list` before and after `route:cache`. Exercise affected HTTP operations, validation, and error responses. For persistence changes, apply and roll back migrations on a disposable database that uses the application's database engine.
+- If the project builds separate development and production images, verify both when changing package integration. Exercise source synchronization when changing watch rules.

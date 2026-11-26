@@ -17,7 +17,7 @@ RUN addgroup -S app && adduser -S -D -G app app \
         storage/framework/sessions storage/framework/views \
     && chown -R app:app /app /config /data
 
-COPY --chown=app:app composer.json composer.lock ./
+COPY --parents --chown=app:app composer.json composer.lock modules/*/*/composer.json ./
 
 FROM base AS dev
 

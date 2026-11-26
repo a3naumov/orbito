@@ -1,0 +1,35 @@
+# API Kit
+
+## Purpose
+
+`orbito/api-kit` gives API clients a consistent JSON format for exceptions handled by Laravel on `/api` and `/api/*`.
+
+## Capabilities
+
+- Return a machine-readable `error.code` and a public `error.message` with the original HTTP status and protocol headers.
+- Return validation messages by field in `error.details`.
+- Map module exceptions to explicit client errors through `ApiHttpException`.
+- Return `internal_error` with the message `Server Error` for server errors.
+
+## Setup
+
+1. Install the package from the host application's Composer project with `composer require orbito/api-kit`. Laravel discovers the provider automatically.
+2. Add `orbito/api-kit` to the Composer requirements of each module that uses `ApiHttpException` or `ApiValidationException`. Define one `ExceptionMapper` per source exception and list the mapper classes in the module provider's `$exceptionMappers` property. [Module Kit registration](../module-kit/README.md#usage)
+
+## Usage
+
+A request missing a required `name` field returns HTTP 422 with messages grouped by field.
+
+```json
+{
+    "error": {
+        "code": "validation_failed",
+        "message": "The name field is required.",
+        "details": {
+            "name": ["The name field is required."]
+        }
+    }
+}
+```
+
+For domain validation errors, return `ApiValidationException::withMessages(messages: $messages)` with messages keyed by field. API Kit delegates exception creation to Laravel. For other domain errors, return an `ApiHttpException` with an HTTP status, stable error code, and public message.

@@ -6,7 +6,9 @@
     "require": {
         "php": "~8.5.0",
         "laravel/framework": "^13.44.1",
-        "laravel/octane": "^2.25.0"
+        "laravel/octane": "^2.25.0",
+        "orbito/api-kit": "^0.1.0",
+        "orbito/project": "^0.1.0"
     },
     "autoload": {
         "psr-4": {
@@ -37,5 +39,15 @@
         "allow-plugins": {}
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "path",
+            "url": "modules/*/*",
+            "options": {
+                "symlink": true,
+                "reference": "config"
+            }
+        }
+    ]
 }
