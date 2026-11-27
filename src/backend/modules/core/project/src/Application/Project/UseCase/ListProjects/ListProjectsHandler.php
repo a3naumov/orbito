@@ -18,6 +18,7 @@ final readonly class ListProjectsHandler
 
     /**
      * @return list<Project>
+     *
      * @throws InvalidStoredProject
      * @throws ProjectReadFailed
      */

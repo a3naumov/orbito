@@ -18,7 +18,7 @@ final readonly class Uuid
      */
     public static function fromString(string $value): self
     {
-        if (preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i', $value) !== 1) {
+        if (1 !== preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i', $value)) {
             throw new InvalidUuid(message: 'Invalid UUID format.');
         }
 

@@ -23,14 +23,12 @@ final readonly class ProjectName
         $value = trim($value, " \t\n\r\v\f");
 
         if (
-            $value === ''
+            '' === $value
             || str_contains($value, "\0")
             || !mb_check_encoding($value, 'UTF-8')
             || mb_strlen($value, 'UTF-8') > self::MAX_LENGTH
         ) {
-            throw new InvalidProjectName(
-                'Project name must contain 1 to '.self::MAX_LENGTH.' UTF-8 characters and no null bytes.',
-            );
+            throw new InvalidProjectName('Project name must contain 1 to '.self::MAX_LENGTH.' UTF-8 characters and no null bytes.');
         }
 
         return new self(value: $value);

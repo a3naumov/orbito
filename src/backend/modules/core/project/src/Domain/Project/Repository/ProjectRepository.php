@@ -20,6 +20,7 @@ interface ProjectRepository
 
     /**
      * @return list<Project>
+     *
      * @throws InvalidStoredProject
      * @throws ProjectReadFailed
      */

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract;
 
-use Closure;
 use Throwable;
 
 /**
@@ -13,7 +12,7 @@ use Throwable;
 interface ExceptionMapper
 {
     /**
-     * @return Closure(TException): Throwable
+     * @return \Closure(TException): \Throwable
      */
-    public function mapping(): Closure;
+    public function mapping(): \Closure;
 }

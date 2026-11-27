@@ -20,7 +20,6 @@ use Orbito\Core\Project\Presentation\Project\Http\V1\Resource\ProjectResource;
 use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 
 final readonly class ProjectController
 {
@@ -35,7 +34,7 @@ final readonly class ProjectController
             $projects = $handler->handle(query: new ListProjectsQuery());
 
             return ProjectResource::collection($projects)->response($request);
-        } catch (Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }
     }
@@ -46,7 +45,7 @@ final readonly class ProjectController
             $project = $handler->handle(command: new CreateProjectCommand(name: $request->validatedName()));
 
             return new ProjectResource($project)->response($request)->setStatusCode(Response::HTTP_CREATED);
-        } catch (Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }
     }
@@ -57,7 +56,7 @@ final readonly class ProjectController
             $project = $handler->handle(query: new GetProjectQuery(id: Uuid::fromString(value: $id)));
 
             return new ProjectResource($project)->response($request);
-        } catch (Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }
     }
@@ -72,7 +71,7 @@ final readonly class ProjectController
             $project = $handler->handle(command: $command);
 
             return new ProjectResource($project)->response($request);
-        } catch (Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }
     }
@@ -83,7 +82,7 @@ final readonly class ProjectController
             $handler->handle(command: new DeleteProjectCommand(id: Uuid::fromString(value: $id)));
 
             return response()->noContent();
-        } catch (Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }
     }

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider;
 
-use Exception;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Support\ServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\ExceptionMapper;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\ModuleConfigurationException;
-use ReflectionClass;
 
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -56,9 +54,9 @@ abstract class ModuleServiceProvider extends ServiceProvider
      */
     protected function getModulePath(): string
     {
-        $providerPath = new ReflectionClass($this)->getFileName();
+        $providerPath = new \ReflectionClass($this)->getFileName();
 
-        if ($providerPath === false) {
+        if (false === $providerPath) {
             throw new ModuleConfigurationException(message: 'Cannot determine the package root for '.static::class.'.');
         }
 
@@ -67,7 +65,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
     }
 
     /**
-     * @throws ModuleConfigurationException If a route path is not a string.
+     * @throws ModuleConfigurationException if a route path is not a string
      */
     protected function loadModuleRoutes(string $modulePath): void
     {
@@ -86,7 +84,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
     protected function loadModuleMigrations(string $modulePath): void
     {
-        if ($this->migrations === null) {
+        if (null === $this->migrations) {
             return;
         }
 
@@ -102,7 +100,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
      */
     protected function loadModuleExceptionMappers(): void
     {
-        if ($this->exceptionMappers === []) {
+        if ([] === $this->exceptionMappers) {
             return;
         }
 
@@ -120,11 +118,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
                             continue;
                         }
-                    } catch (Exception $exception) {
-                        throw new ModuleConfigurationException(
-                            message: 'Could not register exception mapper '.$mapperClass.'.',
-                            previous: $exception,
-                        );
+                    } catch (\Exception $exception) {
+                        throw new ModuleConfigurationException(message: 'Could not register exception mapper '.$mapperClass.'.', previous: $exception);
                     }
 
                     throw new ModuleConfigurationException(message: $mapperClass.' must implement '.ExceptionMapper::class.'.');

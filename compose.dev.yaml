@@ -39,6 +39,7 @@ services:
           # Match source paths so directory events at the watch root cannot copy vendor.
           include:
             - .env.testing
+            - .php-cs-fixer.dist.php
             - app/
             - bin/
             - bootstrap/*.php

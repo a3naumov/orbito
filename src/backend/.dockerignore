@@ -19,6 +19,7 @@
 **/.*
 !bootstrap/cache/.gitignore
 !.env.testing
+!.php-cs-fixer.dist.php
 
 # Local credentials, dependencies, and runtime files
 **/auth.json

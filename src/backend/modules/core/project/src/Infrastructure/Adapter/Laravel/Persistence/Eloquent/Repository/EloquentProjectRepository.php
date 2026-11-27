@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Infrastructure\Adapter\Laravel\Persistence\Eloquent\Repository;
 
-use InvalidArgumentException;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
@@ -28,7 +27,7 @@ final readonly class EloquentProjectRepository implements ProjectRepository
     {
         $model = ProjectModel::query()->find($id->toString());
 
-        return $model === null ? null : $this->mapper->toDomain(model: $model);
+        return null === $model ? null : $this->mapper->toDomain(model: $model);
     }
 
     public function all(): array
@@ -37,7 +36,7 @@ final readonly class EloquentProjectRepository implements ProjectRepository
 
         try {
             $query->orderBy('id');
-        } catch (InvalidArgumentException $exception) {
+        } catch (\InvalidArgumentException $exception) {
             throw new ProjectReadFailed(message: 'Could not order projects by identifier.', previous: $exception);
         }
 
@@ -54,13 +53,13 @@ final readonly class EloquentProjectRepository implements ProjectRepository
     {
         $model = $this->mapper->fromDomain(project: $project);
 
-        return ProjectModel::query()
+        return 1 === ProjectModel::query()
             ->whereKey($model->id)
-            ->update(['name' => $model->name]) === 1;
+            ->update(['name' => $model->name]);
     }
 
     public function delete(Uuid $id): bool
     {
-        return ProjectModel::query()->whereKey($id->toString())->delete() === 1;
+        return 1 === ProjectModel::query()->whereKey($id->toString())->delete();
     }
 }

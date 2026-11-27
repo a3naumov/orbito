@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Infrastructure\Adapter\Laravel\Exception\Mapper;
 
-use Closure;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectNotFound;
 use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiHttpException;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\ExceptionMapper;
@@ -14,7 +13,7 @@ use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\Ex
  */
 final readonly class ProjectNotFoundMapper implements ExceptionMapper
 {
-    public function mapping(): Closure
+    public function mapping(): \Closure
     {
         return static fn (ProjectNotFound $exception): ApiHttpException => new ApiHttpException(
             statusCode: 404,

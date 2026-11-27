@@ -7,16 +7,14 @@ namespace Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 
 final readonly class ApiExceptionRenderer
 {
     /**
      * @throws ApiResponseEncodingFailed
      */
-    public function render(Response $response, Throwable $exception, Request $request): Response
+    public function render(Response $response, \Throwable $exception, Request $request): Response
     {
         if (!$request->is('api', 'api/*') || (!$response->isClientError() && !$response->isServerError())) {
             return $response;
@@ -57,7 +55,7 @@ final readonly class ApiExceptionRenderer
 
         try {
             return new JsonResponse(['error' => $error], $status, $headers);
-        } catch (InvalidArgumentException $exception) {
+        } catch (\InvalidArgumentException $exception) {
             throw new ApiResponseEncodingFailed(message: 'Could not encode the API error response.', previous: $exception);
         }
     }
