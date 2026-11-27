@@ -9,9 +9,22 @@ permissions:
   contents: read
 
 jobs:
-  phpstan:
-    name: PHPStan
+  checks:
+    name: Backend checks
     runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:19.0-alpine3.24
+        env:
+          POSTGRES_DB: orbito_test
+          POSTGRES_USER: orbito_test
+          POSTGRES_PASSWORD: orbito-test
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U orbito_test -d orbito_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Check out repository
@@ -31,3 +44,10 @@ jobs:
 
       - name: Run PHPStan
         run: docker run --rm orbito-backend-ci composer analyse -- --no-progress
+
+      - name: Run PHPUnit
+        env:
+          POSTGRES_NETWORK: ${{ job.services.postgres.network }}
+        run: >-
+          docker run --rm --network "$POSTGRES_NETWORK" -e TEST_DB_HOST=postgres
+          orbito-backend-ci composer test

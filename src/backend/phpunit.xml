@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap/testing.php"
+         cacheDirectory="storage/framework/cache/phpunit"
+         failOnEmptyTestSuite="true">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>modules/*/*/tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>modules/*/*/tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

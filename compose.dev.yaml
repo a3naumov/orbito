@@ -19,6 +19,8 @@ services:
   backend:
     build:
       target: dev
+    environment:
+      TEST_DB_HOST: postgres-test
     env_file:
       - path: ./src/backend/.env.dev
         required: true
@@ -36,6 +38,7 @@ services:
           initial_sync: true
           # Match source paths so directory events at the watch root cannot copy vendor.
           include:
+            - .env.testing
             - app/
             - bin/
             - bootstrap/*.php
@@ -44,6 +47,7 @@ services:
             - lang/
             - modules/
             - phpstan.neon
+            - phpunit.xml
             - public/
             - resources/
             - routes/
@@ -110,6 +114,22 @@ services:
   postgres:
     ports:
       - "127.0.0.1:${SERVICE_POSTGRES_PORT:-5432}:5432"
+
+  postgres-test:
+    image: postgres:19.0-alpine3.24
+    environment:
+      POSTGRES_DB: orbito_test
+      POSTGRES_USER: orbito_test
+      POSTGRES_PASSWORD: orbito-test
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    networks:
+      - backend
 
   redis:
     command: ["redis-server", "--appendonly", "yes"]

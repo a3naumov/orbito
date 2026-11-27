@@ -10,6 +10,11 @@
         "orbito/api-kit": "^0.1.0",
         "orbito/project": "^0.1.0"
     },
+    "require-dev": {
+        "mockery/mockery": "^1.6",
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^13.4"
+    },
     "autoload": {
         "psr-4": {
             "App\\": "app/"
@@ -17,6 +22,7 @@
     },
     "scripts": {
         "analyse": "@php vendor/bin/phpstan analyse",
+        "test": "@php vendor/bin/phpunit",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php bin/artisan package:discover --ansi"
@@ -50,8 +56,5 @@
                 "reference": "config"
             }
         }
-    ],
-    "require-dev": {
-        "phpstan/phpstan": "^2.3"
-    }
+    ]
 }
