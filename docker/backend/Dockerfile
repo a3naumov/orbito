@@ -17,8 +17,6 @@ RUN addgroup -S app && adduser -S -D -G app app \
         storage/framework/sessions storage/framework/views \
     && chown -R app:app /app /config /data
 
-COPY --parents --chown=app:app composer.json composer.lock modules/*/*/composer.json ./
-
 FROM base AS dev
 
 RUN install-php-extensions xdebug \
@@ -29,18 +27,19 @@ RUN install-php-extensions xdebug \
         'xdebug.client_host=host.docker.internal' \
         'xdebug.client_port=9003' > "$PHP_INI_DIR/conf.d/zz-xdebug.ini"
 
-USER app
-
-RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
-COPY --chown=app:app . ./
-RUN composer dump-autoload --no-interaction
+ENV HOME=/tmp \
+    XDG_CONFIG_HOME=/tmp/backend-config \
+    XDG_DATA_HOME=/tmp/backend-data
 
 COPY --from=caddy_config /Caddyfile /etc/caddy/Caddyfile
+COPY --from=caddy_config --chmod=755 /start-dev.sh /usr/local/bin/backend-start-dev
+
+USER app
 
 # Disable FrankenPHP's inherited healthcheck in dev. Compose checks the backend in prod.
 HEALTHCHECK NONE
 EXPOSE 8000
-CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+CMD ["/usr/local/bin/backend-start-dev"]
 
 FROM base AS production-runtime
 
@@ -49,6 +48,8 @@ RUN install-php-extensions opcache \
         'opcache.enable=1' \
         'opcache.enable_cli=1' \
         'opcache.validate_timestamps=0' > "$PHP_INI_DIR/conf.d/zz-opcache.ini"
+
+COPY --parents --chown=app:app composer.json composer.lock modules/*/*/composer.json ./
 
 USER app
 

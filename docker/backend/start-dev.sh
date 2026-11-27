@@ -1,0 +1,10 @@
+#!/bin/sh
+
+set -eu
+
+mkdir -p storage/app/private storage/app/public storage/framework/cache/data \
+    storage/framework/sessions storage/framework/views storage/logs
+
+composer install --no-interaction --no-progress --prefer-dist
+
+exec frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile

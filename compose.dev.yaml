@@ -19,6 +19,11 @@ services:
   backend:
     build:
       target: dev
+    user: "${BACKEND_DEV_UID:-1000}:${BACKEND_DEV_GID:-1000}"
+    volumes:
+      - type: bind
+        source: ./src/backend
+        target: /app
     environment:
       TEST_DB_HOST: postgres-test
     env_file:
@@ -32,35 +37,7 @@ services:
       - "127.0.0.1:${SERVICE_BACKEND_PORT:-8080}:8000"
     develop:
       watch:
-        - action: sync
-          path: ./src/backend
-          target: /app
-          initial_sync: true
-          # Match source paths so directory events at the watch root cannot copy vendor.
-          include:
-            - .env.testing
-            - .php-cs-fixer.dist.php
-            - app/
-            - bin/
-            - bootstrap/*.php
-            - config/
-            - database/
-            - lang/
-            - modules/
-            - phpstan.neon
-            - phpunit.xml
-            - public/
-            - resources/
-            - routes/
-          ignore:
-            - .agents/
-            - bootstrap/cache/
-            - composer.json
-            - composer.lock
-            - modules/*/*/composer.json
-            - storage/
-            - vendor/
-        - action: rebuild
+        - action: restart
           path: ./src/backend
           include:
             - composer.json
