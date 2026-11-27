@@ -75,14 +75,27 @@ final class ProjectControllerTest extends TestCase
         ]);
     }
 
-    public function testSoftDeletesProject(): void
+    public function testSoftDeletesProjectIdempotently(): void
     {
         DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => 'Project to delete']);
 
+        $deletedAt = '2026-01-01 10:00:00';
+        $this->travelTo(new DateTimeImmutable($deletedAt.' UTC'));
         $this->deleteJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNoContent();
         $this->assertSoftDeleted('projects', ['id' => self::PROJECT_ID]);
+
+        $this->travelTo(new DateTimeImmutable('2026-01-01 11:00:00 UTC'));
+        $this->deleteJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNoContent();
+        $this->assertDatabaseHas('projects', ['id' => self::PROJECT_ID, 'deleted_at' => $deletedAt]);
+
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => []]);
         $this->getJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNotFound();
+    }
+
+    public function testReturnsNoContentWhenDeletingUnknownProject(): void
+    {
+        $this->deleteJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNoContent();
+        $this->assertDatabaseCount('projects', 0);
     }
 
     public function testRejectsMissingName(): void
