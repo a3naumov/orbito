@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`orbito/module-kit` provides a base service provider for Laravel modules. It registers routes, migrations, and exception mappers during `boot()`.
+`orbito/shared-module-kit` provides a base service provider for Laravel modules. It registers routes, migrations, and exception mappers during `boot()`.
 
 ## Capabilities
 
@@ -12,7 +12,7 @@
 
 ## Setup
 
-1. Add `"orbito/module-kit": "^0.1.0"` to the module's Composer `require` section. Install or update the module through the host application's Composer project.
+1. Add `"orbito/shared-module-kit": "^0.1.0"` to the module's Composer `require` section. Install or update the module through the host application's Composer project.
 2. Create the module's provider at `src/Infrastructure/Adapter/Laravel/Provider/<ModuleName>ServiceProvider.php` and extend `ModuleServiceProvider`.
 3. Add the concrete provider's class to `extra.laravel.providers` in the module's `composer.json`.
 

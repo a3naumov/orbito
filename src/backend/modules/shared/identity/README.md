@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`orbito/identity` provides a shared UUID value object and generator for backend modules. Use `Uuid` in domain and application code and convert it at HTTP and persistence boundaries.
+`orbito/shared-identity` provides a shared UUID value object and generator for backend modules. Use `Uuid` in domain and application code and convert it at HTTP and persistence boundaries.
 
 ## Capabilities
 
@@ -12,7 +12,7 @@
 
 ## Setup
 
-1. Add `"orbito/identity": "^0.1.0"` to the consuming module's Composer `require` section. Install or update the consuming module through the host application's Composer project.
+1. Add `"orbito/shared-identity": "^0.1.0"` to the consuming module's Composer `require` section. Install or update the consuming module through the host application's Composer project.
 2. Type-hint `Orbito\Shared\Identity\Application\Identifier\Contract\UuidGenerator` in the application's handler constructor. Laravel discovers `IdentityServiceProvider` and binds the interface to `RamseyUuidGenerator`.
 
 ## Usage

@@ -1,12 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "orbito/identity",
+    "name": "orbito/shared-identity",
     "version": "0.1.0",
     "description": "Shared identifier value objects and generators.",
     "type": "library",
     "require": {
         "php": "~8.5.0",
-        "orbito/module-kit": "^0.1.0",
+        "orbito/shared-module-kit": "^0.1.0",
         "ramsey/uuid": "^4.7"
     },
     "autoload": {

@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "orbito/module-kit",
+    "name": "orbito/shared-module-kit",
     "version": "0.1.0",
     "description": "Shared Laravel package conventions for backend modules.",
     "type": "library",

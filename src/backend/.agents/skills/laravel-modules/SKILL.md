@@ -11,7 +11,8 @@ When the task also changes module or subdomain boundaries, apply the DDD layout 
 
 ## Package and service provider
 
-- Keep `composer.json` at the package root and map the package's PSR-4 namespace to `src/`. Follow the application's Composer vendor prefix and PHP namespace conventions.
+- Keep `composer.json` at the package root and map the package's PSR-4 namespace to `src/`. Follow the application's PHP namespace conventions.
+- Use the application's Composer vendor prefix. For scoped module directories, name packages `<vendor>/<scope>-<module>` using the scope and module directory names, such as `acme/core-project` and `acme/shared-api-kit`.
 - Give each module exactly one provider at `src/Infrastructure/Adapter/Laravel/Provider/<ModuleName>ServiceProvider.php`. Declare it in the package manifest under `extra.laravel.providers` for discovery.
 - When the application provides a shared `ModuleServiceProvider`, require its Composer package from each module and extend that class. Its `boot()` discovers resources relative to the concrete provider's file. When a module overrides `boot()`, call `parent::boot()` before module-specific logic.
 - If the shared provider exposes `$routes` and `$migrations`, override them for non-default paths or set either property to `null` to disable that resource.

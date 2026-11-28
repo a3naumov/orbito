@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`orbito/project` manages projects through the Orbito backend API. Use it to create, list, read, update, and soft-delete projects.
+`orbito/core-project` manages projects through the Orbito backend API. Use it to create, list, read, update, and soft-delete projects.
 
 ## Capabilities
 
@@ -12,7 +12,7 @@
 
 ## Setup
 
-1. To add the package to the backend, run `composer require orbito/project` from the backend root. Laravel discovers `ProjectServiceProvider` automatically.
+1. To add the package to the backend, run `composer require orbito/core-project` from the backend root. Laravel discovers `ProjectServiceProvider` automatically.
 2. Run `php bin/artisan migrate` from the backend root to create the `projects` table.
 
 ## Usage

@@ -17,13 +17,13 @@
 
 | Module | Version | When to use |
 | --- | --- | --- |
-| [orbito/project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
-| [orbito/task](modules/core/task/README.md) | 0.1.0 | Create, list, read, update, and delete tasks through the Task API. |
+| [orbito/core-project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
+| [orbito/core-task](modules/core/task/README.md) | 0.1.0 | Create, list, read, update, and delete tasks through the Task API. |
 
 ## Shared
 
 | Module | Version | When to use |
 | --- | --- | --- |
-| [orbito/api-kit](modules/shared/api-kit/README.md) | 0.1.0 | Return Laravel API errors in a consistent JSON format. |
-| [orbito/identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
-| [orbito/module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |
+| [orbito/shared-api-kit](modules/shared/api-kit/README.md) | 0.1.0 | Return Laravel API errors in a consistent JSON format. |
+| [orbito/shared-identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
+| [orbito/shared-module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`orbito/task` manages tasks through the backend API. Each task has a UUID and a title.
+`orbito/core-task` manages tasks through the backend API. Each task has a UUID and a title.
 
 ## Capabilities
 
@@ -12,7 +12,7 @@
 
 ## Setup
 
-1. To add the package to a backend, run `composer require orbito/task` from the backend root. Laravel discovers `TaskServiceProvider` automatically.
+1. To add the package to a backend, run `composer require orbito/core-task` from the backend root. Laravel discovers `TaskServiceProvider` automatically.
 2. Run `php bin/artisan migrate` to create the `tasks` table.
 
 ## Usage

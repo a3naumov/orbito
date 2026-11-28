@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "70254da5819202f1ff8df905c90144a7",
+    "content-hash": "ef4a455cab5393f1e3c38d2efebd687b",
     "packages": [
         {
             "name": "brick/math",
@@ -2639,16 +2639,86 @@
             "published-time": "2026-11-07T04:01:24+00:00"
         },
         {
-            "name": "orbito/api-kit",
+            "name": "orbito/core-project",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/core/project",
+                "reference": "4a483843f878267d958bc284f989c7f3392467fa"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "laravel/framework": "^13.0",
+                "orbito/shared-api-kit": "^0.1.0",
+                "orbito/shared-identity": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Core\\Project\\Infrastructure\\Adapter\\Laravel\\Provider\\ProjectServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Core\\Project\\": "src/"
+                }
+            },
+            "description": "The Project module for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/core-task",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/core/task",
+                "reference": "f8e285a3a70fa1cfea6febe7a1f4cfa130212eea"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "laravel/framework": "^13.0",
+                "orbito/shared-api-kit": "^0.1.0",
+                "orbito/shared-identity": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Core\\Task\\Infrastructure\\Adapter\\Laravel\\Provider\\TaskServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Core\\Task\\": "src/"
+                }
+            },
+            "description": "The Task module for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/shared-api-kit",
             "version": "0.1.0",
             "dist": {
                 "type": "path",
                 "url": "modules/shared/api-kit",
-                "reference": "7936f2180ff45b7a9ee69c971b04fd6579008dd1"
+                "reference": "32f96c3cf97172ec0f230eadcbd700fa5488367e"
             },
             "require": {
                 "laravel/framework": "^13.0",
-                "orbito/module-kit": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
                 "php": "~8.5.0",
                 "symfony/http-foundation": "^7.4 || ^8.0",
                 "symfony/http-kernel": "^7.4 || ^8.0"
@@ -2673,15 +2743,15 @@
             }
         },
         {
-            "name": "orbito/identity",
+            "name": "orbito/shared-identity",
             "version": "0.1.0",
             "dist": {
                 "type": "path",
                 "url": "modules/shared/identity",
-                "reference": "a63254c485446461c8cb6b92d70bda7239765b36"
+                "reference": "81591bbab6bbfac1a6baf975816c89355e9535e6"
             },
             "require": {
-                "orbito/module-kit": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
                 "php": "~8.5.0",
                 "ramsey/uuid": "^4.7"
             },
@@ -2705,12 +2775,12 @@
             }
         },
         {
-            "name": "orbito/module-kit",
+            "name": "orbito/shared-module-kit",
             "version": "0.1.0",
             "dist": {
                 "type": "path",
                 "url": "modules/shared/module-kit",
-                "reference": "b893ab2c73ad7f60c1c1ce2051dd0e8601890070"
+                "reference": "39a8d7faa24b72f71cbc57abe7975e7540fd87c1"
             },
             "require": {
                 "illuminate/support": "^13.0",
@@ -2723,76 +2793,6 @@
                 }
             },
             "description": "Shared Laravel package conventions for backend modules.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "orbito/project",
-            "version": "0.1.0",
-            "dist": {
-                "type": "path",
-                "url": "modules/core/project",
-                "reference": "2da16b1a1af3eb3ed9718a8da9717f520f5c2d13"
-            },
-            "require": {
-                "ext-mbstring": "*",
-                "laravel/framework": "^13.0",
-                "orbito/api-kit": "^0.1.0",
-                "orbito/identity": "^0.1.0",
-                "orbito/module-kit": "^0.1.0",
-                "php": "~8.5.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Orbito\\Core\\Project\\Infrastructure\\Adapter\\Laravel\\Provider\\ProjectServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Orbito\\Core\\Project\\": "src/"
-                }
-            },
-            "description": "The Project module for the Orbito API.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "orbito/task",
-            "version": "0.1.0",
-            "dist": {
-                "type": "path",
-                "url": "modules/core/task",
-                "reference": "94983a824a27d5417513c2d06d56cb7842218662"
-            },
-            "require": {
-                "ext-mbstring": "*",
-                "laravel/framework": "^13.0",
-                "orbito/api-kit": "^0.1.0",
-                "orbito/identity": "^0.1.0",
-                "orbito/module-kit": "^0.1.0",
-                "php": "~8.5.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Orbito\\Core\\Task\\Infrastructure\\Adapter\\Laravel\\Provider\\TaskServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Orbito\\Core\\Task\\": "src/"
-                }
-            },
-            "description": "The Task module for the Orbito API.",
             "transport-options": {
                 "symlink": true,
                 "relative": true

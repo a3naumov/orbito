@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`orbito/api-kit` gives API clients a consistent JSON format for exceptions handled by Laravel on `/api` and `/api/*`.
+`orbito/shared-api-kit` gives API clients a consistent JSON format for exceptions handled by Laravel on `/api` and `/api/*`.
 
 ## Capabilities
 
@@ -13,8 +13,8 @@
 
 ## Setup
 
-1. Install the package from the host application's Composer project with `composer require orbito/api-kit`. Laravel discovers the provider automatically.
-2. Add `orbito/api-kit` to the Composer requirements of each module that uses `ApiHttpException` or `ApiValidationException`. Define one `ExceptionMapper` per source exception and list the mapper classes in the module provider's `$exceptionMappers` property. [Module Kit registration](../module-kit/README.md#usage)
+1. Install the package from the host application's Composer project with `composer require orbito/shared-api-kit`. Laravel discovers the provider automatically.
+2. Add `orbito/shared-api-kit` to the Composer requirements of each module that uses `ApiHttpException` or `ApiValidationException`. Define one `ExceptionMapper` per source exception and list the mapper classes in the module provider's `$exceptionMappers` property. [Module Kit registration](../module-kit/README.md#usage)
 
 ## Usage
 
