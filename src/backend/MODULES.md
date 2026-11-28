@@ -18,6 +18,7 @@
 | Module | Version | When to use |
 | --- | --- | --- |
 | [orbito/project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
+| [orbito/task](modules/core/task/README.md) | 0.1.0 | Create, list, read, update, and delete tasks through the Task API. |
 
 ## Shared
 

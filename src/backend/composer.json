@@ -8,7 +8,8 @@
         "laravel/framework": "^13.44.1",
         "laravel/octane": "^2.25.0",
         "orbito/api-kit": "^0.1.0",
-        "orbito/project": "^0.1.0"
+        "orbito/project": "^0.1.0",
+        "orbito/task": "^0.1.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95.32",

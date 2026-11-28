@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2f956f825087fbaa0ae5070831b85907",
+    "content-hash": "70254da5819202f1ff8df905c90144a7",
     "packages": [
         {
             "name": "brick/math",
@@ -2758,6 +2758,41 @@
                 }
             },
             "description": "The Project module for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/task",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/core/task",
+                "reference": "94983a824a27d5417513c2d06d56cb7842218662"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "laravel/framework": "^13.0",
+                "orbito/api-kit": "^0.1.0",
+                "orbito/identity": "^0.1.0",
+                "orbito/module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Core\\Task\\Infrastructure\\Adapter\\Laravel\\Provider\\TaskServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Core\\Task\\": "src/"
+                }
+            },
+            "description": "The Task module for the Orbito API.",
             "transport-options": {
                 "symlink": true,
                 "relative": true

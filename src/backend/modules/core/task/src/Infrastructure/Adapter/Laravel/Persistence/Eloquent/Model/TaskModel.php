@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbito\Core\Task\Infrastructure\Adapter\Laravel\Persistence\Eloquent\Model;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property string $id
+ * @property string $title
+ */
+final class TaskModel extends Model
+{
+    protected $table = 'tasks';
+
+    protected $keyType = 'string';
+
+    public $incrementing = false;
+
+    public $timestamps = false;
+}
