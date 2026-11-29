@@ -26,7 +26,10 @@ interface TaskRepository
      */
     public function all(): array;
 
-    public function update(Task $task): bool;
+    /**
+     * Save an existing task and return false when its record is missing.
+     */
+    public function save(Task $task): bool;
 
     public function delete(Uuid $id): void;
 }

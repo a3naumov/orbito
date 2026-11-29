@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Task\Application\Task\UseCase\CreateTask;
 
+use Orbito\Core\Task\Application\Project\Contract\ProjectState;
+use Orbito\Core\Task\Application\Project\Contract\TaskProjectValidator;
 use Orbito\Core\Task\Application\Task\Exception\TaskIdGenerationFailed;
+use Orbito\Core\Task\Application\Task\Exception\TaskProjectLookupFailed;
 use Orbito\Core\Task\Domain\Task\Entity\Task;
+use Orbito\Core\Task\Domain\Task\Exception\InvalidTaskProject;
 use Orbito\Core\Task\Domain\Task\Exception\InvalidTaskTitle;
 use Orbito\Core\Task\Domain\Task\Repository\TaskRepository;
 use Orbito\Core\Task\Domain\Task\ValueObject\TaskTitle;
@@ -17,15 +21,26 @@ final readonly class CreateTaskHandler
     public function __construct(
         private TaskRepository $tasks,
         private UuidGenerator $uuidGenerator,
+        private ProjectState $projectState,
+        private TaskProjectValidator $projectValidator,
     ) {
     }
 
     /**
+     * @throws InvalidTaskProject
      * @throws InvalidTaskTitle
      * @throws TaskIdGenerationFailed
+     * @throws TaskProjectLookupFailed
      */
     public function handle(CreateTaskCommand $command): Task
     {
+        $title = TaskTitle::fromString(value: $command->title);
+        $projectId = $this->projectState->projectId();
+
+        if (null !== $projectId) {
+            $this->projectValidator->validate(projectId: $projectId);
+        }
+
         try {
             $id = $this->uuidGenerator->generate();
         } catch (UuidGenerationFailed $exception) {
@@ -34,7 +49,8 @@ final readonly class CreateTaskHandler
 
         $task = new Task(
             id: $id,
-            title: TaskTitle::fromString(value: $command->title),
+            title: $title,
+            projectId: $projectId,
         );
         $this->tasks->add(task: $task);
 

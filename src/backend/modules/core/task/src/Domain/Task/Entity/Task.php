@@ -12,6 +12,7 @@ final readonly class Task
     public function __construct(
         public Uuid $id,
         public TaskTitle $title,
+        public ?Uuid $projectId = null,
     ) {
     }
 }

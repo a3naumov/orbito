@@ -8,6 +8,7 @@ parameters:
         analyse:
             - modules/*/*/database/migrations/*
             - modules/*/*/src/Infrastructure/Adapter/Laravel/Provider/*ServiceProvider.php
+            - modules/integration/*/src/Adapter/Laravel/Provider/*ServiceProvider.php
         analyseAndScan:
             - modules/*/*/tests/*
 

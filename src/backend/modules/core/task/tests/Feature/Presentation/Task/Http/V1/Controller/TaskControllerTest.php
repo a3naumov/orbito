@@ -8,6 +8,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Orbito\Core\Task\Application\Project\Contract\TaskProjectValidator;
+use Orbito\Core\Task\Application\Project\Validator\UnavailableTaskProjectValidator;
 
 final class TaskControllerTest extends TestCase
 {
@@ -26,7 +28,7 @@ final class TaskControllerTest extends TestCase
         self::assertIsString($id);
         self::assertMatchesRegularExpression('/\A[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $id);
 
-        $task = ['id' => $id, 'title' => $title];
+        $task = ['id' => $id, 'title' => $title, 'project_id' => null];
         $response->assertExactJson(['data' => $task]);
         $this->assertDatabaseHas('tasks', $task);
 
@@ -35,8 +37,8 @@ final class TaskControllerTest extends TestCase
 
     public function testListsTasksInIdentifierOrder(): void
     {
-        $first = ['id' => self::TASK_ID, 'title' => 'First task'];
-        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'title' => 'Second task'];
+        $first = ['id' => self::TASK_ID, 'title' => 'First task', 'project_id' => null];
+        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'title' => 'Second task', 'project_id' => null];
         DB::table('tasks')->insert([$second, $first]);
 
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => [$first, $second]]);
@@ -45,7 +47,7 @@ final class TaskControllerTest extends TestCase
     public function testUpdatesTaskTitle(): void
     {
         DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Old title']);
-        $task = ['id' => self::TASK_ID, 'title' => 'Updated title'];
+        $task = ['id' => self::TASK_ID, 'title' => 'Updated title', 'project_id' => null];
 
         $this->putJson(self::ENDPOINT.'/'.self::TASK_ID, ['title' => '  Updated title  '])
             ->assertOk()
@@ -125,6 +127,30 @@ final class TaskControllerTest extends TestCase
         $this->deleteJson(self::ENDPOINT.'/invalid-uuid')
             ->assertNotFound()
             ->assertExactJson(['error' => ['code' => 'not_found', 'message' => 'Not Found']]);
+    }
+
+    public function testRejectsMalformedProjectHeader(): void
+    {
+        $this->postJson(self::ENDPOINT, ['title' => 'Task'], ['X-Project-Id' => 'invalid-uuid'])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonPath('error.details.project_id.0', 'The X-Project-Id header must be a valid UUID.');
+        $this->assertDatabaseCount('tasks', 0);
+    }
+
+    public function testAllowsUnassignedTasksWithoutProjectIntegration(): void
+    {
+        $this->app->bind(TaskProjectValidator::class, UnavailableTaskProjectValidator::class);
+
+        $this->postJson(self::ENDPOINT, ['title' => 'Unassigned task'])
+            ->assertCreated()
+            ->assertJsonPath('data.project_id', null);
+
+        $this->postJson(self::ENDPOINT, ['title' => 'Assigned task'], ['X-Project-Id' => self::TASK_ID])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonPath('error.details.project_id.0', 'Project assignment is unavailable. Install the orbito/integration-task Composer package.');
+        $this->assertDatabaseCount('tasks', 1);
     }
 
     protected function beforeRefreshingDatabase(): void

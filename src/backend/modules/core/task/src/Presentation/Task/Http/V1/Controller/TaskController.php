@@ -15,7 +15,7 @@ use Orbito\Core\Task\Application\Task\UseCase\ListTasks\ListTasksHandler;
 use Orbito\Core\Task\Application\Task\UseCase\ListTasks\ListTasksQuery;
 use Orbito\Core\Task\Application\Task\UseCase\UpdateTask\UpdateTaskCommand;
 use Orbito\Core\Task\Application\Task\UseCase\UpdateTask\UpdateTaskHandler;
-use Orbito\Core\Task\Presentation\Task\Http\V1\Request\TaskTitleRequest;
+use Orbito\Core\Task\Presentation\Task\Http\V1\Request\SaveTaskRequest;
 use Orbito\Core\Task\Presentation\Task\Http\V1\Resource\TaskResource;
 use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
@@ -39,7 +39,7 @@ final readonly class TaskController
         }
     }
 
-    public function store(TaskTitleRequest $request, CreateTaskHandler $handler): Response
+    public function store(SaveTaskRequest $request, CreateTaskHandler $handler): Response
     {
         try {
             $task = $handler->handle(command: new CreateTaskCommand(title: $request->validatedTitle()));
@@ -61,7 +61,7 @@ final readonly class TaskController
         }
     }
 
-    public function update(TaskTitleRequest $request, UpdateTaskHandler $handler, string $id): Response
+    public function update(SaveTaskRequest $request, UpdateTaskHandler $handler, string $id): Response
     {
         try {
             $command = new UpdateTaskCommand(

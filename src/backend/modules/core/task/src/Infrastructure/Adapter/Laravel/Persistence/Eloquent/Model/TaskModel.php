@@ -7,12 +7,18 @@ namespace Orbito\Core\Task\Infrastructure\Adapter\Laravel\Persistence\Eloquent\M
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property string $id
- * @property string $title
+ * @property string      $id
+ * @property string      $title
+ * @property string|null $project_id
  */
 final class TaskModel extends Model
 {
     protected $table = 'tasks';
+
+    protected $fillable = [
+        'title',
+        'project_id',
+    ];
 
     protected $keyType = 'string';
 

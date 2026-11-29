@@ -1,0 +1,27 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/integration-task",
+    "version": "0.1.0",
+    "description": "Task integration for the Orbito API.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "laravel/framework": "^13.0",
+        "orbito/core-task": "^0.1.0",
+        "orbito/integration-project": "^0.1.0",
+        "orbito/shared-identity": "^0.1.0",
+        "orbito/shared-module-kit": "^0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Integration\\Task\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Integration\\Task\\Adapter\\Laravel\\Provider\\TaskServiceProvider"
+            ]
+        }
+    }
+}

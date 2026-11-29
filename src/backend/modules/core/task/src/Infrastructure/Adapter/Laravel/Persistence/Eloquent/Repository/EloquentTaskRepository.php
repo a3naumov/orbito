@@ -49,13 +49,16 @@ final readonly class EloquentTaskRepository implements TaskRepository
         return $tasks;
     }
 
-    public function update(Task $task): bool
+    public function save(Task $task): bool
     {
         $model = $this->mapper->fromDomain(task: $task);
 
         return 1 === TaskModel::query()
             ->whereKey($model->id)
-            ->update(['title' => $model->title]);
+            ->update([
+                'title' => $model->title,
+                'project_id' => $model->project_id,
+            ]);
     }
 
     public function delete(Uuid $id): void

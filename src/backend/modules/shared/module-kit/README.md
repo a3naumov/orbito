@@ -2,10 +2,12 @@
 
 ## Purpose
 
-`orbito/shared-module-kit` provides a base service provider for Laravel modules. It registers routes, migrations, and exception mappers during `boot()`.
+`orbito/shared-module-kit` provides a base service provider for Laravel modules. It merges configuration and registers bindings during `register()` and loads routes, migrations, and exception mappers during `boot()`.
 
 ## Capabilities
 
+- Merge the PHP files listed in `$configs` under their filenames without the extension. The default value `null` disables config loading.
+- Register class-to-class mappings from `$scopedBindings` with Laravel's `scoped()` and those from `$fallbackBindings` with `bindIf()`. Both maps default to empty.
 - Load `routes/api.php` by default. Set `$routes` to one file, an array of files loaded in order, or `null` to disable route loading.
 - Register `database/migrations/` by default. Set `$migrations` to a different directory or `null` to disable migration registration.
 - Register exception mappers listed in `$exceptionMappers`. The list is empty by default.
@@ -18,7 +20,7 @@
 
 ## Usage
 
-This provider loads API and web routes, disables migration registration, and registers a mapper for an invalid name.
+This provider merges two config files, loads API and web routes, disables migration registration, and registers a mapper for an invalid name.
 
 ```php
 <?php
@@ -33,6 +35,14 @@ use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServic
 
 final class ExampleServiceProvider extends ModuleServiceProvider
 {
+    /**
+     * @var list<string>|null
+     */
+    protected ?array $configs = [
+        'config/example.php',
+        'config/example-feature.php',
+    ];
+
     /**
      * @var string|array<array-key, string>|null
      */
@@ -52,10 +62,10 @@ final class ExampleServiceProvider extends ModuleServiceProvider
 }
 ```
 
-Route and migration paths are relative to the module root. The provider skips paths that are absent.
+Configuration, route, and migration paths are relative to the module root. The provider skips paths that are absent. For example, `config/example.php` supplies the defaults for `config('example')`. Laravel merges the host application's configuration over the package defaults.
 
 Create one `ExceptionMapper` implementation per source exception under `src/Infrastructure/Adapter/Laravel/Exception/Mapper/`. Declare the source type with `@implements ExceptionMapper<InvalidName>`. Have `mapping()` return a closure that accepts the concrete source exception and returns the mapped `Throwable`. The provider resolves the mapper through Laravel's container, and Laravel uses the closure's parameter type to select the mapping.
 
-Use the module's `$bindings` property for interface bindings. When overriding `boot()`, call `parent::boot()` before module-specific logic.
+Use the module's `$bindings` property for regular interface bindings. Use `$scopedBindings` for services shared within a request or job and `$fallbackBindings` for defaults that apply when an interface has no binding. When overriding `register()` or `boot()`, call the corresponding parent method before module-specific logic.
 
-Override `loadModuleRoutes()`, `loadModuleMigrations()`, or `loadModuleExceptionMappers()` for custom registration logic. Override `loadModuleResources()` to customize the complete resource-loading step.
+Override `loadModuleConfigs()`, `loadModuleRoutes()`, `loadModuleMigrations()`, or `loadModuleExceptionMappers()` for custom registration logic. Override `loadModuleResources()` to customize resource loading during `boot()`.

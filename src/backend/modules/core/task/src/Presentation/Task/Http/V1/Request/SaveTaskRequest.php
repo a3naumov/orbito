@@ -6,7 +6,7 @@ namespace Orbito\Core\Task\Presentation\Task\Http\V1\Request;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-final class TaskTitleRequest extends FormRequest
+final class SaveTaskRequest extends FormRequest
 {
     /**
      * @return array<string, list<string>>

@@ -14,6 +14,21 @@ use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\ModuleConfi
 abstract class ModuleServiceProvider extends ServiceProvider
 {
     /**
+     * @var list<string>|null
+     */
+    protected ?array $configs = null;
+
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $scopedBindings = [];
+
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $fallbackBindings = [];
+
+    /**
      * Array entries are validated as paths before loading.
      *
      * @var string|array<array-key, mixed>|null
@@ -28,6 +43,24 @@ abstract class ModuleServiceProvider extends ServiceProvider
      * @var list<class-string>
      */
     protected array $exceptionMappers = [];
+
+    /**
+     * @throws ModuleConfigurationException
+     */
+    public function register(): void
+    {
+        if (null !== $this->configs) {
+            $this->loadModuleConfigs(modulePath: $this->getModulePath());
+        }
+
+        foreach ($this->scopedBindings as $abstract => $concrete) {
+            $this->app->scoped($abstract, $concrete);
+        }
+
+        foreach ($this->fallbackBindings as $abstract => $concrete) {
+            $this->app->bindIf($abstract, $concrete);
+        }
+    }
 
     /**
      * @throws ModuleConfigurationException
@@ -62,6 +95,17 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         // The provider lives under src/Infrastructure/Adapter/Laravel/Provider.
         return dirname($providerPath, 6);
+    }
+
+    protected function loadModuleConfigs(string $modulePath): void
+    {
+        foreach ($this->configs ?? [] as $config) {
+            $configPath = $modulePath.'/'.$config;
+
+            if (is_file($configPath)) {
+                $this->mergeConfigFrom($configPath, pathinfo($configPath, PATHINFO_FILENAME));
+            }
+        }
     }
 
     /**

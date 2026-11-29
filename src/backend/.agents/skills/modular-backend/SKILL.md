@@ -1,13 +1,19 @@
 ---
 name: modular-backend
-description: Design and extend backend modules using four-layer domain-driven design. Use for module and subdomain boundaries, layer responsibilities, domain contracts, and command or query use cases.
+description: Design backend modules with domain-driven design and compose Core modules through Integration ports and adapters. Use for module scopes, dependencies, domain contracts, and command or query use cases.
 ---
 
 # Modular backend
 
-## Module layout
+## Module scopes
 
 Inspect existing module locations and namespace conventions. If the backend has no module layout, put core modules under `modules/core/<module-name>` relative to the application root.
+
+- Core modules in `modules/core/` own business features. Among backend modules, Core packages depend exclusively on Shared. Route cross-Core interactions through Integration.
+- Shared modules in `modules/shared/` provide reusable capabilities. Their backend module dependencies are other Shared packages.
+- Name each Integration module `modules/integration/<module-name>/` after its corresponding Core module. Integration packages may depend on that Core module, Shared packages, and the public ports of other Integration packages. Keep their Composer dependency graph acyclic.
+
+## Core and Shared module layout
 
 - Use four layers called `Application`, `Domain`, `Infrastructure`, and `Presentation`. Place each subdomain directly under `Application`, `Domain`, and `Presentation`, then group its code by type using singular directory names. Use only the directories the module needs.
 - In `Application/<Subdomain>/UseCase/<UseCase>/`, put a `<UseCase>Handler.php` beside a `<UseCase>Command.php` for a write or a `<UseCase>Query.php` for a read. For example, put `CreateProjectCommand.php` and `CreateProjectHandler.php` in `Application/Project/UseCase/CreateProject/`.
@@ -18,5 +24,11 @@ Inspect existing module locations and namespace conventions. If the backend has 
 - Let `Presentation/<Subdomain>/` adapt incoming requests to commands or queries and convert use-case results into responses. Keep transport concerns in Presentation and business rules in the domain.
 
 Use the module's requirements to choose its use cases, schema, identifiers, API contract, and authorization.
+
+## Integration module layout
+
+- Put interface contracts in `src/Port/<Module>/` and implementations in `src/Adapter/<Module>/`. Use one subtree per participant wherever it contributes a port or adapter.
+- Implement provider-facing adapters using the corresponding Core module's public application use cases. Keep the provider's persistence details inside its own module.
+- When a Core use case needs a capability supplied by another Core module, declare its outbound interface in the consuming Core application layer. Implement that interface in Integration and bind it at the composition root. Translate failures to the consuming Core contract's exception types.
 
 Exercise the requested use cases through their normal entry points. Check that the changed dependencies follow the layer boundaries.

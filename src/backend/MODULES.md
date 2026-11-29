@@ -9,9 +9,11 @@
 
 ## Module boundaries
 
-`modules/core/` contains business features and their use cases. Core modules can use shared packages through Composer.
+`modules/core/` contains business features and their use cases. Core modules depend exclusively on Shared within the backend.
 
 `modules/shared/` contains reusable contracts, adapters, and framework integration. Shared modules are independent of core modules.
+
+`modules/integration/` connects Core modules through ports and adapters. Each Integration package uses the name of its Core module and can consume public ports from other Integration packages.
 
 ## Core
 
@@ -27,3 +29,10 @@
 | [orbito/shared-api-kit](modules/shared/api-kit/README.md) | 0.1.0 | Return Laravel API errors in a consistent JSON format. |
 | [orbito/shared-identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
 | [orbito/shared-module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |
+
+## Integration
+
+| Module | Version | When to use |
+| --- | --- | --- |
+| [orbito/integration-project](modules/integration/project/README.md) | 0.1.0 | Look up active projects from another integration package. |
+| [orbito/integration-task](modules/integration/task/README.md) | 0.1.0 | Assign tasks to active projects through the Task API. |
