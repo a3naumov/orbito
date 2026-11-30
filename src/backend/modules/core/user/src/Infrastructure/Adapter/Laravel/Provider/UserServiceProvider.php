@@ -6,15 +6,15 @@ namespace Orbito\Core\User\Infrastructure\Adapter\Laravel\Provider;
 
 use Orbito\Core\User\Application\User\Contract\UserState;
 use Orbito\Core\User\Domain\User\Repository\UserRepository;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\Exception\Mapper\DuplicateUserEmailMapper;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\Exception\Mapper\InvalidUserEmailMapper;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\Exception\Mapper\InvalidUserIdentifierMapper;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\Exception\Mapper\UserIdentificationRequiredMapper;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\Exception\Mapper\UserNotFoundMapper;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentUserRepository;
-use Orbito\Core\User\Infrastructure\Adapter\Laravel\User\State\RequestUserState;
-use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\ExceptionMapper;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\DuplicateUserEmailMapper;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\InvalidUserEmailMapper;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\InvalidUserIdentifierMapper;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\UserIdentificationRequiredMapper;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\UserNotFoundMapper;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentUserRepository;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\State\RequestUserState;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
+use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
 
 final class UserServiceProvider extends ModuleServiceProvider
 {

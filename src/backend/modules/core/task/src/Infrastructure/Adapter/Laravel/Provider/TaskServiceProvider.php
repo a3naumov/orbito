@@ -8,13 +8,13 @@ use Orbito\Core\Task\Application\Project\Contract\ProjectState;
 use Orbito\Core\Task\Application\Project\Contract\TaskProjectValidator;
 use Orbito\Core\Task\Application\Project\Validator\UnavailableTaskProjectValidator;
 use Orbito\Core\Task\Domain\Task\Repository\TaskRepository;
-use Orbito\Core\Task\Infrastructure\Adapter\Laravel\Exception\Mapper\InvalidTaskProjectMapper;
-use Orbito\Core\Task\Infrastructure\Adapter\Laravel\Exception\Mapper\InvalidTaskTitleMapper;
-use Orbito\Core\Task\Infrastructure\Adapter\Laravel\Exception\Mapper\TaskNotFoundMapper;
-use Orbito\Core\Task\Infrastructure\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentTaskRepository;
-use Orbito\Core\Task\Infrastructure\Adapter\Laravel\Project\State\RequestProjectState;
-use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Exception\Contract\ExceptionMapper;
+use Orbito\Core\Task\Infrastructure\Project\Adapter\Laravel\Exception\Mapper\InvalidTaskProjectMapper;
+use Orbito\Core\Task\Infrastructure\Project\Adapter\Laravel\State\RequestProjectState;
+use Orbito\Core\Task\Infrastructure\Task\Adapter\Laravel\Exception\Mapper\InvalidTaskTitleMapper;
+use Orbito\Core\Task\Infrastructure\Task\Adapter\Laravel\Exception\Mapper\TaskNotFoundMapper;
+use Orbito\Core\Task\Infrastructure\Task\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentTaskRepository;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
+use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
 
 final class TaskServiceProvider extends ModuleServiceProvider
 {

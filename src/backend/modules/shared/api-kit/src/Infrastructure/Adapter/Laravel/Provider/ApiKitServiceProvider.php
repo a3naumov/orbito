@@ -7,7 +7,7 @@ namespace Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Provider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
-use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiExceptionRenderer;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionRenderer;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 
 final class ApiKitServiceProvider extends ModuleServiceProvider

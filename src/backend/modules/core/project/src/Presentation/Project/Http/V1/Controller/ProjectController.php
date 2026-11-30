@@ -17,7 +17,7 @@ use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectC
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
 use Orbito\Core\Project\Presentation\Project\Http\V1\Request\ProjectNameRequest;
 use Orbito\Core\Project\Presentation\Project\Http\V1\Resource\ProjectResource;
-use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;
 

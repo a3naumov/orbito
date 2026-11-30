@@ -11,7 +11,7 @@ use Orbito\Core\User\Application\User\UseCase\GetCurrentUser\GetCurrentUserHandl
 use Orbito\Core\User\Application\User\UseCase\GetCurrentUser\GetCurrentUserQuery;
 use Orbito\Core\User\Presentation\User\Http\V1\Request\UserEmailRequest;
 use Orbito\Core\User\Presentation\User\Http\V1\Resource\UserResource;
-use Orbito\Shared\ApiKit\Infrastructure\Adapter\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Symfony\Component\HttpFoundation\Response;
 
 final readonly class UserController
