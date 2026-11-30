@@ -7,7 +7,7 @@
 ## Capabilities
 
 - List tasks in UUID order and create tasks at `/api/v1/tasks`.
-- Read, update, and permanently delete individual tasks at `/api/v1/tasks/{id}`.
+- Read, update, and soft-delete individual tasks at `/api/v1/tasks/{id}`.
 - Generate UUIDv7 identifiers and validate titles of up to 255 characters.
 - Store an optional `project_id` and include it in task responses.
 

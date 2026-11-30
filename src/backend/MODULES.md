@@ -21,6 +21,7 @@
 | --- | --- | --- |
 | [orbito/core-project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
 | [orbito/core-task](modules/core/task/README.md) | 0.1.0 | Create, list, read, update, and delete tasks through the Task API. |
+| [orbito/core-user](modules/core/user/README.md) | 0.1.0 | Create users and read the current user's UUID and email. |
 
 ## Shared
 

@@ -1,0 +1,27 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/core-user",
+    "version": "0.1.0",
+    "description": "The User module for the Orbito API.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "ext-filter": "*",
+        "laravel/framework": "^13.44.1",
+        "orbito/shared-api-kit": "^0.1.0",
+        "orbito/shared-identity": "^0.1.0",
+        "orbito/shared-module-kit": "^0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Core\\User\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Core\\User\\Infrastructure\\Adapter\\Laravel\\Provider\\UserServiceProvider"
+            ]
+        }
+    }
+}

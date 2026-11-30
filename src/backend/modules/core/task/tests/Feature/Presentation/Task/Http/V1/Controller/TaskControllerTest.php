@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Task\Tests\Feature\Presentation\Task\Http\V1\Controller;
 
+use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,9 @@ final class TaskControllerTest extends TestCase
 
     public function testCreatesAndReadsTask(): void
     {
+        $timestamp = '2026-01-01 10:00:00';
+        $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
+
         $title = str_repeat('я', 255);
         $response = $this->postJson(self::ENDPOINT, ['title' => '  '.$title.'  ']);
         $response->assertCreated();
@@ -30,7 +34,12 @@ final class TaskControllerTest extends TestCase
 
         $task = ['id' => $id, 'title' => $title, 'project_id' => null];
         $response->assertExactJson(['data' => $task]);
-        $this->assertDatabaseHas('tasks', $task);
+        $this->assertDatabaseHas('tasks', [
+            ...$task,
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+            'deleted_at' => null,
+        ]);
 
         $this->getJson(self::ENDPOINT.'/'.$id)->assertOk()->assertExactJson(['data' => $task]);
     }
@@ -48,22 +57,28 @@ final class TaskControllerTest extends TestCase
     {
         DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Old title']);
         $task = ['id' => self::TASK_ID, 'title' => 'Updated title', 'project_id' => null];
+        $updatedAt = '2026-01-01 11:00:00';
+        $this->travelTo(new DateTimeImmutable($updatedAt.' UTC'));
 
         $this->putJson(self::ENDPOINT.'/'.self::TASK_ID, ['title' => '  Updated title  '])
             ->assertOk()
             ->assertExactJson(['data' => $task]);
-        $this->assertDatabaseHas('tasks', $task);
+        $this->assertDatabaseHas('tasks', [...$task, 'updated_at' => $updatedAt]);
     }
 
-    public function testPermanentlyDeletesTaskIdempotently(): void
+    public function testSoftDeletesTaskIdempotently(): void
     {
         DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Task to delete']);
         $url = self::ENDPOINT.'/'.self::TASK_ID;
 
+        $deletedAt = '2026-01-01 10:00:00';
+        $this->travelTo(new DateTimeImmutable($deletedAt.' UTC'));
         $this->deleteJson($url)->assertNoContent();
-        $this->assertDatabaseMissing('tasks', ['id' => self::TASK_ID]);
+        $this->assertSoftDeleted('tasks', ['id' => self::TASK_ID]);
 
+        $this->travelTo(new DateTimeImmutable('2026-01-01 11:00:00 UTC'));
         $this->deleteJson($url)->assertNoContent();
+        $this->assertDatabaseHas('tasks', ['id' => self::TASK_ID, 'deleted_at' => $deletedAt]);
         $this->getJson($url)->assertNotFound();
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => []]);
     }

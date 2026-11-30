@@ -13,6 +13,8 @@ return new class extends Migration
         Schema::create('tasks', static function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('title', 255);
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 

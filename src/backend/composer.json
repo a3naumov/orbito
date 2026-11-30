@@ -9,6 +9,7 @@
         "laravel/octane": "^2.25.0",
         "orbito/core-project": "^0.1.0",
         "orbito/core-task": "^0.1.0",
+        "orbito/core-user": "^0.1.0",
         "orbito/integration-task": "^0.1.0",
         "orbito/shared-api-kit": "^0.1.0"
     },

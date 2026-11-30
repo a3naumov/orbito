@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9c8b68e4088a1e8b8a90f419fd938067",
+    "content-hash": "0b1973f15f36665011031c6b753a326b",
     "packages": [
         {
             "name": "brick/math",
@@ -2703,6 +2703,41 @@
                 }
             },
             "description": "The Task module for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/core-user",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/core/user",
+                "reference": "161d1bae6f7719978653dc46f7dfee897d8760bb"
+            },
+            "require": {
+                "ext-filter": "*",
+                "laravel/framework": "^13.44.1",
+                "orbito/shared-api-kit": "^0.1.0",
+                "orbito/shared-identity": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Core\\User\\Infrastructure\\Adapter\\Laravel\\Provider\\UserServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Core\\User\\": "src/"
+                }
+            },
+            "description": "The User module for the Orbito API.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
