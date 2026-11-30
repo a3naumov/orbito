@@ -8,7 +8,8 @@ use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use LogicException;
+use Orbito\Core\Project\Application\User\Contract\ProjectUserValidator;
+use Orbito\Core\Project\Application\User\Validator\UnavailableProjectUserValidator;
 
 final class ProjectControllerTest extends TestCase
 {
@@ -16,20 +17,22 @@ final class ProjectControllerTest extends TestCase
 
     private const string ENDPOINT = '/api/v1/projects';
     private const string PROJECT_ID = '00000000-0000-4000-8000-000000000001';
+    private const string USER_ID = '00000000-0000-4000-8000-000000000003';
 
     public function testCreatesAndReadsProject(): void
     {
         $timestamp = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
 
-        $response = $this->postJson(self::ENDPOINT, ['name' => '  New project  ']);
+        DB::table('users')->insert(['id' => self::USER_ID, 'email' => 'alice@example.com']);
+        $response = $this->postJson(self::ENDPOINT, ['name' => '  New project  '], ['X-User-Id' => self::USER_ID]);
         $response->assertCreated();
 
         $id = $response->json('data.id');
         self::assertIsString($id);
         self::assertMatchesRegularExpression('/\A[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $id);
 
-        $project = ['id' => $id, 'name' => 'New project'];
+        $project = ['id' => $id, 'name' => 'New project', 'user_id' => self::USER_ID];
         $response->assertExactJson(['data' => $project]);
         $this->assertDatabaseHas('projects', [
             ...$project,
@@ -43,8 +46,8 @@ final class ProjectControllerTest extends TestCase
 
     public function testListsProjectsInIdentifierOrder(): void
     {
-        $first = ['id' => self::PROJECT_ID, 'name' => 'First project'];
-        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project'];
+        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'user_id' => self::USER_ID];
+        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project', 'user_id' => self::USER_ID];
         DB::table('projects')->insert([$second, $first]);
 
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => [$first, $second]]);
@@ -57,6 +60,7 @@ final class ProjectControllerTest extends TestCase
         DB::table('projects')->insert([
             'id' => self::PROJECT_ID,
             'name' => 'Old name',
+            'user_id' => self::USER_ID,
             'created_at' => $createdAt,
             'updated_at' => $createdAt,
         ]);
@@ -65,10 +69,11 @@ final class ProjectControllerTest extends TestCase
 
         $this->putJson(self::ENDPOINT.'/'.self::PROJECT_ID, ['name' => '  Updated name  '])
             ->assertOk()
-            ->assertExactJson(['data' => ['id' => self::PROJECT_ID, 'name' => 'Updated name']]);
+            ->assertExactJson(['data' => ['id' => self::PROJECT_ID, 'name' => 'Updated name', 'user_id' => self::USER_ID]]);
         $this->assertDatabaseHas('projects', [
             'id' => self::PROJECT_ID,
             'name' => 'Updated name',
+            'user_id' => self::USER_ID,
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
             'deleted_at' => null,
@@ -77,7 +82,7 @@ final class ProjectControllerTest extends TestCase
 
     public function testSoftDeletesProjectIdempotently(): void
     {
-        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => 'Project to delete']);
+        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => 'Project to delete', 'user_id' => self::USER_ID]);
 
         $deletedAt = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($deletedAt.' UTC'));
@@ -133,24 +138,22 @@ final class ProjectControllerTest extends TestCase
             ->assertExactJson(['error' => ['code' => 'project_not_found', 'message' => 'Project not found.']]);
     }
 
+    public function testRejectsCreationWithoutUserIntegration(): void
+    {
+        $this->app->bind(ProjectUserValidator::class, UnavailableProjectUserValidator::class);
+
+        $this->postJson(self::ENDPOINT, ['name' => 'Project'], ['X-User-Id' => self::USER_ID])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.user_id.0', 'User assignment is unavailable. Install the orbito/integration-project Composer package.');
+        $this->assertDatabaseCount('projects', 0);
+    }
+
     public function testReturnsInternalErrorForCorruptedProject(): void
     {
-        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => '  ']);
+        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => '  ', 'user_id' => self::USER_ID]);
 
         $this->getJson(self::ENDPOINT.'/'.self::PROJECT_ID)
             ->assertInternalServerError()
             ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
-    }
-
-    protected function beforeRefreshingDatabase(): void
-    {
-        $connection = DB::connection();
-
-        if ($this->app->environment('testing') !== true
-            || $connection->getDriverName() !== 'pgsql'
-            || $connection->getDatabaseName() !== 'orbito_test'
-        ) {
-            throw new LogicException('Project tests require the orbito_test PostgreSQL database in the testing environment.');
-        }
     }
 }

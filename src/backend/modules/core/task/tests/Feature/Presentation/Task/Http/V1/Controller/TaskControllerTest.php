@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Orbito\Core\Task\Application\Project\Contract\TaskProjectValidator;
 use Orbito\Core\Task\Application\Project\Validator\UnavailableTaskProjectValidator;
 
@@ -18,6 +17,7 @@ final class TaskControllerTest extends TestCase
 
     private const string ENDPOINT = '/api/v1/tasks';
     private const string TASK_ID = '00000000-0000-4000-8000-000000000001';
+    private const string PROJECT_ID = '00000000-0000-4000-8000-000000000003';
 
     public function testCreatesAndReadsTask(): void
     {
@@ -25,14 +25,19 @@ final class TaskControllerTest extends TestCase
         $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
 
         $title = str_repeat('я', 255);
-        $response = $this->postJson(self::ENDPOINT, ['title' => '  '.$title.'  ']);
+        DB::table('projects')->insert([
+            'id' => self::PROJECT_ID,
+            'name' => 'Project',
+            'user_id' => '00000000-0000-4000-8000-000000000004',
+        ]);
+        $response = $this->postJson(self::ENDPOINT, ['title' => '  '.$title.'  '], ['X-Project-Id' => self::PROJECT_ID]);
         $response->assertCreated();
 
         $id = $response->json('data.id');
         self::assertIsString($id);
         self::assertMatchesRegularExpression('/\A[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $id);
 
-        $task = ['id' => $id, 'title' => $title, 'project_id' => null];
+        $task = ['id' => $id, 'title' => $title, 'project_id' => self::PROJECT_ID];
         $response->assertExactJson(['data' => $task]);
         $this->assertDatabaseHas('tasks', [
             ...$task,
@@ -46,8 +51,8 @@ final class TaskControllerTest extends TestCase
 
     public function testListsTasksInIdentifierOrder(): void
     {
-        $first = ['id' => self::TASK_ID, 'title' => 'First task', 'project_id' => null];
-        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'title' => 'Second task', 'project_id' => null];
+        $first = ['id' => self::TASK_ID, 'title' => 'First task', 'project_id' => self::PROJECT_ID];
+        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'title' => 'Second task', 'project_id' => self::PROJECT_ID];
         DB::table('tasks')->insert([$second, $first]);
 
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => [$first, $second]]);
@@ -55,8 +60,8 @@ final class TaskControllerTest extends TestCase
 
     public function testUpdatesTaskTitle(): void
     {
-        DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Old title']);
-        $task = ['id' => self::TASK_ID, 'title' => 'Updated title', 'project_id' => null];
+        DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Old title', 'project_id' => self::PROJECT_ID]);
+        $task = ['id' => self::TASK_ID, 'title' => 'Updated title', 'project_id' => self::PROJECT_ID];
         $updatedAt = '2026-01-01 11:00:00';
         $this->travelTo(new DateTimeImmutable($updatedAt.' UTC'));
 
@@ -68,7 +73,7 @@ final class TaskControllerTest extends TestCase
 
     public function testSoftDeletesTaskIdempotently(): void
     {
-        DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Task to delete']);
+        DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Task to delete', 'project_id' => self::PROJECT_ID]);
         $url = self::ENDPOINT.'/'.self::TASK_ID;
 
         $deletedAt = '2026-01-01 10:00:00';
@@ -122,7 +127,7 @@ final class TaskControllerTest extends TestCase
         $this->postJson(self::ENDPOINT, $input)->assertUnprocessable()->assertExactJson($error);
         $this->assertDatabaseCount('tasks', 0);
 
-        $task = ['id' => self::TASK_ID, 'title' => 'Original title'];
+        $task = ['id' => self::TASK_ID, 'title' => 'Original title', 'project_id' => self::PROJECT_ID];
         DB::table('tasks')->insert($task);
         $this->putJson(self::ENDPOINT.'/'.self::TASK_ID, $input)->assertUnprocessable()->assertExactJson($error);
         $this->assertDatabaseHas('tasks', $task);
@@ -153,30 +158,14 @@ final class TaskControllerTest extends TestCase
         $this->assertDatabaseCount('tasks', 0);
     }
 
-    public function testAllowsUnassignedTasksWithoutProjectIntegration(): void
+    public function testRejectsCreationWithoutProjectIntegration(): void
     {
         $this->app->bind(TaskProjectValidator::class, UnavailableTaskProjectValidator::class);
 
-        $this->postJson(self::ENDPOINT, ['title' => 'Unassigned task'])
-            ->assertCreated()
-            ->assertJsonPath('data.project_id', null);
-
-        $this->postJson(self::ENDPOINT, ['title' => 'Assigned task'], ['X-Project-Id' => self::TASK_ID])
+        $this->postJson(self::ENDPOINT, ['title' => 'Task'], ['X-Project-Id' => self::PROJECT_ID])
             ->assertUnprocessable()
             ->assertJsonPath('error.code', 'validation_failed')
             ->assertJsonPath('error.details.project_id.0', 'Project assignment is unavailable. Install the orbito/integration-task Composer package.');
-        $this->assertDatabaseCount('tasks', 1);
-    }
-
-    protected function beforeRefreshingDatabase(): void
-    {
-        $connection = DB::connection();
-
-        if ($this->app->environment('testing') !== true
-            || $connection->getDriverName() !== 'pgsql'
-            || $connection->getDatabaseName() !== 'orbito_test'
-        ) {
-            throw new LogicException('Task tests require the orbito_test PostgreSQL database in the testing environment.');
-        }
+        $this->assertDatabaseCount('tasks', 0);
     }
 }

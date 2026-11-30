@@ -19,6 +19,7 @@ final readonly class ProjectMapper
         $model = new ProjectModel();
         $model->id = $project->id->toString();
         $model->name = $project->name->toString();
+        $model->user_id = $project->userId->toString();
 
         return $model;
     }
@@ -32,6 +33,7 @@ final readonly class ProjectMapper
             return new Project(
                 id: Uuid::fromString(value: $model->id),
                 name: ProjectName::fromString(value: $model->name),
+                userId: Uuid::fromString(value: $model->user_id),
             );
         } catch (InvalidUuid|InvalidProjectName $exception) {
             throw new InvalidStoredProject(message: 'Stored project data is invalid.', previous: $exception);

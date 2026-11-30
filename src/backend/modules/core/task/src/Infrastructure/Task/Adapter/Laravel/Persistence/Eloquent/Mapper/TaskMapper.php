@@ -19,7 +19,7 @@ final readonly class TaskMapper
         $model = new TaskModel();
         $model->id = $task->id->toString();
         $model->title = $task->title->toString();
-        $model->project_id = $task->projectId?->toString();
+        $model->project_id = $task->projectId->toString();
 
         return $model;
     }
@@ -30,12 +30,10 @@ final readonly class TaskMapper
     public function toDomain(TaskModel $model): Task
     {
         try {
-            $projectId = $model->project_id;
-
             return new Task(
                 id: Uuid::fromString(value: $model->id),
                 title: TaskTitle::fromString(value: $model->title),
-                projectId: null === $projectId ? null : Uuid::fromString(value: $projectId),
+                projectId: Uuid::fromString(value: $model->project_id),
             );
         } catch (InvalidUuid|InvalidTaskTitle $exception) {
             throw new InvalidStoredTask(message: 'Stored task data is invalid.', previous: $exception);

@@ -14,13 +14,14 @@ use Orbito\Core\Project\Domain\Project\Entity\Project;
 final class ProjectResource extends JsonResource
 {
     /**
-     * @return array{id: string, name: string}
+     * @return array{id: string, name: string, user_id: string}
      */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->resource->id->toString(),
             'name' => $this->resource->name->toString(),
+            'user_id' => $this->resource->userId->toString(),
         ];
     }
 }

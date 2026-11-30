@@ -19,11 +19,17 @@ abstract class ModuleServiceProvider extends ServiceProvider
     protected ?array $configs = null;
 
     /**
+     * Use for services such as request state that need one instance per request or queue job.
+     * Laravel clears scoped instances between requests or jobs.
+     *
      * @var array<class-string, class-string>
      */
     protected array $scopedBindings = [];
 
     /**
+     * Use for default implementations that an application or integration package can replace.
+     * Laravel registers each fallback only if the abstract type is still unbound.
+     *
      * @var array<class-string, class-string>
      */
     protected array $fallbackBindings = [];

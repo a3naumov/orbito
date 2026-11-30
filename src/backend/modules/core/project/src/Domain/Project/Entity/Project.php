@@ -12,6 +12,7 @@ final readonly class Project
     public function __construct(
         public Uuid $id,
         public ProjectName $name,
+        public Uuid $userId,
     ) {
     }
 }

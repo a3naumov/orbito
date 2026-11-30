@@ -7,7 +7,6 @@ namespace Orbito\Integration\Task\Tests\Feature\Adapter\Task;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 
 final class TaskProjectAssignmentTest extends TestCase
 {
@@ -17,6 +16,14 @@ final class TaskProjectAssignmentTest extends TestCase
     private const string TASKS = '/api/v1/tasks';
     private const string TASK_ID = '00000000-0000-4000-8000-000000000001';
     private const string UNKNOWN_PROJECT_ID = '00000000-0000-4000-8000-000000000002';
+    private const string USER_ID = '00000000-0000-4000-8000-000000000003';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        DB::table('users')->insert(['id' => self::USER_ID, 'email' => 'alice@example.com']);
+    }
 
     public function testCreatesTaskAssignedToAnActiveProject(): void
     {
@@ -56,16 +63,17 @@ final class TaskProjectAssignmentTest extends TestCase
 
         $this->postJson(
             self::TASKS,
-            ['title' => 'Unassigned task', 'project_id' => $firstProjectId],
+            ['title' => 'Task without a project', 'project_id' => $firstProjectId],
             ['X-Project-Id' => $firstProjectId],
         )
-            ->assertCreated()
-            ->assertJsonPath('data.project_id', null);
-        $this->assertDatabaseHas('tasks', ['title' => 'Unassigned task', 'project_id' => null]);
+            ->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonPath('error.details.project_id.0', 'A project identifier is required.');
 
         $this->postJson(self::TASKS, ['title' => 'Invalid task'], [$header => 'invalid-uuid'])
             ->assertUnprocessable()
             ->assertJsonPath('error.details.project_id.0', 'The X-Task-Project header must be a valid UUID.');
+        $this->assertDatabaseCount('tasks', 2);
     }
 
     public function testUpdatesTitleAndReturnsTheSavedProjectAssignment(): void
@@ -131,7 +139,7 @@ final class TaskProjectAssignmentTest extends TestCase
 
     public function testReportsProjectLookupFailureAsAServerError(): void
     {
-        DB::table('projects')->insert(['id' => self::UNKNOWN_PROJECT_ID, 'name' => '  ']);
+        DB::table('projects')->insert(['id' => self::UNKNOWN_PROJECT_ID, 'name' => '  ', 'user_id' => self::USER_ID]);
 
         $this->postJson(self::TASKS, ['title' => 'Task'], ['X-Project-Id' => self::UNKNOWN_PROJECT_ID])
             ->assertInternalServerError()
@@ -141,21 +149,11 @@ final class TaskProjectAssignmentTest extends TestCase
 
     private function createProject(string $name): string
     {
-        $projectId = $this->postJson(self::PROJECTS, ['name' => $name])->assertCreated()->json('data.id');
+        $projectId = $this->postJson(self::PROJECTS, ['name' => $name], ['X-User-Id' => self::USER_ID])
+            ->assertCreated()
+            ->json('data.id');
         self::assertIsString($projectId);
 
         return $projectId;
-    }
-
-    protected function beforeRefreshingDatabase(): void
-    {
-        $connection = DB::connection();
-
-        if ($this->app->environment('testing') !== true
-            || $connection->getDriverName() !== 'pgsql'
-            || $connection->getDatabaseName() !== 'orbito_test'
-        ) {
-            throw new LogicException('Task integration tests require the orbito_test PostgreSQL database in the testing environment.');
-        }
     }
 }

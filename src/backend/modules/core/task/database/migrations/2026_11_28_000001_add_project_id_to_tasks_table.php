@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tasks', static function (Blueprint $table): void {
-            $table->uuid('project_id')->nullable()->index();
+            $table->uuid('project_id')->index();
         });
     }
 

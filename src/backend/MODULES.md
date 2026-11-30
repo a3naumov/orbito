@@ -35,5 +35,6 @@
 
 | Module | Version | When to use |
 | --- | --- | --- |
-| [orbito/integration-project](modules/integration/project/README.md) | 0.1.0 | Look up active projects from another integration package. |
+| [orbito/integration-project](modules/integration/project/README.md) | 0.1.0 | Look up active projects and assign projects to active users. |
 | [orbito/integration-task](modules/integration/task/README.md) | 0.1.0 | Assign tasks to active projects through the Task API. |
+| [orbito/integration-user](modules/integration/user/README.md) | 0.1.0 | Look up active users from another integration package. |

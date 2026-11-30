@@ -120,16 +120,4 @@ final class UserControllerTest extends TestCase
             ->assertOk()
             ->assertExactJson(['data' => $user]);
     }
-
-    protected function beforeRefreshingDatabase(): void
-    {
-        $connection = DB::connection();
-
-        if ($this->app->environment('testing') !== true
-            || $connection->getDriverName() !== 'pgsql'
-            || $connection->getDatabaseName() !== 'orbito_test'
-        ) {
-            throw new LogicException('User tests require the orbito_test PostgreSQL database in the testing environment.');
-        }
-    }
 }

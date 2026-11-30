@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property string      $id
- * @property string      $title
- * @property string|null $project_id
+ * @property string $id
+ * @property string $title
+ * @property string $project_id
  */
 final class TaskModel extends Model
 {

@@ -2,17 +2,18 @@
 
 ## Purpose
 
-`orbito/integration-project` exposes Project's active-project lookup to other integration packages.
+`orbito/integration-project` exposes an active-project lookup and enables assigning projects to active users.
 
 ## Capabilities
 
 - Check whether a project is active through the `ProjectLookup` port.
 - Translate lookup failures into the port's `ProjectLookupFailed` exception.
+- Validate the required user UUID through the User Integration lookup port when creating a project.
 
 ## Setup
 
-1. Add `"orbito/integration-project": "^0.1.0"` to the consuming integration package's Composer requirements. Laravel discovers the Project Integration service provider.
-2. Run `php bin/artisan migrate` from the backend root to apply the Project migrations.
+1. Run `composer require orbito/integration-project` from the backend root to enable user assignment, or require the package in a consuming integration package to use the lookup port. Composer installs User Integration as a dependency, and Laravel discovers both providers.
+2. Run `php bin/artisan migrate` from the backend root to apply the Project and User migrations.
 
 ## Usage
 
@@ -27,3 +28,5 @@ $exists = $projects->exists(id: Uuid::fromString(value: '00000000-0000-4000-8000
 ```
 
 The port returns `false` for missing and soft-deleted projects.
+
+To create a project, send an active user's UUID in `X-User-Id` when calling `POST /api/v1/projects`. The Project API returns the UUID in `data.user_id`. A missing header, an invalid UUID, or a reference to a missing or soft-deleted user returns a `422` validation error for `user_id`.

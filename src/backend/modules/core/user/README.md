@@ -8,6 +8,7 @@
 
 - Create a user with a UUIDv7 and a unique, lowercase email at `POST /api/v1/users`.
 - Read the current user's information at `GET /api/v1/users/me` using the UUID supplied by User State.
+- Look up active users by UUID through the `GetUser` application use case. Integration packages can use the public port from [`orbito/integration-user`](../../integration/user/README.md).
 
 ## Setup
 

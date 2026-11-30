@@ -35,11 +35,9 @@ final readonly class CreateTaskHandler
     public function handle(CreateTaskCommand $command): Task
     {
         $title = TaskTitle::fromString(value: $command->title);
-        $projectId = $this->projectState->projectId();
+        $projectId = $this->projectState->projectId() ?? throw new InvalidTaskProject(message: 'A project identifier is required.');
 
-        if (null !== $projectId) {
-            $this->projectValidator->validate(projectId: $projectId);
-        }
+        $this->projectValidator->validate(projectId: $projectId);
 
         try {
             $id = $this->uuidGenerator->generate();

@@ -13,11 +13,11 @@
 ## Setup
 
 1. Install the package from the backend root with `composer require orbito/integration-task`. Composer installs Project Integration as a dependency, and Laravel discovers the Task Integration service provider.
-2. Run `php bin/artisan migrate` from the backend root to apply the Project and Task migrations.
+2. Run `php bin/artisan migrate` from the backend root to apply the installed modules' migrations.
 
 ## Usage
 
-To assign a task to a project during creation, pass an active project UUID in the `X-Project-Id` header.
+To create a task, pass an active project's UUID in the `X-Project-Id` header.
 
 ```sh
 curl --request POST http://localhost/api/v1/tasks \
@@ -26,4 +26,4 @@ curl --request POST http://localhost/api/v1/tasks \
     --data '{"title":"Review the release checklist"}'
 ```
 
-The Task API includes the UUID in `data.project_id`. A malformed UUID or a header referencing a missing or soft-deleted project returns a `422` validation error for `project_id`. Omitting the header creates an unassigned task.
+The Task API includes the UUID in `data.project_id`. A missing header, an invalid UUID, or a reference to a missing or soft-deleted project returns a `422` validation error for `project_id`.

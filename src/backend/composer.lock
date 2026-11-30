@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0b1973f15f36665011031c6b753a326b",
+    "content-hash": "ad7d208313467e6283d37fc9ac215c9f",
     "packages": [
         {
             "name": "brick/math",
@@ -2749,11 +2749,12 @@
             "dist": {
                 "type": "path",
                 "url": "modules/integration/project",
-                "reference": "cf1870ea6069e3b6b88611c2bfed73468868bcc4"
+                "reference": "e4340b311fd732b98e3e43b2a1ada604d0bd310e"
             },
             "require": {
                 "laravel/framework": "^13.0",
                 "orbito/core-project": "^0.1.0",
+                "orbito/integration-user": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
                 "php": "~8.5.0"
@@ -2807,6 +2808,40 @@
                 }
             },
             "description": "Task integration for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/integration-user",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/integration/user",
+                "reference": "aa81392f138e3ed140f11c3987a74df0ef453b63"
+            },
+            "require": {
+                "laravel/framework": "^13.0",
+                "orbito/core-user": "^0.1.0",
+                "orbito/shared-identity": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Integration\\User\\Adapter\\Laravel\\Provider\\UserServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Integration\\User\\": "src/"
+                }
+            },
+            "description": "User integration for the Orbito API.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
