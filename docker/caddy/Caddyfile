@@ -16,18 +16,45 @@ https://{$CADDY_DOMAIN} {
 		reverse_proxy backend:8000
 	}
 
+	@workspace_root {
+		method GET HEAD
+		path /app
+	}
+	redir @workspace_root /app/{http.request.orig_uri.prefixed_query} 308
+
 	handle {
 		root * /srv
 		encode zstd gzip
 
-		handle /assets/* {
-			# Serve built assets and return 404 when a file is missing.
+		@assets path /assets /assets/*
+		handle @assets {
 			file_server
 		}
 
+		@workspace_page {
+			method GET HEAD
+			path /app/*
+			not path_regexp workspace_file \.[^/]+$
+		}
+		handle @workspace_page {
+			rewrite * /workspace/index.html
+			file_server
+		}
+
+		handle / {
+			rewrite * /landing/index.html
+			file_server
+		}
+
+		@unknown_page {
+			method GET HEAD
+			path_regexp page ^/([^/]+/)*[^/.]*$
+		}
+		handle @unknown_page {
+			redir /{http.request.orig_uri.prefixed_query} 308
+		}
+
 		handle {
-			try_files {path} /index.html
-			# Serve the requested file or the React entry point for client-side routes.
 			file_server
 		}
 	}

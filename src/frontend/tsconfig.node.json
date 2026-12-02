@@ -1,8 +1,9 @@
 {
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
+        "allowImportingTsExtensions": true,
         "lib": ["ES2023"],
         "types": ["node"]
     },
-    "include": ["vite.config.ts"]
+    "include": ["vite.config.ts", "tooling/application-entries.ts"]
 }

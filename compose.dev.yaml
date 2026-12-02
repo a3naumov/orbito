@@ -72,10 +72,10 @@ services:
           include:
             - .oxfmtrc.json
             - .oxlintrc.json
-            - index.html
             - public/
             - src/
             - tsconfig*.json
+            - tooling/
             - vite.config.*
           ignore:
             - .agents/

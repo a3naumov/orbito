@@ -5,10 +5,11 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "format": "oxfmt --write src vite.config.ts",
-        "format:check": "oxfmt --check src vite.config.ts",
-        "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
-        "lint": "oxlint --type-aware --deny-warnings src vite.config.ts",
+        "preview": "vite preview",
+        "format": "oxfmt --write src tooling vite.config.ts",
+        "format:check": "oxfmt --check src tooling vite.config.ts",
+        "typecheck": "tsc -p src/apps/landing && tsc -p src/apps/workspace && tsc -p tsconfig.node.json",
+        "lint": "oxlint --type-aware --deny-warnings src tooling/application-entries.ts vite.config.ts",
         "build": "npm run typecheck && npm run lint && vite build"
     },
     "dependencies": {
