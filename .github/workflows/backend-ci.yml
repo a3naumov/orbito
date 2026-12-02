@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'src/backend/**'
+      - 'docker/backend/Dockerfile'
+      - '.github/workflows/backend-ci.yml'
 
 permissions:
   contents: read
