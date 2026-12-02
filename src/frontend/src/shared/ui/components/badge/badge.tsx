@@ -1,0 +1,23 @@
+import * as React from 'react';
+import type { VariantProps } from 'class-variance-authority';
+import { badgeVariants } from './variants';
+import { Slot } from 'radix-ui';
+import { cn } from 'cn';
+
+export function Badge({
+    className,
+    variant = 'default',
+    asChild = false,
+    ...props
+}: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+    const Comp = asChild ? Slot.Root : 'span';
+
+    return (
+        <Comp
+            data-slot="badge"
+            data-variant={variant}
+            className={cn(badgeVariants({ variant }), className)}
+            {...props}
+        />
+    );
+}
