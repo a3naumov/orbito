@@ -1,6 +1,7 @@
 import { extname } from 'node:path';
 import type { Connect, Plugin } from 'vite';
 
+const demoRoot = '/demo/';
 const legacyWorkspacePath =
     /^\/(?:projects(?:\/|$)|my-tasks\/?$|profile\/?$|sign-in\/?$|sign-up\/?$)/;
 const passthroughPath = /^\/(?:api|assets)(?:\/|$)/;
@@ -14,10 +15,12 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
     const { pathname, search } = new URL(request.url ?? '/', 'http://localhost');
     let target: string | undefined;
 
-    if (pathname === '/app') {
-        target = '/app/';
+    if (pathname === '/' || pathname === '/demo' || pathname === '/app') {
+        target = demoRoot;
+    } else if (pathname.startsWith('/app/')) {
+        target = `/demo${pathname.slice('/app'.length)}`;
     } else if (legacyWorkspacePath.test(pathname)) {
-        target = `/app${pathname}`;
+        target = `/demo${pathname}`;
     }
 
     if (target) {
@@ -36,12 +39,10 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
         return;
     }
 
-    if (pathname === '/') {
-        request.url = `/landing/index.html${search}`;
-    } else if (pathname.startsWith('/app/')) {
-        request.url = `/workspace/index.html${search}`;
+    if (pathname.startsWith(demoRoot)) {
+        request.url = `/demo/index.html${search}`;
     } else if (!(pathname.startsWith('/@') || pathname.startsWith('/node_modules/'))) {
-        response.writeHead(308, { Location: `/${search}` });
+        response.writeHead(308, { Location: `${demoRoot}${search}` });
         response.end();
         return;
     }

@@ -22,7 +22,7 @@ const exportSections = [
 const dividers = '// ' + '='.repeat(77);
 const sharedDependencies = new Map([
     ['src/shared/ui', new Set(['src/shared/lib'])],
-    ['src/apps/workspace/shared/workspace-ui', new Set(['src/shared/ui'])],
+    ['src/apps/demo/shared/workspace-ui', new Set(['src/shared/ui'])],
 ]);
 
 function filesUnder(directory) {
@@ -258,7 +258,7 @@ export function inspectArchitecture() {
         }
         const imports = collectImports(program);
         if (
-            owner.app === 'workspace' &&
+            owner.app === 'demo' &&
             basename(file) === 'page.tsx' &&
             !readFileSync(join(root, directory, 'index.ts'), 'utf8').includes("import('./page')")
         ) {

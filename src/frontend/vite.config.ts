@@ -30,10 +30,7 @@ export default defineConfig(({ mode }) => {
             outDir: resolve(projectRoot, 'dist'),
             emptyOutDir: true,
             rolldownOptions: {
-                input: {
-                    landing: resolve(appsRoot, 'landing/index.html'),
-                    workspace: resolve(appsRoot, 'workspace/index.html'),
-                },
+                input: resolve(appsRoot, 'demo/index.html'),
             },
         },
     };

@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { parse } from '@babel/parser';
 import { collectImports, dependencyViolation, inspectArchitecture } from './architecture.mjs';
 
-const router = 'src/apps/workspace/router/workspace-router.tsx';
-const tasks = 'src/apps/workspace/modules/tasks';
-const projects = 'src/apps/workspace/modules/projects';
+const router = 'src/apps/demo/router/demo-router.tsx';
+const tasks = 'src/apps/demo/modules/tasks';
+const projects = 'src/apps/demo/modules/projects';
 const page = tasks + '/pages/my-tasks/page.tsx';
-const workspaceUi = 'src/apps/workspace/shared/workspace-ui';
+const workspaceUi = 'src/apps/demo/shared/workspace-ui';
 const globalUi = 'src/shared/ui';
 
 test('frontend source follows the ownership and layout rules', () => {
@@ -24,7 +24,7 @@ test('compose features and shared UI through their public API', () => {
 });
 
 test('reject ownership crossings and private imports regardless of import syntax', () => {
-    assert.ok(dependencyViolation('src/apps/landing/app.tsx', tasks + '/index.ts'));
+    assert.ok(dependencyViolation('src/apps/other/app.tsx', tasks + '/index.ts'));
     assert.ok(dependencyViolation(page, projects + '/index.ts'));
     assert.ok(dependencyViolation(globalUi + '/index.ts', workspaceUi + '/index.ts'));
     assert.ok(dependencyViolation('src/shared/lib/index.ts', globalUi + '/index.ts'));

@@ -16,11 +16,11 @@ https://{$CADDY_DOMAIN} {
 		reverse_proxy backend:8000
 	}
 
-	@workspace_root {
+	@demo_root {
 		method GET HEAD
-		path /app
+		path / /demo /app
 	}
-	redir @workspace_root /app/{http.request.orig_uri.prefixed_query} 308
+	redir @demo_root /demo/{http.request.orig_uri.prefixed_query} 308
 
 	handle {
 		root * /srv
@@ -31,18 +31,13 @@ https://{$CADDY_DOMAIN} {
 			file_server
 		}
 
-		@workspace_page {
+		@demo_page {
 			method GET HEAD
-			path /app/*
-			not path_regexp workspace_file \.[^/]+$
+			path /demo/*
+			not path_regexp demo_file \.[^/]+$
 		}
-		handle @workspace_page {
-			rewrite * /workspace/index.html
-			file_server
-		}
-
-		handle / {
-			rewrite * /landing/index.html
+		handle @demo_page {
+			rewrite * /demo/index.html
 			file_server
 		}
 
@@ -51,7 +46,7 @@ https://{$CADDY_DOMAIN} {
 			path_regexp page ^/([^/]+/)*[^/.]*$
 		}
 		handle @unknown_page {
-			redir /{http.request.orig_uri.prefixed_query} 308
+			redir /demo/{http.request.orig_uri.prefixed_query} 308
 		}
 
 		handle {
