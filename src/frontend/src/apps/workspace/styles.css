@@ -1,0 +1,5 @@
+@import '../../shared/ui/theme/theme.css';
+@import './shared/workspace-ui/theme/workspace-ui.css';
+
+@source '.';
+@source '../../shared';
