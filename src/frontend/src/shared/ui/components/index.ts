@@ -1,3 +1,6 @@
+export * from './brand';
+export * from './person';
+export * from './indicator';
 export * from './avatar';
 export * from './badge';
 export * from './button';
