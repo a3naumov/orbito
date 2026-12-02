@@ -5,7 +5,13 @@
 export {
     Badge,
     Button,
+    Calendar,
     Checkbox,
+    Command,
+    CommandEmpty,
+    CommandInput,
+    CommandItem,
+    CommandList,
     Dialog,
     DialogClose,
     DialogContent,
