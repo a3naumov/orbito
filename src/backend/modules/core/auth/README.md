@@ -13,7 +13,7 @@
 
 ## Setup
 
-1. Run `composer install` from the backend root. Composer resolves the JWT package from GitHub at the revision in `composer.lock`.
+1. Run `composer install` from the backend root. Composer installs the JWT package from Packagist at the version recorded in `composer.lock`.
 2. Run `php bin/artisan jwt-auth:generate-keypair` in the local backend container. RS256 uses the generated PEM files in `storage/app/private/jwt`, which is ignored by Git.
 3. Set `APP_URL` to the browser-facing Caddy URL. Run `php bin/artisan migrate` in the backend environment to apply the User and refresh-session migrations.
 4. The provider loads [the JWT guard](config/auth.php) and [JWT settings](config/jwt-auth.php) from this module. The refresh cookie is HttpOnly, SameSite=Lax and scoped to `/api/v1/auth`. It is Secure by default. The Docker development profile disables Secure for local HTTP.

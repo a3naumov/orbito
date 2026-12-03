@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0e5241f71a430cb92c7c534fa58614f7",
+    "content-hash": "58a8841d4089e4d6c8da9f22a3786484",
     "packages": [
         {
             "name": "a3naumov/laravel-jwt",
-            "version": "dev-main",
+            "version": "v0.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/a3naumov/laravel-jwt.git",
-                "reference": "35fef3f63957465da2d18752e2eee4b7e6266ed3db4cd6db2aca492e44e0e664"
+                "reference": "abbabdbbcc12e8e36ed85d57e9429385fe7a7a755b68d89eebf8eced56de357d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/a3naumov/laravel-jwt/zipball/35fef3f63957465da2d18752e2eee4b7e6266ed3db4cd6db2aca492e44e0e664",
-                "reference": "35fef3f63957465da2d18752e2eee4b7e6266ed3db4cd6db2aca492e44e0e664",
+                "url": "https://api.github.com/repos/a3naumov/laravel-jwt/zipball/abbabdbbcc12e8e36ed85d57e9429385fe7a7a755b68d89eebf8eced56de357d",
+                "reference": "abbabdbbcc12e8e36ed85d57e9429385fe7a7a755b68d89eebf8eced56de357d",
                 "shasum": ""
             },
             "require": {
@@ -34,7 +34,6 @@
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^13.4"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -48,34 +47,17 @@
                     "A3Naumov\\JwtAuth\\Laravel\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "A3Naumov\\JwtAuth\\Laravel\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "analyse": [
-                    "@php vendor/bin/phpstan analyse"
-                ],
-                "cs:check": [
-                    "@php vendor/bin/php-cs-fixer check --diff"
-                ],
-                "cs:fix": [
-                    "@php vendor/bin/php-cs-fixer fix"
-                ],
-                "test": [
-                    "@php vendor/bin/phpunit"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "description": "JWT support for Laravel",
             "support": {
-                "source": "https://github.com/a3naumov/laravel-jwt/tree/main",
-                "issues": "https://github.com/a3naumov/laravel-jwt/issues"
+                "issues": "https://github.com/a3naumov/laravel-jwt/issues",
+                "source": "https://github.com/a3naumov/laravel-jwt/tree/v0.1.0"
             },
-            "time": "2026-12-03T13:03:29+00:00"
+            "time": "2026-12-03T13:20:39+00:00",
+            "published-time": "2026-12-03T13:22:30+00:00"
         },
         {
             "name": "brick/math",
@@ -2789,10 +2771,10 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/auth",
-                "reference": "ba26f95abbfb661820f562aeb5f4471465e75d0d"
+                "reference": "c36ec0f197b17c8864f8e00aa12903dd29e37c47"
             },
             "require": {
-                "a3naumov/laravel-jwt": "dev-main",
+                "a3naumov/laravel-jwt": "^0.1",
                 "laravel/framework": "^13.44.1",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
@@ -10277,9 +10259,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "a3naumov/laravel-jwt": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
