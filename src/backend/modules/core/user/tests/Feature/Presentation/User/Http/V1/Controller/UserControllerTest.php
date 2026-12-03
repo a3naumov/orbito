@@ -8,22 +8,23 @@ use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use LogicException;
+use Illuminate\Support\Facades\Hash;
+use Orbito\Core\User\Application\User\Contract\PasswordHasher;
+use Orbito\Core\User\Application\User\Exception\PasswordHashingFailed;
 
 final class UserControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string USERS = '/api/v1/users';
-    private const string ME = self::USERS.'/me';
-    private const string USER_ID = '00000000-0000-4000-8000-000000000001';
+    private const string REGISTER = '/api/v1/users/register';
+    private const string PASSWORD = '  correct horse battery staple  ';
 
-    public function testCreatesUserWithNormalizedEmailAndUuidV7(): void
+    public function testRegistersUserWithNormalizedEmailUuidV7AndPasswordHash(): void
     {
         $timestamp = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
 
-        $response = $this->postJson(self::USERS, ['email' => '  Alice@Example.COM  ']);
+        $response = $this->postJson(self::REGISTER, ['email' => '  Alice@Example.COM  ', 'password' => self::PASSWORD]);
         $response->assertCreated();
 
         $id = $response->json('data.id');
@@ -38,14 +39,18 @@ final class UserControllerTest extends TestCase
             'updated_at' => $timestamp,
             'deleted_at' => null,
         ]);
-        $this->getJson(self::ME, ['X-User-Id' => $id])->assertOk()->assertExactJson(['data' => $user]);
+
+        $hash = DB::table('users')->where('id', $id)->value('password');
+        self::assertIsString($hash);
+        self::assertNotSame(self::PASSWORD, $hash);
+        self::assertTrue(Hash::check(self::PASSWORD, $hash));
     }
 
     public function testRejectsDuplicateEmailRegardlessOfCase(): void
     {
-        $created = $this->postJson(self::USERS, ['email' => 'alice@example.com'])->assertCreated();
+        $created = $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => self::PASSWORD])->assertCreated();
 
-        $this->postJson(self::USERS, ['email' => '  Alice@Example.COM  '])
+        $this->postJson(self::REGISTER, ['email' => '  Alice@Example.COM  ', 'password' => 'different password'])
             ->assertStatus(409)
             ->assertExactJson(['error' => [
                 'code' => 'email_already_exists',
@@ -53,71 +58,59 @@ final class UserControllerTest extends TestCase
             ]]);
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseHas('users', ['id' => $created->json('data.id'), 'email' => 'alice@example.com']);
+        $hash = DB::table('users')->where('id', $created->json('data.id'))->value('password');
+        self::assertIsString($hash);
+        self::assertTrue(Hash::check(self::PASSWORD, $hash));
     }
 
     public function testRejectsMissingAndMalformedEmail(): void
     {
-        $this->postJson(self::USERS)
+        $this->postJson(self::REGISTER)
             ->assertUnprocessable()
             ->assertJsonPath('error.code', 'validation_failed')
             ->assertJsonPath('error.details.email.0', 'The email field is required.');
 
-        $this->postJson(self::USERS, ['email' => 'invalid-email'])
+        $this->postJson(self::REGISTER, ['email' => 'invalid-email', 'password' => self::PASSWORD])
             ->assertUnprocessable()
             ->assertJsonPath('error.code', 'validation_failed')
             ->assertJsonPath('error.details.email.0', 'The email must be a valid email address of up to 255 characters.');
         $this->assertDatabaseCount('users', 0);
     }
 
-    public function testReadsTheCurrentUserHeaderForEachRequest(): void
+    public function testRejectsMissingShortOversizedAndNullBytePasswords(): void
     {
-        $first = ['id' => self::USER_ID, 'email' => 'first@example.com'];
-        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'email' => 'second@example.com'];
-        DB::table('users')->insert([$first, $second]);
-
-        $this->getJson(self::ME, ['X-User-Id' => $first['id']])->assertOk()->assertExactJson(['data' => $first]);
-        $this->getJson(self::ME, ['X-User-Id' => $second['id']])->assertOk()->assertExactJson(['data' => $second]);
-        $this->getJson(self::ME)
-            ->assertUnauthorized()
-            ->assertExactJson(['error' => ['code' => 'unauthenticated', 'message' => 'A user identifier is required.']]);
-    }
-
-    public function testRejectsMalformedUserHeader(): void
-    {
-        $this->getJson(self::ME, ['X-User-Id' => 'invalid-uuid'])
+        $this->postJson(self::REGISTER, ['email' => 'alice@example.com'])
             ->assertUnprocessable()
-            ->assertJsonPath('error.code', 'validation_failed')
-            ->assertJsonPath('error.details.user_id.0', 'The X-User-Id header must be a valid UUID.');
+            ->assertJsonPath('error.details.password.0', 'The password field is required.');
+
+        foreach (['short', str_repeat('é', 37), "valid\0password"] as $password) {
+            $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => $password])
+                ->assertUnprocessable()
+                ->assertJsonStructure(['error' => ['details' => ['password']]]);
+        }
+
+        $this->assertDatabaseCount('users', 0);
     }
 
-    public function testReturnsNotFoundForUnknownUser(): void
+    public function testDoesNotCreateUserWhenPasswordHashingFails(): void
     {
-        $this->getJson(self::ME, ['X-User-Id' => self::USER_ID])
-            ->assertNotFound()
-            ->assertExactJson(['error' => ['code' => 'user_not_found', 'message' => 'User not found.']]);
+        $this->mock(PasswordHasher::class)
+            ->shouldReceive('hash')
+            ->once()
+            ->andThrow(new PasswordHashingFailed(message: 'Test password hashing failure.'));
+
+        $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => self::PASSWORD])
+            ->assertInternalServerError();
+
+        $this->assertDatabaseCount('users', 0);
     }
 
-    public function testReturnsNotFoundForSoftDeletedUser(): void
+    public function testOldRegistrationRoutesAreUnavailable(): void
     {
-        DB::table('users')->insert([
-            'id' => self::USER_ID,
-            'email' => 'alice@example.com',
-            'deleted_at' => '2026-01-01 10:00:00',
-        ]);
+        $payload = ['email' => 'alice@example.com', 'password' => self::PASSWORD];
 
-        $this->getJson(self::ME, ['X-User-Id' => self::USER_ID])
-            ->assertNotFound()
-            ->assertExactJson(['error' => ['code' => 'user_not_found', 'message' => 'User not found.']]);
-    }
-
-    public function testReadsTheConfiguredUserHeader(): void
-    {
-        config(['user.id_header' => 'X-Current-User']);
-        $user = ['id' => self::USER_ID, 'email' => 'alice@example.com'];
-        DB::table('users')->insert($user);
-
-        $this->getJson(self::ME, ['X-Current-User' => self::USER_ID])
-            ->assertOk()
-            ->assertExactJson(['data' => $user]);
+        $this->postJson('/api/v1/users', $payload)->assertNotFound();
+        $this->postJson('/api/v1/auth/register', $payload)->assertNotFound();
+        $this->assertDatabaseCount('users', 0);
     }
 }

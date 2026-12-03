@@ -29,4 +29,4 @@ $exists = $projects->exists(id: Uuid::fromString(value: '00000000-0000-4000-8000
 
 The port returns `false` for missing and soft-deleted projects.
 
-To create a project, send an active user's UUID in `X-User-Id` when calling `POST /api/v1/projects`. The Project API returns the UUID in `data.user_id`. A missing header, an invalid UUID, or a reference to a missing or soft-deleted user returns a `422` validation error for `user_id`.
+To create a project in Orbito, send your Bearer access token and an active user's UUID in `X-User-Id` when calling `POST /api/v1/projects`. The Project API returns the UUID in `data.user_id`. A missing user header, an invalid UUID, or a reference to a missing or soft-deleted user returns a `422` validation error for `user_id`.

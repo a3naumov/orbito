@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Orbito\Integration\Task\Tests\Feature\Adapter\Task;
 
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 final class TaskProjectAssignmentTest extends TestCase
 {
@@ -22,7 +24,13 @@ final class TaskProjectAssignmentTest extends TestCase
     {
         parent::setUp();
 
-        DB::table('users')->insert(['id' => self::USER_ID, 'email' => 'alice@example.com']);
+        $this->withoutMiddleware(Authenticate::class);
+
+        DB::table('users')->insert([
+            'id' => self::USER_ID,
+            'email' => 'alice@example.com',
+            'password' => Hash::make('fixture password', ['rounds' => 4]),
+        ]);
     }
 
     public function testCreatesTaskAssignedToAnActiveProject(): void

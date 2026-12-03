@@ -2,28 +2,27 @@
 
 ## Purpose
 
-`orbito/core-user` creates users and returns the current user's UUID and email through the backend API.
+`orbito/core-user` registers users, manages their password hashes, and exposes their UUID and email through the backend API.
 
 ## Capabilities
 
-- Create a user with a UUIDv7 and a unique, lowercase email at `POST /api/v1/users`.
-- Read the current user's information at `GET /api/v1/users/me` using the UUID supplied by User State.
-- Look up active users by UUID through the `GetUser` application use case. Integration packages can use the public port from [`orbito/integration-user`](../../integration/user/README.md).
+- Register a user with a UUIDv7, a unique lowercase email, and a password at `POST /api/v1/users/register`.
+- Read the current user's information at `GET /api/v1/users/me` with a valid access token.
+- Look up active users and verify passwords through the application use cases. Integration packages access these capabilities through [`orbito/integration-user`](../../integration/user/README.md).
 
 ## Setup
 
 1. Run `composer require orbito/core-user` from the backend root. Laravel discovers `UserServiceProvider` automatically.
-2. Run `php bin/artisan migrate` to create the `users` table.
-3. Set `id_header` in the backend application's `config/user.php` to change the default `X-User-Id` header.
+2. Run `php bin/artisan migrate` to create the `users` table. The `password` column stores the password hash. In a disposable development database that already ran the original migration, run `php bin/artisan migrate:fresh` to rebuild the schema. This command drops every table in that database.
+3. Follow [Auth setup](../auth/README.md) to use the current-user endpoint.
 
 ## Usage
 
-Create a user by passing an email address.
+Register a user with an email address and a password. The password must contain at least 8 characters and no more than 72 bytes, with no null bytes.
 
 ```sh
-curl --request POST http://localhost/api/v1/users \
-    --header 'Content-Type: application/json' \
-    --data '{"email":"alice@example.com"}'
+curl http://localhost/api/v1/users/register \
+    --json '{"email":"alice@example.com","password":"a local example password"}'
 ```
 
-The API returns `201 Created` with `data.id` and `data.email`. Send the returned UUID in the `X-User-Id` header on `GET /api/v1/users/me`. The header is the temporary source for User State. Creating another user with the same normalized email returns `409 Conflict`.
+The API returns `201 Created` with `data.id` and `data.email`. Invalid input returns `422 Unprocessable Entity`, and a duplicate normalized email returns `409 Conflict`. After registration, use the [Auth API](../auth/README.md) to sign in and get a token for `GET /api/v1/users/me`.

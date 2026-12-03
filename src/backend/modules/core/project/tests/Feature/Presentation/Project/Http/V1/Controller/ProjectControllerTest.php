@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Tests\Feature\Presentation\Project\Http\V1\Controller;
 
 use DateTimeImmutable;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Orbito\Core\Project\Application\User\Contract\ProjectUserValidator;
 use Orbito\Core\Project\Application\User\Validator\UnavailableProjectUserValidator;
 
@@ -19,12 +21,23 @@ final class ProjectControllerTest extends TestCase
     private const string PROJECT_ID = '00000000-0000-4000-8000-000000000001';
     private const string USER_ID = '00000000-0000-4000-8000-000000000003';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(Authenticate::class);
+    }
+
     public function testCreatesAndReadsProject(): void
     {
         $timestamp = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
 
-        DB::table('users')->insert(['id' => self::USER_ID, 'email' => 'alice@example.com']);
+        DB::table('users')->insert([
+            'id' => self::USER_ID,
+            'email' => 'alice@example.com',
+            'password' => Hash::make('fixture password', ['rounds' => 4]),
+        ]);
         $response = $this->postJson(self::ENDPOINT, ['name' => '  New project  '], ['X-User-Id' => self::USER_ID]);
         $response->assertCreated();
 

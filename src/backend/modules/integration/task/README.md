@@ -17,10 +17,11 @@
 
 ## Usage
 
-To create a task, pass an active project's UUID in the `X-Project-Id` header.
+To create a task in Orbito, obtain `ACCESS_TOKEN` through the [Auth API](../../core/auth/README.md) and pass an active project's UUID in the `X-Project-Id` header.
 
 ```sh
 curl --request POST http://localhost/api/v1/tasks \
+    --header "Authorization: Bearer $ACCESS_TOKEN" \
     --header 'Content-Type: application/json' \
     --header 'X-Project-Id: 00000000-0000-4000-8000-000000000001' \
     --data '{"title":"Review the release checklist"}'

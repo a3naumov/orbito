@@ -2,13 +2,13 @@
 
 ## Purpose
 
-`orbito/integration-user` lets other integration packages check whether a user is active.
+`orbito/integration-user` exposes user lookups and credential verification to other integration packages.
 
 ## Capabilities
 
-- Look up an active user by UUID through the `UserLookup` port.
-- Return `false` for missing and soft-deleted users.
-- Report lookup failures through the port's `UserLookupFailed` exception.
+- Check whether a user identified by UUID is active through `UserLookup`. Missing and soft-deleted users return `false`.
+- Verify an email and password through `UserCredentialVerifier`. A successful verification returns the user's UUID.
+- Report technical failures through `UserLookupFailed` or `UserCredentialVerificationFailed`.
 
 ## Setup
 

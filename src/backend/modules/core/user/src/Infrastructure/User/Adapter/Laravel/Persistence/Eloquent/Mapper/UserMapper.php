@@ -7,6 +7,7 @@ namespace Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloqu
 use Orbito\Core\User\Domain\User\Entity\User;
 use Orbito\Core\User\Domain\User\Exception\InvalidStoredUser;
 use Orbito\Core\User\Domain\User\Exception\InvalidUserEmail;
+use Orbito\Core\User\Domain\User\ValueObject\UserCredentials;
 use Orbito\Core\User\Domain\User\ValueObject\UserEmail;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Model\UserModel;
 use Orbito\Shared\Identity\Domain\Identifier\Exception\InvalidUuid;
@@ -35,6 +36,21 @@ final readonly class UserMapper
             );
         } catch (InvalidUuid|InvalidUserEmail $exception) {
             throw new InvalidStoredUser(message: 'Stored user data is invalid.', previous: $exception);
+        }
+    }
+
+    /**
+     * @throws InvalidStoredUser
+     */
+    public function toCredentials(UserModel $model): UserCredentials
+    {
+        try {
+            return new UserCredentials(
+                userId: Uuid::fromString(value: $model->id),
+                password: $model->password,
+            );
+        } catch (InvalidUuid $exception) {
+            throw new InvalidStoredUser(message: 'The stored user identifier is invalid.', previous: $exception);
         }
     }
 }

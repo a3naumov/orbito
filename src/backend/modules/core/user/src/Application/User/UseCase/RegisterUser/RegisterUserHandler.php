@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\User\Application\User\UseCase\CreateUser;
+namespace Orbito\Core\User\Application\User\UseCase\RegisterUser;
 
+use Orbito\Core\User\Application\User\Contract\PasswordHasher;
+use Orbito\Core\User\Application\User\Exception\PasswordHashingFailed;
 use Orbito\Core\User\Application\User\Exception\UserIdGenerationFailed;
 use Orbito\Core\User\Domain\User\Entity\User;
 use Orbito\Core\User\Domain\User\Exception\DuplicateUserEmail;
@@ -13,20 +15,22 @@ use Orbito\Core\User\Domain\User\ValueObject\UserEmail;
 use Orbito\Shared\Identity\Application\Identifier\Contract\UuidGenerator;
 use Orbito\Shared\Identity\Application\Identifier\Exception\UuidGenerationFailed;
 
-final readonly class CreateUserHandler
+final readonly class RegisterUserHandler
 {
     public function __construct(
         private UserRepository $users,
         private UuidGenerator $uuidGenerator,
+        private PasswordHasher $passwords,
     ) {
     }
 
     /**
      * @throws DuplicateUserEmail
      * @throws InvalidUserEmail
+     * @throws PasswordHashingFailed
      * @throws UserIdGenerationFailed
      */
-    public function handle(CreateUserCommand $command): User
+    public function handle(RegisterUserCommand $command): User
     {
         $email = UserEmail::fromString(value: $command->email);
 
@@ -37,8 +41,9 @@ final readonly class CreateUserHandler
         }
 
         $user = new User(id: $id, email: $email);
+        $passwordHash = $this->passwords->hash(password: $command->password);
 
-        if (!$this->users->add(user: $user)) {
+        if (!$this->users->add(user: $user, password: $passwordHash)) {
             throw new DuplicateUserEmail(message: 'A user with this email already exists.');
         }
 

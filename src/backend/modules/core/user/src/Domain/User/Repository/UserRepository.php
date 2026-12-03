@@ -6,6 +6,8 @@ namespace Orbito\Core\User\Domain\User\Repository;
 
 use Orbito\Core\User\Domain\User\Entity\User;
 use Orbito\Core\User\Domain\User\Exception\InvalidStoredUser;
+use Orbito\Core\User\Domain\User\ValueObject\UserCredentials;
+use Orbito\Core\User\Domain\User\ValueObject\UserEmail;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 interface UserRepository
@@ -13,10 +15,15 @@ interface UserRepository
     /**
      * Insert the user and return false when the email already exists.
      */
-    public function add(User $user): bool;
+    public function add(User $user, #[\SensitiveParameter] string $password): bool;
 
     /**
      * @throws InvalidStoredUser
      */
     public function find(Uuid $id): ?User;
+
+    /**
+     * @throws InvalidStoredUser
+     */
+    public function findCredentialsByEmail(UserEmail $email): ?UserCredentials;
 }

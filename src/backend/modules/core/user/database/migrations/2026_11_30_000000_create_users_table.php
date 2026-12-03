@@ -13,6 +13,7 @@ return new class extends Migration
         Schema::create('users', static function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('email', 255)->unique();
+            $table->string('password');
             $table->timestamps();
             $table->softDeletes();
         });

@@ -22,12 +22,12 @@ final readonly class UserLookupAdapter implements UserLookup
     {
         try {
             $this->getUser->handle(query: new GetUserQuery(id: $id));
+
+            return true;
         } catch (UserNotFound) {
             return false;
         } catch (\Throwable $exception) {
             throw new UserLookupFailed(message: 'Could not look up the user.', previous: $exception);
         }
-
-        return true;
     }
 }

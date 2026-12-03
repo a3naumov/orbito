@@ -19,10 +19,11 @@
 
 ## Usage
 
-Create a project by passing a required string `name` of up to 255 characters and an active user's UUID in `X-User-Id`.
+In Orbito, obtain `ACCESS_TOKEN` through the [Auth API](../auth/README.md). Create a project by passing a required string `name` of up to 255 characters and an active user's UUID in `X-User-Id`.
 
 ```sh
 curl --request POST http://localhost/api/v1/projects \
+    --header "Authorization: Bearer $ACCESS_TOKEN" \
     --header 'Content-Type: application/json' \
     --header 'X-User-Id: 00000000-0000-4000-8000-000000000001' \
     --data '{"name":"Example project"}'

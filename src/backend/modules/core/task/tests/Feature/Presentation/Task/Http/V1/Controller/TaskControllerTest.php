@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\Task\Tests\Feature\Presentation\Task\Http\V1\Controller;
 
 use DateTimeImmutable;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,13 @@ final class TaskControllerTest extends TestCase
     private const string ENDPOINT = '/api/v1/tasks';
     private const string TASK_ID = '00000000-0000-4000-8000-000000000001';
     private const string PROJECT_ID = '00000000-0000-4000-8000-000000000003';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(Authenticate::class);
+    }
 
     public function testCreatesAndReadsTask(): void
     {

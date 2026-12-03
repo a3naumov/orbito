@@ -1,0 +1,26 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/core-auth",
+    "version": "0.1.0",
+    "description": "JWT authentication for the Orbito API.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "a3naumov/laravel-jwt": "dev-main",
+        "laravel/framework": "^13.44.1",
+        "orbito/shared-identity": "^0.1.0",
+        "orbito/shared-module-kit": "^0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Core\\Auth\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Core\\Auth\\Infrastructure\\Adapter\\Laravel\\Provider\\AuthServiceProvider"
+            ]
+        }
+    }
+}

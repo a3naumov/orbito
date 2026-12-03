@@ -1,0 +1,27 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/integration-auth",
+    "version": "0.1.0",
+    "description": "Connects Orbito authentication to the User module.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "laravel/framework": "^13.0",
+        "orbito/core-auth": "^0.1.0",
+        "orbito/integration-user": "^0.1.0",
+        "orbito/shared-identity": "^0.1.0",
+        "orbito/shared-module-kit": "^0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Integration\\Auth\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Integration\\Auth\\Adapter\\Laravel\\Provider\\AuthServiceProvider"
+            ]
+        }
+    }
+}

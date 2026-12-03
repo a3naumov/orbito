@@ -6,6 +6,8 @@ namespace Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloqu
 
 use Orbito\Core\User\Domain\User\Entity\User;
 use Orbito\Core\User\Domain\User\Repository\UserRepository;
+use Orbito\Core\User\Domain\User\ValueObject\UserCredentials;
+use Orbito\Core\User\Domain\User\ValueObject\UserEmail;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Mapper\UserMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Model\UserModel;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
@@ -17,9 +19,10 @@ final readonly class EloquentUserRepository implements UserRepository
     ) {
     }
 
-    public function add(User $user): bool
+    public function add(User $user, #[\SensitiveParameter] string $password): bool
     {
         $model = $this->mapper->fromDomain(user: $user);
+        $model->password = $password;
         $model->updateTimestamps();
 
         return UserModel::query()->toBase()->insertOrIgnoreReturning(
@@ -34,5 +37,12 @@ final readonly class EloquentUserRepository implements UserRepository
         $model = UserModel::query()->find($id->toString());
 
         return null === $model ? null : $this->mapper->toDomain(model: $model);
+    }
+
+    public function findCredentialsByEmail(UserEmail $email): ?UserCredentials
+    {
+        $model = UserModel::query()->where('email', $email->toString())->first(['id', 'password']);
+
+        return null === $model ? null : $this->mapper->toCredentials(model: $model);
     }
 }

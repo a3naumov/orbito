@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Orbito\Integration\Project\Tests\Feature\Adapter\Project;
 
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use LogicException;
 
 final class ProjectUserAssignmentTest extends TestCase
@@ -14,8 +16,15 @@ final class ProjectUserAssignmentTest extends TestCase
     use RefreshDatabase;
 
     private const string PROJECTS = '/api/v1/projects';
-    private const string USERS = '/api/v1/users';
+    private const string REGISTER = '/api/v1/users/register';
     private const string UNKNOWN_USER_ID = '00000000-0000-4000-8000-000000000001';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(Authenticate::class);
+    }
 
     public function testCreatesAndReadsProjectAssignedToAnActiveUser(): void
     {
@@ -105,7 +114,11 @@ final class ProjectUserAssignmentTest extends TestCase
 
     public function testReportsUserLookupFailureAsServerError(): void
     {
-        DB::table('users')->insert(['id' => self::UNKNOWN_USER_ID, 'email' => 'invalid-email']);
+        DB::table('users')->insert([
+            'id' => self::UNKNOWN_USER_ID,
+            'email' => 'invalid-email',
+            'password' => Hash::make('fixture password', ['rounds' => 4]),
+        ]);
 
         $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => self::UNKNOWN_USER_ID])
             ->assertInternalServerError()
@@ -115,7 +128,9 @@ final class ProjectUserAssignmentTest extends TestCase
 
     private function createUser(string $email): string
     {
-        $id = $this->postJson(self::USERS, ['email' => $email])->assertCreated()->json('data.id');
+        $id = $this->postJson(self::REGISTER, ['email' => $email, 'password' => 'fixture password'])
+            ->assertCreated()
+            ->json('data.id');
         self::assertIsString($id);
 
         return $id;

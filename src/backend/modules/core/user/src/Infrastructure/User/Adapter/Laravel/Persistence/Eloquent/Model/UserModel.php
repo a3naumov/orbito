@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property string $id
  * @property string $email
+ * @property string $password
  */
 final class UserModel extends Model
 {
@@ -19,6 +20,10 @@ final class UserModel extends Model
 
     protected $fillable = [
         'email',
+    ];
+
+    protected $hidden = [
+        'password',
     ];
 
     protected $keyType = 'string';

@@ -5,11 +5,14 @@
     "description": "The Orbito API.",
     "require": {
         "php": "~8.5.0",
+        "a3naumov/laravel-jwt": "dev-main",
         "laravel/framework": "^13.44.1",
         "laravel/octane": "^2.25.0",
+        "orbito/core-auth": "^0.1.0",
         "orbito/core-project": "^0.1.0",
         "orbito/core-task": "^0.1.0",
         "orbito/core-user": "^0.1.0",
+        "orbito/integration-auth": "^0.1.0",
         "orbito/integration-project": "^0.1.0",
         "orbito/integration-task": "^0.1.0",
         "orbito/shared-api-kit": "^0.1.0"
@@ -55,6 +58,10 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/a3naumov/laravel-jwt.git"
+        },
         {
             "type": "path",
             "url": "modules/*/*",

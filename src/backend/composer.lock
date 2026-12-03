@@ -4,8 +4,79 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ad7d208313467e6283d37fc9ac215c9f",
+    "content-hash": "0e5241f71a430cb92c7c534fa58614f7",
     "packages": [
+        {
+            "name": "a3naumov/laravel-jwt",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/a3naumov/laravel-jwt.git",
+                "reference": "35fef3f63957465da2d18752e2eee4b7e6266ed3db4cd6db2aca492e44e0e664"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/a3naumov/laravel-jwt/zipball/35fef3f63957465da2d18752e2eee4b7e6266ed3db4cd6db2aca492e44e0e664",
+                "reference": "35fef3f63957465da2d18752e2eee4b7e6266ed3db4cd6db2aca492e44e0e664",
+                "shasum": ""
+            },
+            "require": {
+                "ext-openssl": "*",
+                "ext-sodium": "*",
+                "laravel/framework": "^13.0",
+                "lcobucci/jwt": "^5.7",
+                "php": "^8.5",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95.32",
+                "orchestra/testbench": "^11.0",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^13.4"
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "A3Naumov\\JwtAuth\\Laravel\\JwtAuthServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "A3Naumov\\JwtAuth\\Laravel\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "A3Naumov\\JwtAuth\\Laravel\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "analyse": [
+                    "@php vendor/bin/phpstan analyse"
+                ],
+                "cs:check": [
+                    "@php vendor/bin/php-cs-fixer check --diff"
+                ],
+                "cs:fix": [
+                    "@php vendor/bin/php-cs-fixer fix"
+                ],
+                "test": [
+                    "@php vendor/bin/phpunit"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "JWT support for Laravel",
+            "support": {
+                "source": "https://github.com/a3naumov/laravel-jwt/tree/main",
+                "issues": "https://github.com/a3naumov/laravel-jwt/issues"
+            },
+            "time": "2026-12-03T13:03:29+00:00"
+        },
         {
             "name": "brick/math",
             "version": "1.0.0",
@@ -1611,6 +1682,80 @@
             "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
+            "name": "lcobucci/jwt",
+            "version": "5.7.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lcobucci/jwt.git",
+                "reference": "d7e47accd18c44268e1dcf01eec19f24d6904862"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lcobucci/jwt/zipball/d7e47accd18c44268e1dcf01eec19f24d6904862",
+                "reference": "d7e47accd18c44268e1dcf01eec19f24d6904862",
+                "shasum": ""
+            },
+            "require": {
+                "ext-openssl": "*",
+                "ext-sodium": "*",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "lcobucci/clock": "^3.7",
+                "lcobucci/coding-standard": "^12.1",
+                "phpbench/phpbench": "^1.7",
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
+                "phpunit/phpunit": "^13.4"
+            },
+            "suggest": {
+                "lcobucci/clock": ">= 3.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Lcobucci\\JWT\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Luís Cobucci",
+                    "email": "lcobucci@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A simple library to work with JSON Web Token and JSON Web Signature",
+            "keywords": [
+                "JWS",
+                "jwt"
+            ],
+            "support": {
+                "issues": "https://github.com/lcobucci/jwt/issues",
+                "source": "https://github.com/lcobucci/jwt/tree/5.7.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/lcobucci",
+                    "type": "github"
+                },
+                {
+                    "url": "https://www.patreon.com/lcobucci",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2026-11-19T21:02:34+00:00",
+            "published-time": "2026-11-19T21:06:03+00:00"
+        },
+        {
             "name": "league/commonmark",
             "version": "2.10.8",
             "source": {
@@ -2639,6 +2784,40 @@
             "published-time": "2026-11-07T04:01:24+00:00"
         },
         {
+            "name": "orbito/core-auth",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/core/auth",
+                "reference": "ba26f95abbfb661820f562aeb5f4471465e75d0d"
+            },
+            "require": {
+                "a3naumov/laravel-jwt": "dev-main",
+                "laravel/framework": "^13.44.1",
+                "orbito/shared-identity": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Core\\Auth\\Infrastructure\\Adapter\\Laravel\\Provider\\AuthServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Core\\Auth\\": "src/"
+                }
+            },
+            "description": "JWT authentication for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "orbito/core-project",
             "version": "0.1.0",
             "dist": {
@@ -2738,6 +2917,41 @@
                 }
             },
             "description": "The User module for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/integration-auth",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/integration/auth",
+                "reference": "805cb2907d2f939f55945c81bf45ffbcfd0630d3"
+            },
+            "require": {
+                "laravel/framework": "^13.0",
+                "orbito/core-auth": "^0.1.0",
+                "orbito/integration-user": "^0.1.0",
+                "orbito/shared-identity": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Integration\\Auth\\Adapter\\Laravel\\Provider\\AuthServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Integration\\Auth\\": "src/"
+                }
+            },
+            "description": "Connects Orbito authentication to the User module.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -10063,7 +10277,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "a3naumov/laravel-jwt": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

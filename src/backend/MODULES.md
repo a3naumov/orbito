@@ -19,9 +19,10 @@
 
 | Module | Version | When to use |
 | --- | --- | --- |
+| [orbito/core-auth](modules/core/auth/README.md) | 0.1.0 | Authenticate users with access tokens and refresh cookies. |
 | [orbito/core-project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
 | [orbito/core-task](modules/core/task/README.md) | 0.1.0 | Create, list, read, update, and delete tasks through the Task API. |
-| [orbito/core-user](modules/core/user/README.md) | 0.1.0 | Create users and read the current user's UUID and email. |
+| [orbito/core-user](modules/core/user/README.md) | 0.1.0 | Register users, manage password hashes, and read the current user's UUID and email. |
 
 ## Shared
 
@@ -35,6 +36,7 @@
 
 | Module | Version | When to use |
 | --- | --- | --- |
+| [orbito/integration-auth](modules/integration/auth/README.md) | 0.1.0 | Resolve active user identities and verify credentials for Auth. |
 | [orbito/integration-project](modules/integration/project/README.md) | 0.1.0 | Look up active projects and assign projects to active users. |
 | [orbito/integration-task](modules/integration/task/README.md) | 0.1.0 | Assign tasks to active projects through the Task API. |
-| [orbito/integration-user](modules/integration/user/README.md) | 0.1.0 | Look up active users from another integration package. |
+| [orbito/integration-user](modules/integration/user/README.md) | 0.1.0 | Look up active users and verify credentials from integration packages. |

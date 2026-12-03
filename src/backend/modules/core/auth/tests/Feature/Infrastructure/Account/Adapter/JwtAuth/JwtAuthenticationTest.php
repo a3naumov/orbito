@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbito\Core\Auth\Tests\Feature\Infrastructure\Account\Adapter\JwtAuth;
+
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Cookie;
+
+final class JwtAuthenticationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const string LOGIN = '/api/v1/auth/login';
+    private const string REGISTER = '/api/v1/users/register';
+    private const string LOGOUT = '/api/v1/auth/logout';
+    private const string REFRESH = '/api/v1/auth/refresh';
+    private const string ME = '/api/v1/users/me';
+    private const string EMAIL = 'alice@example.com';
+    private const string PASSWORD = '  correct horse battery staple  ';
+    private const string ORIGIN = 'https://orbito.test';
+    private const string COOKIE = 'jwt_refresh';
+
+    private string $keyDirectory;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->keyDirectory = sys_get_temp_dir().'/orbito-auth-'.bin2hex(random_bytes(8));
+
+        config([
+            'app.url' => self::ORIGIN,
+            'jwt-auth.access.algorithm' => 'RS256',
+            'jwt-auth.access.private_key' => $this->keyDirectory.'/private.pem',
+            'jwt-auth.access.public_key' => $this->keyDirectory.'/public.pem',
+            'jwt-auth.access.passphrase' => null,
+            'jwt-auth.refresh.cookie.secure' => true,
+        ]);
+        $this->artisan('jwt-auth:generate-keypair')->assertSuccessful();
+        $this->withCredentials();
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            if (isset($this->keyDirectory)) {
+                new Filesystem()->deleteDirectory($this->keyDirectory);
+            }
+        }
+    }
+
+    public function testLoginIssuesAccessTokenAndRestrictedRefreshCookie(): void
+    {
+        $account = $this->registerAccount();
+        $alternate = $this->postJson(self::REGISTER, ['email' => 'other@example.com', 'password' => self::PASSWORD])
+            ->assertCreated()
+            ->json('data.id');
+        self::assertIsString($alternate);
+
+        $this->getJson(self::ME, ['X-User-Id' => $account['id']])->assertUnauthorized();
+
+        $login = $this->login();
+        $login->assertJsonPath('token_type', 'Bearer')->assertJsonMissingPath('refresh_token');
+        $access = $login->json('access_token');
+        self::assertIsString($access);
+
+        $cookie = $this->refreshCookie(response: $login);
+        self::assertTrue($cookie->isHttpOnly());
+        self::assertTrue($cookie->isSecure());
+        self::assertSame(Cookie::SAMESITE_LAX, $cookie->getSameSite());
+        self::assertSame('/api/v1/auth', $cookie->getPath());
+
+        $this->getJson(self::ME, ['Authorization' => 'Bearer '.$access, 'X-User-Id' => $alternate])
+            ->assertOk()
+            ->assertExactJson(['data' => $account]);
+    }
+
+    public function testRejectsWrongPasswordsAndUnknownUsers(): void
+    {
+        $this->registerAccount();
+
+        $this->postJson(self::LOGIN, ['email' => self::EMAIL, 'password' => trim(self::PASSWORD)], ['Origin' => self::ORIGIN])
+            ->assertUnauthorized()
+            ->assertCookieMissing(self::COOKIE);
+        $this->postJson(self::LOGIN, ['email' => 'other@example.com', 'password' => self::PASSWORD], ['Origin' => self::ORIGIN])
+            ->assertUnauthorized()
+            ->assertCookieMissing(self::COOKIE);
+    }
+
+    public function testApiRoutesRequireAValidAccessTokenByDefault(): void
+    {
+        $this->getJson('/api/v1/projects')->assertUnauthorized();
+        $this->getJson('/api/v1/tasks')->assertUnauthorized();
+
+        $this->registerAccount();
+        $access = $this->login()->json('access_token');
+        self::assertIsString($access);
+
+        $this->withToken($access)->getJson('/api/v1/projects')->assertOk();
+        $this->getJson('/api/v1/tasks')->assertOk();
+    }
+
+    public function testPreservesTheStoredHashWhenTheHashingCostChanges(): void
+    {
+        config(['hashing.bcrypt.rounds' => 5]);
+        $account = $this->registerAccount();
+        $storedHash = password_hash(self::PASSWORD, \PASSWORD_BCRYPT, ['cost' => 4]);
+        $record = DB::table('users')->where('id', $account['id']);
+        $record->update(['password' => $storedHash]);
+
+        $this->login();
+
+        self::assertSame($storedHash, $record->value('password'));
+    }
+
+    public function testRejectsAccessAndRefreshTokensAfterUserIsSoftDeleted(): void
+    {
+        $account = $this->registerAccount();
+        $login = $this->login();
+        $access = $login->json('access_token');
+        self::assertIsString($access);
+
+        DB::table('users')->where('id', $account['id'])->update(['deleted_at' => now()]);
+
+        $this->getJson(self::ME, ['Authorization' => 'Bearer '.$access])->assertUnauthorized();
+        $this->postJson(self::LOGIN, ['email' => self::EMAIL, 'password' => self::PASSWORD], ['Origin' => self::ORIGIN])
+            ->assertUnauthorized();
+        $this->withUnencryptedCookie(self::COOKIE, $this->refreshCookie(response: $login)->getValue())
+            ->postJson(self::REFRESH, [], ['Origin' => self::ORIGIN])
+            ->assertUnauthorized()
+            ->assertCookieExpired(self::COOKIE);
+    }
+
+    public function testRotatesRefreshCookieAndRejectsReplay(): void
+    {
+        $this->registerAccount();
+        $original = $this->refreshCookie(response: $this->login())->getValue();
+
+        $refreshed = $this->withUnencryptedCookie(self::COOKIE, $original)
+            ->postJson(self::REFRESH, [], ['Origin' => self::ORIGIN])
+            ->assertOk()
+            ->assertJsonStructure(['access_token'])
+            ->assertJsonMissingPath('refresh_token');
+        $rotated = $this->refreshCookie(response: $refreshed)->getValue();
+        self::assertNotSame($original, $rotated);
+
+        $this->postJson(self::REFRESH, [], ['Origin' => self::ORIGIN])
+            ->assertUnauthorized()
+            ->assertCookieExpired(self::COOKIE);
+        $this->withUnencryptedCookie(self::COOKIE, $rotated)
+            ->postJson(self::REFRESH, [], ['Origin' => self::ORIGIN])
+            ->assertUnauthorized();
+    }
+
+    public function testRequiresTrustedOriginAndRevokesRefreshCookieAtLogout(): void
+    {
+        $this->registerAccount();
+        $original = $this->refreshCookie(response: $this->login())->getValue();
+        $this->withUnencryptedCookie(self::COOKIE, $original);
+
+        $this->postJson(self::REFRESH)->assertForbidden();
+        $this->postJson(self::REFRESH, [], ['Origin' => 'https://other.test'])->assertForbidden();
+        $this->postJson(self::LOGOUT, [], ['Origin' => 'https://other.test'])->assertForbidden();
+
+        $this->postJson(self::LOGOUT, [], ['Origin' => self::ORIGIN])
+            ->assertNoContent()
+            ->assertCookieExpired(self::COOKIE);
+        $this->postJson(self::REFRESH, [], ['Origin' => self::ORIGIN])->assertUnauthorized();
+    }
+
+    /**
+     * @return array{id: string, email: string}
+     */
+    private function registerAccount(): array
+    {
+        $response = $this->postJson(self::REGISTER, ['email' => self::EMAIL, 'password' => self::PASSWORD])
+            ->assertCreated();
+        $id = $response->json('data.id');
+        self::assertIsString($id);
+
+        return ['id' => $id, 'email' => self::EMAIL];
+    }
+
+    private function login(): TestResponse
+    {
+        return $this->postJson(self::LOGIN, ['email' => ' ALICE@EXAMPLE.COM ', 'password' => self::PASSWORD], ['Origin' => self::ORIGIN])
+            ->assertOk();
+    }
+
+    private function refreshCookie(TestResponse $response): Cookie
+    {
+        $cookie = $response->getCookie(self::COOKIE, false);
+        self::assertInstanceOf(Cookie::class, $cookie);
+        self::assertNotSame('', $cookie->getValue());
+
+        return $cookie;
+    }
+}
