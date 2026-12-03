@@ -9,9 +9,11 @@ use A3Naumov\JwtAuth\Laravel\Http\Controller\LoginController;
 use A3Naumov\JwtAuth\Laravel\Http\Controller\LogoutController;
 use A3Naumov\JwtAuth\Laravel\Http\Controller\RefreshController;
 use Composer\InstalledVersions;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Routing\Router;
 use Orbito\Core\Auth\Infrastructure\Account\Adapter\JwtAuth\JwtAuthenticatableProvider;
+use Orbito\Core\Auth\Infrastructure\Adapter\Laravel\Middleware\AuthenticateApiRequests;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
 
@@ -24,6 +26,7 @@ final class AuthServiceProvider extends ModuleServiceProvider
     ];
 
     public array $bindings = [
+        Authenticate::class => AuthenticateApiRequests::class,
         AuthenticatableProvider::class => JwtAuthenticatableProvider::class,
     ];
 

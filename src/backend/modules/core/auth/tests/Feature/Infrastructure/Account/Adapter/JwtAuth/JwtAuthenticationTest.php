@@ -107,6 +107,13 @@ final class JwtAuthenticationTest extends TestCase
         $this->getJson('/api/v1/tasks')->assertOk();
     }
 
+    public function testUnauthenticatedApiRequestReturnsJsonWithoutAnAcceptHeader(): void
+    {
+        $this->get(self::ME)
+            ->assertUnauthorized()
+            ->assertJsonPath('error.code', 'unauthenticated');
+    }
+
     public function testPreservesTheStoredHashWhenTheHashingCostChanges(): void
     {
         config(['hashing.bcrypt.rounds' => 5]);
