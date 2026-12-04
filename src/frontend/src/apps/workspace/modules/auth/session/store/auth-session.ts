@@ -10,10 +10,10 @@ interface SessionState {
     status: 'checking' | 'guest' | 'authenticated' | 'unavailable';
 }
 
-function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
+async function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
     const locks = globalThis.navigator?.locks;
 
-    return locks ? locks.request('orbito-workspace-jwt-refresh', request) : request();
+    return locks ? await locks.request('orbito-workspace-jwt-refresh', request) : request();
 }
 
 export function createAuthSession(api: typeof authApi, queryClient: QueryClient) {
