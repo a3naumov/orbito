@@ -16,6 +16,7 @@ export function CommentBox({
             className={`comment-box${compact ? ' comment-box-compact' : ''}`}
             onSubmit={(event) => {
                 event.preventDefault();
+
                 if (draft.trim()) {
                     onPost(draft.trim());
                     setDraft('');

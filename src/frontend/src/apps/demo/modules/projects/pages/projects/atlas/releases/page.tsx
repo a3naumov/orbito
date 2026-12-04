@@ -41,7 +41,10 @@ export function ReleasesPage({
             (status === 'All statuses' || status === release.status) &&
             `${release.id} ${release.name}`.toLowerCase().includes(query.toLowerCase().trim()),
     );
-    if (sort === 'Name') filtered.sort((left, right) => left.name.localeCompare(right.name));
+
+    if (sort === 'Name') {
+        filtered.sort((left, right) => left.name.localeCompare(right.name));
+    }
 
     return (
         <>

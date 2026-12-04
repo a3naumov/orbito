@@ -10,6 +10,7 @@ const version = JSON.parse(await readFile(join(frontend, 'package.json'), 'utf8'
 ];
 const baselines = 'tests/browser/visual/baselines';
 const output = 'test-results/visual';
+
 for (const directory of [baselines, output]) {
     await mkdir(join(frontend, directory), { recursive: true });
 }

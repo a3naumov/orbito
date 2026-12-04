@@ -15,7 +15,9 @@ export function TaskDrawer({
         <Sheet
             open={task !== null}
             onOpenChange={(open) => {
-                if (!open) onClose();
+                if (!open) {
+                    onClose();
+                }
             }}
         >
             <SheetContent side="right" className="task-drawer" showCloseButton={false}>

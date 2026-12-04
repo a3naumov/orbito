@@ -15,6 +15,7 @@ export function NewTaskDialog({
                 showCloseButton={false}
                 onOpenAutoFocus={(event) => {
                     const title = document.getElementById('new-task-title');
+
                     if (title) {
                         event.preventDefault();
                         title.focus();

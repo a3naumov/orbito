@@ -12,7 +12,9 @@ export function DemoRouter() {
     const location = useLocation();
 
     useEffect(() => {
-        if (!location.hash) window.scrollTo(0, 0);
+        if (!location.hash) {
+            window.scrollTo(0, 0);
+        }
     }, [location]);
 
     return useRoutes([

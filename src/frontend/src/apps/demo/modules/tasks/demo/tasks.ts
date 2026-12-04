@@ -125,7 +125,10 @@ export const tasks: Task[] = atlasTasks.map(
 
 const taskByKey = (key: string) => {
     const task = tasks.find((item) => item.key === key);
-    if (!task) throw new Error(`Missing demo task ${key}`);
+
+    if (!task) {
+        throw new Error(`Missing demo task ${key}`);
+    }
     return task;
 };
 

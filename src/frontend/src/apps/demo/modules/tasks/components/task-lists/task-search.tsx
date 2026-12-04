@@ -26,17 +26,23 @@ export function TaskSearch({
     }
 
     function onKeyDown(event: KeyboardEvent) {
-        if (!shown) return;
+        if (!shown) {
+            return;
+        }
+
         if (event.key === 'Escape') {
             event.preventDefault();
             setFocused(false);
         } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             const direction = event.key === 'ArrowDown' ? 1 : -1;
-            if (options.length)
+
+            if (options.length) {
                 setActive((index) => (index + direction + options.length) % options.length);
+            }
         } else if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
             const item = options[active];
+
             if (item) {
                 event.preventDefault();
                 openTask(item);
@@ -49,7 +55,9 @@ export function TaskSearch({
             className="task-search"
             onKeyDown={onKeyDown}
             onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setFocused(false);
+                }
             }}
         >
             <SearchField

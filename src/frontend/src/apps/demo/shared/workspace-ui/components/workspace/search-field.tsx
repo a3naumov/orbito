@@ -18,9 +18,12 @@ export function SearchField({
     const ref = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        if (!shortcut) return undefined;
+        if (!shortcut) {
+            return undefined;
+        }
         function focusSearch(event: KeyboardEvent) {
             const target = event.target;
+
             if (
                 event.key !== '/' ||
                 event.metaKey ||
@@ -29,8 +32,9 @@ export function SearchField({
                 (target instanceof HTMLElement &&
                     (target.matches('input, textarea, select, [contenteditable]') ||
                         target.closest('[role="dialog"]')))
-            )
+            ) {
                 return;
+            }
             event.preventDefault();
             ref.current?.focus();
         }

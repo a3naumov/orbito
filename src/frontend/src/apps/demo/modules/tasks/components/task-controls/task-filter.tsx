@@ -32,6 +32,7 @@ export function TaskFilter({
             open={open}
             onOpenChange={(next) => {
                 setOpen(next);
+
                 if (next) {
                     setDraft(value);
                     setQuery('');

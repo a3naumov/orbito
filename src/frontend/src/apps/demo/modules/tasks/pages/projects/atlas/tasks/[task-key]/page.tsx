@@ -35,7 +35,9 @@ export function TaskViewPage({ task, structureHref }: { task: Task; structureHre
     const [sort, setSort] = useState('Oldest first');
     const ordered = sort === 'Oldest first' ? comments : comments.toReversed();
 
-    if (taskKey?.toUpperCase() !== task.key) return <Navigate replace to={structureHref} />;
+    if (taskKey?.toUpperCase() !== task.key) {
+        return <Navigate replace to={structureHref} />;
+    }
 
     return (
         <>

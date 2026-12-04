@@ -72,6 +72,7 @@ services:
           include:
             - .oxfmtrc.json
             - .oxlintrc.json
+            - .oxlintrc.format.mjs
             - public/
             - src/
             - tsconfig*.json

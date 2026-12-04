@@ -36,7 +36,10 @@ export function MyTasksPage({ onNewTask, onTask }: TaskPageProps) {
             filterTask(task, filters) &&
             (project === 'All projects' || task.project === project),
     );
-    if (sort === 'Task name') filtered.sort((left, right) => left.title.localeCompare(right.title));
+
+    if (sort === 'Task name') {
+        filtered.sort((left, right) => left.title.localeCompare(right.title));
+    }
     const groups = [
         { title: 'Open', items: filtered.filter((task) => task.status !== 'Done') },
         { title: 'Completed', items: filtered.filter((task) => task.status === 'Done') },

@@ -39,6 +39,7 @@ export function routeApplicationEntries(
     }
 
     const accept = request.headers.accept;
+
     if (
         (accept && !accept.includes('text/html') && !accept.includes('*/*')) ||
         passthroughPath.test(pathname) ||

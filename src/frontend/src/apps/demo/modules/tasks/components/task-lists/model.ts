@@ -50,19 +50,26 @@ export function makeGroups(filtered: Task[], group: GroupOption): TaskGroup[] {
             { id: 'Backlog', name: 'Backlog', tasks: filtered.filter((task) => !task.release) },
         ];
     }
-    if (group === 'None') return [{ id: 'all', name: '', tasks: filtered }];
-    if (group === 'Status')
+
+    if (group === 'None') {
+        return [{ id: 'all', name: '', tasks: filtered }];
+    }
+
+    if (group === 'Status') {
         return statuses.map((status) => ({
             id: status,
             name: status,
             tasks: filtered.filter((task) => task.status === status),
         }));
-    if (group === 'Priority')
+    }
+
+    if (group === 'Priority') {
         return priorities.map((priority) => ({
             id: priority,
             name: priority,
             tasks: filtered.filter((task) => task.priority === priority),
         }));
+    }
     return [...assignees, 'Unassigned'].map((person) => ({
         id: person,
         name: person,

@@ -17,7 +17,9 @@ export function CalendarDayButton({
     const ref = React.useRef<HTMLButtonElement>(null);
     const focused = modifiers['focused'];
     React.useEffect(() => {
-        if (focused) ref.current?.focus();
+        if (focused) {
+            ref.current?.focus();
+        }
     }, [focused]);
 
     return (

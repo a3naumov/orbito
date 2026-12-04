@@ -40,7 +40,10 @@ export function WorkspaceRouter() {
                     onNewTask: openNewTask,
                     onSelectTask: (key) => {
                         const match = tasks.find((item) => item.key === key);
-                        if (match) setTask(match);
+
+                        if (match) {
+                            setTask(match);
+                        }
                     },
                 }),
                 ...createTasksRoutes({

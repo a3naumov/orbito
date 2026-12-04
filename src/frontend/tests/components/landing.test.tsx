@@ -17,6 +17,7 @@ describe('Landing components', () => {
         );
 
         const navigation = within(screen.getByRole('navigation', { name: 'Product sections' }));
+
         for (const [label, anchor] of [
             ['Product', 'product'],
             ['Workflow', 'workflow'],
@@ -28,9 +29,11 @@ describe('Landing components', () => {
             );
             expect(document.getElementById(anchor)).not.toBeNull();
         }
+
         for (const link of screen.getAllByRole('link', { name: 'Sign in' })) {
             expect(link.getAttribute('href')).toBe('/workspace/sign-in');
         }
+
         for (const link of screen.getAllByRole('link', { name: 'Get started' })) {
             expect(link.getAttribute('href')).toBe('/workspace/sign-up');
         }

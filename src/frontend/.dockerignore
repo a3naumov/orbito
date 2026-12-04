@@ -13,6 +13,7 @@
 **/.*
 !.oxfmtrc.json
 !.oxlintrc.json
+!.oxlintrc.format.mjs
 
 # Local credentials, dependencies, and build output
 **/auth.json

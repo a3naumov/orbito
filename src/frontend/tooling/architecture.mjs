@@ -34,8 +34,15 @@ function filesUnder(directory) {
 
 function getOwner(file) {
     const [, area, app, layer, name] = file.split('/');
-    if (area === 'shared') return { layer: 'global', directory: `src/shared/${app}` };
-    if (area !== 'apps' || !app) return null;
+
+    if (area === 'shared') {
+        return { layer: 'global', directory: `src/shared/${app}` };
+    }
+
+    if (area !== 'apps' || !app) {
+        return null;
+    }
+
     if (layer === 'modules' || layer === 'shared') {
         return { app, layer, directory: `src/apps/${app}/${layer}/${name}` };
     }
@@ -45,14 +52,20 @@ function getOwner(file) {
 export function dependencyViolation(from, to) {
     const owner = getOwner(from);
     const destination = getOwner(to);
-    if (!owner || !destination) return 'dependency is outside an architecture owner';
+
+    if (!owner || !destination) {
+        return 'dependency is outside an architecture owner';
+    }
+
     if (owner.directory !== destination.directory) {
         if (destination.app && destination.app !== owner.app) {
             return 'applications integrate through public URLs';
         }
+
         if (owner.layer === 'global' && destination.layer !== 'global') {
             return 'global shared cannot depend on an app';
         }
+
         if (
             owner.layer !== 'composition' &&
             destination.layer !== 'global' &&
@@ -60,30 +73,37 @@ export function dependencyViolation(from, to) {
         ) {
             return 'only composition can consume a product module';
         }
+
         if (
             (owner.layer === 'global' || owner.layer === 'shared') &&
             !sharedDependencies.get(owner.directory)?.has(destination.directory)
         ) {
             return 'declare the allowed shared module dependency in the architecture policy';
         }
+
         if (codeFile.test(to) && to !== destination.directory + '/index.ts') {
             return 'use the destination module public index.ts';
         }
         return null;
     }
 
-    if (!codeFile.test(to)) return null;
+    if (!codeFile.test(to)) {
+        return null;
+    }
     const sourceDirectory = posix.dirname(from);
     const targetDirectory = posix.dirname(to);
+
     if (
         basename(to) === 'index.ts' &&
         (sourceDirectory === targetDirectory || sourceDirectory.startsWith(targetDirectory + '/'))
     ) {
         return 'an implementation cannot import its own or an ancestor index.ts';
     }
+
     if (sourceDirectory !== targetDirectory && basename(to) !== 'index.ts') {
         return 'use the destination directory index.ts';
     }
+
     if (
         basename(from) === 'index.ts' &&
         sourceDirectory !== targetDirectory &&
@@ -101,26 +121,36 @@ function resolveDependency(from, specifier) {
         : clean.startsWith('.')
           ? posix.join(posix.dirname(from), clean)
           : null;
-    if (target === null) return null;
+
+    if (target === null) {
+        return null;
+    }
     const candidates = [target, target + '.ts', target + '.tsx', target + '/index.ts'];
     const resolved = candidates.find((candidate) => {
         const absolute = join(root, candidate);
         return existsSync(absolute) && statSync(absolute).isFile();
     });
-    if (!resolved) throw new Error(`${from} cannot resolve ${specifier}`);
+
+    if (!resolved) {
+        throw new Error(`${from} cannot resolve ${specifier}`);
+    }
     return resolved;
 }
 
 export function collectImports(program) {
     const imports = [];
     function visit(node) {
-        if (!node || typeof node !== 'object') return;
+        if (!node || typeof node !== 'object') {
+            return;
+        }
+
         if (Array.isArray(node)) {
             node.forEach(visit);
             return;
         }
 
         let source;
+
         switch (node.type) {
             case 'ImportDeclaration':
             case 'ExportNamedDeclaration':
@@ -143,8 +173,14 @@ export function collectImports(program) {
                 }
                 break;
         }
-        if (source) imports.push(source.type === 'StringLiteral' ? source.value : null);
-        for (const value of Object.values(node)) visit(value);
+
+        if (source) {
+            imports.push(source.type === 'StringLiteral' ? source.value : null);
+        }
+
+        for (const value of Object.values(node)) {
+            visit(value);
+        }
     }
     visit(program);
     return imports;
@@ -152,10 +188,14 @@ export function collectImports(program) {
 
 function isComponent(node) {
     const declaration = node.declaration ?? node;
+
     if (['FunctionDeclaration', 'ClassDeclaration'].includes(declaration.type)) {
         return /^[A-Z]/.test(declaration.id?.name ?? '') ? 1 : 0;
     }
-    if (declaration.type !== 'VariableDeclaration') return 0;
+
+    if (declaration.type !== 'VariableDeclaration') {
+        return 0;
+    }
     return declaration.declarations.filter(
         ({ id, init }) =>
             /^[A-Z]/.test(id.name ?? '') &&
@@ -187,13 +227,22 @@ function cycleViolations(graph) {
             errors.push(`cyclic import: ${[...active, file].join(' → ')}`);
             return;
         }
-        if (visited.has(file)) return;
+
+        if (visited.has(file)) {
+            return;
+        }
         visited.add(file);
         active.add(file);
-        for (const dependency of graph.get(file) ?? []) visit(dependency);
+
+        for (const dependency of graph.get(file) ?? []) {
+            visit(dependency);
+        }
         active.delete(file);
     }
-    for (const file of graph.keys()) visit(file);
+
+    for (const file of graph.keys()) {
+        visit(file);
+    }
     return errors;
 }
 
@@ -205,24 +254,34 @@ export function inspectArchitecture() {
         relative(root, file).split(/[\\/]/).join('/'),
     );
     const fileSet = new Set(files);
+
     for (const file of files) {
         if (file.split('/').some((part) => !sourceName.test(part))) {
             failures.push(`${file}: use kebab-case for files and directories`);
         }
         const owner = getOwner(file);
+
         if (!owner) {
             failures.push(`${file}: no application or shared owner`);
             continue;
         }
-        if (owner.layer !== 'composition') modules.add(owner.directory);
-        if (!codeFile.test(file)) continue;
+
+        if (owner.layer !== 'composition') {
+            modules.add(owner.directory);
+        }
+
+        if (!codeFile.test(file)) {
+            continue;
+        }
 
         const content = readFileSync(join(root, file), 'utf8');
         const directory = posix.dirname(file);
         const compositionRoot = owner.layer === 'composition' && directory === owner.directory;
+
         if (!compositionRoot && !fileSet.has(directory + '/index.ts')) {
             failures.push(`${file}: directory has no index.ts`);
         }
+
         if (
             owner.layer !== 'composition' &&
             directory === owner.directory &&
@@ -230,6 +289,7 @@ export function inspectArchitecture() {
         ) {
             failures.push(`${file}: the module root only contains index.ts and directories`);
         }
+
         if (
             file === owner.directory + '/index.ts' &&
             owner.layer !== 'composition' &&
@@ -244,10 +304,12 @@ export function inspectArchitecture() {
             plugins: ['typescript', ...(isTsx ? ['jsx'] : [])],
             createImportExpressions: true,
         });
+
         if (isTsx) {
             if (program.body.reduce((total, node) => total + isComponent(node), 0) > 1) {
                 failures.push(`${file}: define one React component per file`);
             }
+
             if (
                 owner.layer === 'composition' &&
                 !/^(?:app|main)\.tsx$/.test(basename(file)) &&
@@ -257,6 +319,7 @@ export function inspectArchitecture() {
             }
         }
         const imports = collectImports(program);
+
         if (
             ['demo', 'workspace'].includes(owner.app) &&
             basename(file) === 'page.tsx' &&
@@ -265,25 +328,36 @@ export function inspectArchitecture() {
             failures.push(`${file}: route index.ts must load its adjacent page lazily`);
         }
         const edges = new Set();
+
         for (const specifier of imports) {
             if (specifier === null) {
                 failures.push(`${file}: dynamic imports must use a literal source`);
                 continue;
             }
+
             try {
                 const resolved = resolveDependency(file, specifier);
-                if (!resolved) continue;
+
+                if (!resolved) {
+                    continue;
+                }
                 edges.add(resolved);
                 const violation = dependencyViolation(file, resolved);
-                if (violation) failures.push(`${file} → ${specifier}: ${violation}`);
+
+                if (violation) {
+                    failures.push(`${file} → ${specifier}: ${violation}`);
+                }
             } catch (error) {
                 failures.push(String(error));
             }
         }
         graph.set(file, edges);
     }
+
     for (const module of modules) {
-        if (!fileSet.has(module + '/index.ts')) failures.push(`${module}: missing module index.ts`);
+        if (!fileSet.has(module + '/index.ts')) {
+            failures.push(`${module}: missing module index.ts`);
+        }
     }
     return [...failures, ...cycleViolations(graph)];
 }

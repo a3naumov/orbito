@@ -38,7 +38,10 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
             status !== 'Archived' &&
             `${project.name} ${project.key}`.toLowerCase().includes(query.toLowerCase().trim()),
     );
-    if (sort === 'Key') filtered.sort((left, right) => left.key.localeCompare(right.key));
+
+    if (sort === 'Key') {
+        filtered.sort((left, right) => left.key.localeCompare(right.key));
+    }
 
     return (
         <>

@@ -18,7 +18,9 @@ export function LandingPage({
     const location = useLocation();
 
     useEffect(() => {
-        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        if (location.hash) {
+            document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        }
     }, [location]);
 
     return (

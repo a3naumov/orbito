@@ -52,16 +52,29 @@ interface Crumb {
 }
 
 export function getCrumbs(pathname: string): Crumb[] {
-    if (pathname === routes.profile) return [{ label: 'Account' }, { label: 'Profile' }];
-    if (pathname === routes.myTasks) return [{ label: 'Workspace' }, { label: 'My tasks' }];
-    if (pathname === routes.projects) return [{ label: 'Projects' }, { label: 'All projects' }];
+    if (pathname === routes.profile) {
+        return [{ label: 'Account' }, { label: 'Profile' }];
+    }
+
+    if (pathname === routes.myTasks) {
+        return [{ label: 'Workspace' }, { label: 'My tasks' }];
+    }
+
+    if (pathname === routes.projects) {
+        return [{ label: 'Projects' }, { label: 'All projects' }];
+    }
     const parent = [
         { label: 'Projects', to: routes.projects },
         { label: 'Atlas', to: routes.overview },
     ];
-    if (pathname === routes.task)
+
+    if (pathname === routes.task) {
         return [...parent, { label: 'Structure', to: routes.structure }, { label: 'AT-146' }];
-    if (pathname.startsWith(routes.settings.general)) return [...parent, { label: 'Settings' }];
+    }
+
+    if (pathname.startsWith(routes.settings.general)) {
+        return [...parent, { label: 'Settings' }];
+    }
     return [
         ...parent,
         { label: projectLinks.find((link) => link.to === pathname)?.label ?? 'Overview' },
