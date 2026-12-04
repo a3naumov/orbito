@@ -19,11 +19,14 @@ Read the target frontend's architecture guide, package scripts, application entr
 
 Composition may consume its own product modules and app-local shared modules. Product modules may consume their own internals and their application's shared modules. Both may consume global shared modules. App-local shared may consume app-local and global shared modules. Global shared only depends on global shared. Declare allowed edges between shared modules in the project's architecture policy, enforce them in the architecture checks, and keep the dependency graphs acyclic.
 
+Read the [layer catalog](references/layers.md) when planning a module's directory structure or deciding where code belongs.
+
 - A module root contains its public `index.ts` and directories. Access other modules only through their root API. Keep nested entry points private outside the owning module.
 - Every nested code directory has an `index.ts`. Across directories inside a module, use the destination directory's entry point. Implementations in the same directory may import sibling files. Root and intermediate barrels re-export through their immediate children. Avoid importing the current directory's or an ancestor's barrel from an implementation file. Import styles and assets directly. Asset-only directories need no TypeScript barrel.
 - Use kebab-case under `src`. Allow bracketed dynamic segments in route folders and dot-separated suffixes such as `.d.ts`, `.test.tsx`, or locale codes in asset filenames. Define one React component per source file. Keep contexts, variants, and state in adjacent `.ts` files.
 - Group related components under `components/<family>`, including their private helpers. Keep module-wide contracts, fixture data, translations, and routes in purpose-specific directories. Add directories when they have content.
 - When a feature owns a store and React hooks that use it, keep them under that feature's directory. Put state and actions in `store/` and React integration in `hooks/`. Hooks consume the store through its directory entry point.
+- Keep query keys, cache options, and query functions that call the feature's API in `queries/`. Keep HTTP requests and API response validation in `api/`. React hooks that consume queries belong in `hooks/`.
 - In module root `index.ts` files, group public exports under title-case headings between matching 77-character `=` dividers. Leave a blank line between the banner and exports and between sections. Use this order and omit empty sections: Pages, Routes, Components, Hooks, Theme, Runtime, Language, Utilities, Translations, Contracts. Keep exports from the same child entry point together. Nested and application entry points use ordinary exports.
 
 ## Routes and composition
