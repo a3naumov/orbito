@@ -129,6 +129,7 @@ const taskByKey = (key: string) => {
     if (!task) {
         throw new Error(`Missing demo task ${key}`);
     }
+
     return task;
 };
 

@@ -46,6 +46,7 @@ test('section links scroll below the sticky header and remain usable on mobile',
                 if (!target || !sticky) {
                     return Infinity;
                 }
+
                 return Math.max(Math.abs(sticky.y), Math.abs(target.y - sticky.y - sticky.height));
             })
             .toBeLessThan(2);

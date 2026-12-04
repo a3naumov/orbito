@@ -15,6 +15,7 @@ import { Person } from '@/apps/demo/shared/workspace-ui';
 export function TaskFields({ task, extended = false }: { task: Task; extended?: boolean }) {
     const release = releases.find((item) => item.id === task.release);
     const releaseLabel = release ? `${release.id} · ${release.name}` : 'Backlog';
+
     return (
         <dl className="task-fields">
             <div>

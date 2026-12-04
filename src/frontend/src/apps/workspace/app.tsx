@@ -22,6 +22,7 @@ export default function App() {
     }
 
     const signedIn = session.status === 'authenticated';
+
     return (
         <BrowserRouter basename="/workspace/">
             <Suspense fallback={null}>

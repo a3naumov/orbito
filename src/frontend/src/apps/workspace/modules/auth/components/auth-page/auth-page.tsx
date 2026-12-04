@@ -68,6 +68,7 @@ export function AuthPage({
                 }
             }
             reportErrors(form, nextErrors);
+
             return;
         }
 

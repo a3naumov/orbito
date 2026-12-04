@@ -6,5 +6,6 @@ export function useAuthSession() {
     useEffect(() => {
         void authSession.restore();
     }, []);
+
     return session;
 }

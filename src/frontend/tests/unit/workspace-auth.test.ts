@@ -38,6 +38,7 @@ function mockRequest(statusFor: (authorization: unknown) => number) {
                 response,
             );
         }
+
         return response;
     });
 }

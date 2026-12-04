@@ -72,6 +72,7 @@ const priorityIcons = { High: ArrowUp, Medium: Equal, Low: ArrowDown };
 
 export const priorityOptions: Option[] = priorities.map((priority) => {
     const Icon = priorityIcons[priority];
+
     return {
         value: priority,
         label: priority,

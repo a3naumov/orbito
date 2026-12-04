@@ -28,6 +28,7 @@ const sharedDependencies = new Map([
 function filesUnder(directory) {
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const location = join(directory, entry.name);
+
         return entry.isDirectory() ? filesUnder(location) : [location];
     });
 }
@@ -46,6 +47,7 @@ function getOwner(file) {
     if (layer === 'modules' || layer === 'shared') {
         return { app, layer, directory: `src/apps/${app}/${layer}/${name}` };
     }
+
     return { app, layer: 'composition', directory: `src/apps/${app}` };
 }
 
@@ -84,6 +86,7 @@ export function dependencyViolation(from, to) {
         if (codeFile.test(to) && to !== destination.directory + '/index.ts') {
             return 'use the destination module public index.ts';
         }
+
         return null;
     }
 
@@ -111,6 +114,7 @@ export function dependencyViolation(from, to) {
     ) {
         return 'an index.ts must re-export through its immediate child index.ts';
     }
+
     return null;
 }
 
@@ -128,12 +132,14 @@ function resolveDependency(from, specifier) {
     const candidates = [target, target + '.ts', target + '.tsx', target + '/index.ts'];
     const resolved = candidates.find((candidate) => {
         const absolute = join(root, candidate);
+
         return existsSync(absolute) && statSync(absolute).isFile();
     });
 
     if (!resolved) {
         throw new Error(`${from} cannot resolve ${specifier}`);
     }
+
     return resolved;
 }
 
@@ -146,6 +152,7 @@ export function collectImports(program) {
 
         if (Array.isArray(node)) {
             node.forEach(visit);
+
             return;
         }
 
@@ -183,6 +190,7 @@ export function collectImports(program) {
         }
     }
     visit(program);
+
     return imports;
 }
 
@@ -196,6 +204,7 @@ function isComponent(node) {
     if (declaration.type !== 'VariableDeclaration') {
         return 0;
     }
+
     return declaration.declarations.filter(
         ({ id, init }) =>
             /^[A-Z]/.test(id.name ?? '') &&
@@ -208,6 +217,7 @@ function moduleHeaderValid(content) {
     const headings = lines.flatMap((line, index) =>
         line === dividers && lines[index + 2] === dividers ? [lines[index + 1]?.slice(3)] : [],
     );
+
     return (
         headings.length > 0 &&
         headings.every(
@@ -225,6 +235,7 @@ function cycleViolations(graph) {
     function visit(file) {
         if (active.has(file)) {
             errors.push(`cyclic import: ${[...active, file].join(' → ')}`);
+
             return;
         }
 
@@ -243,6 +254,7 @@ function cycleViolations(graph) {
     for (const file of graph.keys()) {
         visit(file);
     }
+
     return errors;
 }
 
@@ -359,5 +371,6 @@ export function inspectArchitecture() {
             failures.push(`${module}: missing module index.ts`);
         }
     }
+
     return [...failures, ...cycleViolations(graph)];
 }

@@ -16,6 +16,7 @@ export function routeApplicationEntries(
 ) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
         next();
+
         return;
     }
 
@@ -35,6 +36,7 @@ export function routeApplicationEntries(
     if (target) {
         response.writeHead(308, { Location: `${target}${search}` });
         response.end();
+
         return;
     }
 
@@ -46,6 +48,7 @@ export function routeApplicationEntries(
         extname(pathname)
     ) {
         next();
+
         return;
     }
 
@@ -62,6 +65,7 @@ export function routeApplicationEntries(
     ) {
         response.writeHead(308, { Location: `${demoRoot}${search}` });
         response.end();
+
         return;
     }
 

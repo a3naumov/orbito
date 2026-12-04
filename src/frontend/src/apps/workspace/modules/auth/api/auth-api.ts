@@ -22,16 +22,19 @@ export const authApi = {
 
     async login(credentials: Credentials): Promise<string> {
         const { data } = await publicApiClient.post<TokenResponse>('/auth/login', credentials);
+
         return tokenResponse.parse(data).access_token;
     },
 
     async refresh(): Promise<string> {
         const { data } = await publicApiClient.post<TokenResponse>('/auth/refresh');
+
         return tokenResponse.parse(data).access_token;
     },
 
     async getUser() {
         const { data } = await apiClient.get<UserResponse>('/users/me');
+
         return userResponse.parse(data).data;
     },
 };

@@ -13,6 +13,7 @@ export function AuthField({
     error?: string | undefined;
 }) {
     const errorId = `${id}-error`;
+
     return (
         <div className="form-field">
             <Label htmlFor={id}>{label}</Label>

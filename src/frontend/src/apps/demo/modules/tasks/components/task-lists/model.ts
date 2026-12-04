@@ -70,6 +70,7 @@ export function makeGroups(filtered: Task[], group: GroupOption): TaskGroup[] {
             tasks: filtered.filter((task) => task.priority === priority),
         }));
     }
+
     return [...assignees, 'Unassigned'].map((person) => ({
         id: person,
         name: person,

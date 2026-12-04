@@ -17,7 +17,7 @@ export default defineConfig({
                       {
                           blankLine: 'always',
                           prev: '*',
-                          next: ['if', 'for', 'while', 'do', 'switch', 'try'],
+                          next: ['if', 'for', 'while', 'do', 'switch', 'try', 'return'],
                       },
                   ],
               }),

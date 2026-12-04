@@ -39,6 +39,7 @@ export function SearchField({
             ref.current?.focus();
         }
         window.addEventListener('keydown', focusSearch);
+
         return () => window.removeEventListener('keydown', focusSearch);
     }, [shortcut]);
 

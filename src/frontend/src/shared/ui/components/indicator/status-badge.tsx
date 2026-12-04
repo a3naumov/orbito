@@ -5,6 +5,7 @@ export function StatusBadge({ status, release = false }: { status: string; relea
     const tone =
         statusTones.get(release && status === 'In progress' ? 'In progress release' : status) ??
         'slate';
+
     return (
         <Badge variant="secondary" className="status-badge" data-tone={tone}>
             <span />

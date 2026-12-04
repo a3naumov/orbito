@@ -66,6 +66,7 @@ export function BoardPage({ onNewTask, onTask }: TaskPageProps) {
                 <div className="kanban-board">
                     {statuses.map((status) => {
                         const columnTasks = filtered.filter((task) => task.status === status);
+
                         return (
                             <section key={status} className="kanban-column">
                                 <div className="kanban-heading">

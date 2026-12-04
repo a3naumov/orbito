@@ -33,6 +33,6 @@ For local authentication, run `make dev` and open `http://localhost` or the conf
 - `npm run dev` serves Landing, Workspace, and Demo on port 5173. Set `API_PROXY_TARGET` to proxy `/api` when running Vite with a backend.
 - `npm run build` checks types, lint, and architecture, then builds all three entries.
 - `npm run test:architecture` validates the dependency graph, ownership, component files, and entry points.
-- `npm run format` uses `.oxlintrc.format.mjs` to add braces first and blank lines before control statements second, then formats the files with Oxfmt. `npm run format:check` checks both style rules and Oxfmt output without editing files.
+- `npm run format` uses `.oxlintrc.format.mjs` to add braces first and blank lines before control statements and `return` second, then formats the files with Oxfmt. `npm run format:check` checks both style rules and Oxfmt output without editing files.
 - [Frontend testing](tests/README.md) covers the Landing and Workspace test suites and CI reports.
 - `npm run preview` serves the production build with the same public paths. Docker production serves the build through the repository Caddy configuration.

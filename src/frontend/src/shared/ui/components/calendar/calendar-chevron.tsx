@@ -14,5 +14,6 @@ export function CalendarChevron({
             : orientation === 'right'
               ? ChevronRightIcon
               : ChevronDownIcon;
+
     return <Icon className={cn('size-4', className)} {...props} />;
 }

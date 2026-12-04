@@ -9,6 +9,7 @@ type Session =
 
 function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
     const locks = globalThis.navigator?.locks;
+
     return locks ? locks.request('orbito-workspace-jwt-refresh', request) : request();
 }
 
@@ -30,10 +31,12 @@ export function createAuthSession(api: typeof authApi) {
     function refreshToken() {
         refresh ??= withRefreshCookieLock(async () => {
             accessToken = await api.refresh();
+
             return accessToken;
         }).finally(() => {
             refresh = undefined;
         });
+
         return refresh;
     }
 
@@ -65,6 +68,7 @@ export function createAuthSession(api: typeof authApi) {
             .finally(() => {
                 restoration = undefined;
             });
+
         return restoration;
     }
 
@@ -82,6 +86,7 @@ export function createAuthSession(api: typeof authApi) {
     return {
         subscribe: (listener: () => void) => {
             subscribers.add(listener);
+
             return () => {
                 subscribers.delete(listener);
             };

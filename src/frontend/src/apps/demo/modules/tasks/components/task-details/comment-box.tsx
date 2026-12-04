@@ -11,6 +11,7 @@ export function CommentBox({
     onPost: (comment: string) => void;
 }) {
     const [draft, setDraft] = useState('');
+
     return (
         <form
             className={`comment-box${compact ? ' comment-box-compact' : ''}`}

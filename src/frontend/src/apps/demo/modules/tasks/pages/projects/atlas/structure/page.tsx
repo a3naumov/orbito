@@ -139,6 +139,7 @@ export function StructurePage({
                             {groups.map((group) => {
                                 const open =
                                     groupBy === 'None' || expanded.includes(group.id) || searching;
+
                                 return (
                                     <Fragment key={group.id}>
                                         {groupBy !== 'None' && (

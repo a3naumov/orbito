@@ -25,6 +25,7 @@ function attachAccessToken(config: InternalAxiosRequestConfig, token: string | u
     } else {
         config.headers.delete('Authorization');
     }
+
     return config;
 }
 
@@ -32,6 +33,7 @@ export function configureApiAuthorization(authorization: ApiAuthorization) {
     const requestInterceptor = apiClient.interceptors.request.use((config) =>
         attachAccessToken(config, authorization.getAccessToken()),
     );
+
     const responseInterceptor = apiClient.interceptors.response.use(
         undefined,
         async (error: unknown) => {

@@ -36,6 +36,7 @@ export function readAuthErrors(error: unknown, mode: 'sign-in' | 'sign-up'): Aut
         const fields = api?.details ?? jwt?.errors;
         const email = fields?.['email']?.join(' ');
         const password = fields?.['password']?.join(' ');
+
         return {
             ...(email && { email }),
             ...(password && { password }),

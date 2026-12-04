@@ -13,6 +13,7 @@ function route(url: string, { method = 'GET', accept = 'text/html' } = {}) {
     const next = vi.fn();
 
     routeApplicationEntries(request, response, next);
+
     return { request, response, writeHead, next };
 }
 

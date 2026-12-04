@@ -16,6 +16,7 @@ export function PersonAvatar({
               .map((word) => word.charAt(0))
               .join('')
         : '–';
+
     return (
         <Avatar className={`person-avatar person-avatar-${size}`} data-tone={tone}>
             <AvatarFallback>{initials}</AvatarFallback>

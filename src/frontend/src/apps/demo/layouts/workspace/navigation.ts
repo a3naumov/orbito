@@ -75,6 +75,7 @@ export function getCrumbs(pathname: string): Crumb[] {
     if (pathname.startsWith(routes.settings.general)) {
         return [...parent, { label: 'Settings' }];
     }
+
     return [
         ...parent,
         { label: projectLinks.find((link) => link.to === pathname)?.label ?? 'Overview' },
