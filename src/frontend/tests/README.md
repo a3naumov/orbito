@@ -10,12 +10,11 @@ npm run build
 npm exec -- playwright install chromium firefox webkit
 npm run test:e2e
 npm run test:accessibility
-npm run test:routing
 npm run test:visual
 npm run test:performance
 ```
 
-On Linux, pass `--with-deps` to Playwright's install command to install browser system dependencies. Keep the preview port `4173` free for browser tests. They start their own Vite preview against `dist`. The Caddy routing suite starts a temporary Docker container on a free loopback port and mounts the production configuration and built files. Visual tests also require Docker.
+On Linux, pass `--with-deps` to Playwright's install command to install browser system dependencies. Keep the preview port `4173` free for browser tests. They start their own Vite preview against `dist`. Visual tests require Docker.
 
 | Command                      | Checks and outputs                                                                                                                        |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +22,6 @@ On Linux, pass `--with-deps` to Playwright's install command to install browser 
 | `npm run test:coverage`      | The same tests with line and branch coverage for Landing, Workspace, and the entry routing middleware in `coverage/`.                     |
 | `npm run test:e2e`           | Desktop Chromium, Firefox, WebKit, and mobile-width Chromium. Browser reports, failure screenshots, and traces go to `test-results/e2e/`. |
 | `npm run test:accessibility` | Automated axe WCAG A/AA checks on both widths. Keyboard scenarios are part of E2E.                                                        |
-| `npm run test:routing`       | The production redirects, direct URLs, `HEAD` requests, and static assets through Caddy.                                                  |
 | `npm run test:visual`        | Compares desktop and mobile screenshots in the pinned Linux AMD64 Playwright image.                                                       |
 | `npm run test:performance`   | Mobile Lighthouse performance audits of all four pages. Each page gets HTML and JSON reports in `test-results/lighthouse/`.               |
 

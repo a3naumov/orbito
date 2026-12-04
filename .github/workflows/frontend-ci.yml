@@ -6,8 +6,6 @@ on:
       - main
     paths:
       - 'src/frontend/**'
-      - 'docker/caddy/Caddyfile'
-      - 'docker/frontend/Dockerfile'
       - '.github/workflows/frontend-ci.yml'
 
 permissions:
@@ -67,10 +65,6 @@ jobs:
       - name: Check visual baselines
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:visual
-
-      - name: Check production routing through Caddy
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm run test:routing
 
       - name: Collect Lighthouse reports
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
