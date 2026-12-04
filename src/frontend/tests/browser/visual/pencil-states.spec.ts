@@ -84,5 +84,21 @@ for (const [size, width, height] of [
             await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.');
             await capture(page, page.locator('.auth-form'), `sign-in-rejected-${size}`);
         });
+
+        for (const [items, path] of [
+            ['projects', '/demo/projects'],
+            ['releases', '/demo/projects/atlas/releases'],
+        ] as const) {
+            test(`${items} pagination matches its baseline`, async ({ page }) => {
+                await page.goto(path);
+                await page.getByRole('button', { name: 'Next page' }).click();
+                await expect(page.getByText(`Showing 11–17 of 17 ${items}`)).toBeVisible();
+                await capture(
+                    page,
+                    page.locator('.table-pagination'),
+                    `${items}-pagination-${size}`,
+                );
+            });
+        }
     });
 }

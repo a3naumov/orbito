@@ -1,0 +1,103 @@
+.table-pagination {
+    display: flex;
+    min-height: 52px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 9px 14px;
+    border-top: 1px solid #e1e5ec;
+    background: var(--card);
+    color: #616b7b;
+    font-size: 12px;
+    font-weight: 500;
+}
+.table-pagination-controls,
+.table-pagination-size,
+.table-pagination-pages {
+    display: flex;
+    align-items: center;
+}
+.table-pagination-controls {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+.table-pagination-size {
+    gap: 7px;
+    white-space: nowrap;
+}
+.table-pagination-separator {
+    width: 1px;
+    height: 21px;
+    background: #e1e5ec;
+}
+.table-pagination-pages {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.table-pagination .table-pagination-select,
+.table-pagination .table-pagination-button {
+    height: 29px;
+    border: 1px solid #e1e5ec;
+    border-radius: 5px;
+    background: #fff;
+    color: #424956;
+    font-size: 12px;
+    box-shadow: none;
+}
+.table-pagination .table-pagination-select {
+    gap: 7px;
+    padding: 0 7px;
+}
+.table-pagination .table-pagination-button {
+    width: 29px;
+    padding: 0;
+}
+.table-pagination .table-pagination-button:hover:not(:disabled),
+.table-pagination .table-pagination-select:hover {
+    background: #f5f7fa;
+}
+.table-pagination .table-pagination-button:disabled {
+    background: #f5f7fa;
+    color: #9ca5b3;
+    opacity: 1;
+}
+.table-pagination .table-pagination-button[aria-current='page'] {
+    border-color: #f0cbbb;
+    background: #fff0e9;
+    color: #a13d20;
+}
+.table-pagination :is(.table-pagination-select, .table-pagination-button):focus-visible {
+    outline: 2px solid #b8431d;
+    outline-offset: 2px;
+}
+.table-pagination :is(.table-pagination-select, .table-pagination-button) svg {
+    width: 13px;
+    height: 13px;
+}
+.table-pagination-gap {
+    display: grid;
+    width: 23px;
+    place-items: center;
+}
+.table-pagination-menu[data-slot='select-content'] {
+    min-width: 70px;
+    padding: 4px;
+    border: 1px solid #e1e5ec;
+    border-radius: 6px;
+}
+.table-pagination-menu [data-slot='select-item'] {
+    min-height: 28px;
+    font-size: 12px;
+}
+.table-pagination-menu [data-state='checked'] {
+    background: #fff0e9;
+    color: #a13d20;
+}
+
+@media (max-width: 420px) {
+    .table-pagination .table-pagination-separator {
+        display: none;
+    }
+}

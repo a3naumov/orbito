@@ -1,4 +1,7 @@
+import { TablePagination } from '../../../../components';
 import type { ReleaseSummary } from '../../../../contracts';
+import { additionalReleases } from '../../../../demo';
+import { useTablePagination } from '../../../../hooks';
 import { useState } from 'react';
 import { PageHeader, SearchField, OptionMenu, Panel } from '@/apps/demo/shared/workspace-ui';
 import {
@@ -36,7 +39,9 @@ export function ReleasesPage({
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState('All statuses');
     const [sort, setSort] = useState('Release date');
-    const filtered = releases.filter(
+    const releaseList = [...releases, ...additionalReleases];
+    const linkedReleaseIds = new Set(releases.map(({ id }) => id));
+    const filtered = releaseList.filter(
         (release) =>
             (status === 'All statuses' || status === release.status) &&
             `${release.id} ${release.name}`.toLowerCase().includes(query.toLowerCase().trim()),
@@ -46,11 +51,13 @@ export function ReleasesPage({
         filtered.sort((left, right) => left.name.localeCompare(right.name));
     }
 
+    const pagination = useTablePagination(filtered);
+
     return (
         <>
             <PageHeader
                 title="Releases"
-                description="Atlas · 3 releases"
+                description={`Atlas · ${releaseList.length} releases`}
                 action={
                     <Button className="primary-action">
                         <Plus />
@@ -62,14 +69,20 @@ export function ReleasesPage({
                 <SearchField
                     placeholder="Search releases…"
                     value={query}
-                    onChange={setQuery}
+                    onChange={(value) => {
+                        setQuery(value);
+                        pagination.setPage(1);
+                    }}
                     shortcut
                 />
                 <OptionMenu
                     label={status === 'All statuses' ? 'Status' : status}
                     options={['All statuses', 'In progress', 'Planned']}
                     value={status}
-                    onChange={setStatus}
+                    onChange={(value) => {
+                        setStatus(value);
+                        pagination.setPage(1);
+                    }}
                     icon={ListFilter}
                 />
                 <div className="toolbar-end">
@@ -77,7 +90,10 @@ export function ReleasesPage({
                         label={`Sort: ${sort}`}
                         options={['Release date', 'Name']}
                         value={sort}
-                        onChange={setSort}
+                        onChange={(value) => {
+                            setSort(value);
+                            pagination.setPage(1);
+                        }}
                         icon={ArrowUpDown}
                     />
                 </div>
@@ -97,7 +113,7 @@ export function ReleasesPage({
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {filtered.map((release) => (
+                        {pagination.pageRows.map((release) => (
                             <TableRow key={release.id} data-featured={release.id === 'v1.8'}>
                                 <TableCell>
                                     <div className="project-identity">
@@ -125,12 +141,18 @@ export function ReleasesPage({
                                     <Meter done={release.done} total={release.total} />
                                 </TableCell>
                                 <TableCell>
-                                    <Link
-                                        className="table-link"
-                                        to={`${structureHref}?release=${release.id}`}
-                                    >
-                                        Open release <ArrowUpRight />
-                                    </Link>
+                                    {linkedReleaseIds.has(release.id) ? (
+                                        <Link
+                                            className="table-link"
+                                            to={`${structureHref}?release=${release.id}`}
+                                        >
+                                            Open release <ArrowUpRight />
+                                        </Link>
+                                    ) : (
+                                        <span className="table-link" aria-disabled="true">
+                                            Open release <ArrowUpRight />
+                                        </span>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -143,9 +165,14 @@ export function ReleasesPage({
                         )}
                     </TableBody>
                 </Table>
-                <div className="table-footer">
-                    {filtered.length} {filtered.length === 1 ? 'release' : 'releases'}
-                </div>
+                <TablePagination
+                    page={pagination.page}
+                    pageSize={pagination.pageSize}
+                    totalItems={filtered.length}
+                    itemLabel="release"
+                    onPageChange={pagination.setPage}
+                    onPageSizeChange={pagination.changePageSize}
+                />
             </div>
             <Panel className="release-backlog">
                 <IconTile icon={Folder} />
