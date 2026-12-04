@@ -1,6 +1,6 @@
 # Frontend testing
 
-Run commands from `src/frontend` with Node.js 26.13.1. The suites exercise Landing at `/` and Workspace at `/workspace/`, `/workspace/sign-in`, and `/workspace/sign-up`. The forms use their existing UI-preview behavior, so these suites run independently of the backend. The architecture suite still checks import boundaries across all frontend source.
+Run commands from `src/frontend` with Node.js 26.13.1. The suites exercise Landing at `/` and Workspace at `/workspace/`, `/workspace/sign-in`, and `/workspace/sign-up`. Tests simulate backend responses for the guest and authenticated routes, form errors, and session refresh. The architecture suite checks import boundaries across all frontend source.
 
 ```sh
 npm ci
