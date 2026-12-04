@@ -1,5 +1,57 @@
 import { expect, test } from '@playwright/test';
-import { mockWorkspaceSession } from '../workspace-session';
+import { holdWorkspaceRequest, mockWorkspaceSession } from '../workspace-session';
+
+test('shows the application loader while restoring the session', async ({ page }) => {
+    await mockWorkspaceSession(page, true);
+    const release = await holdWorkspaceRequest(page, '/api/auth/refresh');
+
+    try {
+        await page.goto('/workspace/');
+        await expect(page.getByRole('status')).toHaveText('Loading Orbito…');
+        await expect(page.locator('.workspace-shell')).toHaveCount(0);
+    } finally {
+        release();
+    }
+
+    await expect(page.locator('.workspace-shell')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+for (const { form, request, idle, pending } of [
+    { form: 'sign-in', request: '/api/auth/login', idle: 'Sign in', pending: 'Signing in…' },
+    {
+        form: 'sign-up',
+        request: '/api/users/register',
+        idle: 'Create account',
+        pending: 'Creating account…',
+    },
+]) {
+    test(`${form} disables submission while waiting for the backend`, async ({ page }) => {
+        await mockWorkspaceSession(page);
+        const release = await holdWorkspaceRequest(page, request);
+
+        try {
+            await page.goto(`/workspace/${form}`);
+            await page.getByLabel('Email address').fill('example@example.com');
+            await page.getByLabel('Password', { exact: true }).fill('test-password');
+
+            if (form === 'sign-up') {
+                await page.getByLabel('Confirm password').fill('test-password');
+            }
+
+            await page.getByRole('button', { name: idle, exact: true }).click();
+            const submit = page.getByRole('button', { name: pending });
+            await expect(submit).toBeDisabled();
+            await expect(submit).toHaveAttribute('aria-busy', 'true');
+            await expect(page.getByLabel('Email address')).not.toBeEditable();
+            await expect(page.getByLabel('Password', { exact: true })).not.toBeEditable();
+        } finally {
+            release();
+        }
+
+        await expect(page).toHaveURL('/workspace/');
+    });
+}
 
 test('guests are redirected to sign-in from the Workspace home', async ({ page }) => {
     await mockWorkspaceSession(page);
@@ -169,7 +221,7 @@ test('shows invalid credentials and opens Workspace after retrying a rejected pr
     await field.fill('incorrect');
     const submit = page.getByRole('button', { name: 'Sign in', exact: true });
     await submit.click();
-    await expect(page.getByRole('alert')).toHaveText('Incorrect email or password.');
+    await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.');
     await expect(page).toHaveURL('/workspace/sign-in');
 
     await page.route('**/api/users/me', (route) => route.fulfill({ status: 401, json: {} }), {

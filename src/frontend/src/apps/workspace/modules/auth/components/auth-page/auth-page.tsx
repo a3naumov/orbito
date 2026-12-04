@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Brand, Button } from '@/shared/ui';
-import { EyeOff, Eye, ArrowLeft } from 'lucide-react';
+import { EyeOff, Eye, ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react';
 import { authApi, readAuthErrors } from '../../api';
 import type { AuthErrors } from '../../api';
 import { authSession } from '../../session';
@@ -116,6 +116,12 @@ export function AuthPage({
                                 Your account was created. Sign in to continue.
                             </p>
                         )}
+                        {errors.form && (
+                            <div className="auth-form-error" role="alert">
+                                <CircleAlert aria-hidden="true" />
+                                <span>{errors.form}</span>
+                            </div>
+                        )}
                         <AuthField
                             label="Email address"
                             id="auth-email"
@@ -124,6 +130,7 @@ export function AuthPage({
                             name="email"
                             placeholder="you@example.com"
                             defaultValue={registeredEmail}
+                            readOnly={pending}
                             error={errors.email}
                             required
                         />
@@ -135,6 +142,7 @@ export function AuthPage({
                                 name="password"
                                 type={showPassword ? 'text' : 'password'}
                                 placeholder={isSignIn ? 'Enter your password' : 'Create a password'}
+                                readOnly={pending}
                                 error={errors.password}
                                 required
                             />
@@ -147,12 +155,24 @@ export function AuthPage({
                                         name="passwordConfirmation"
                                         type="password"
                                         placeholder="Re-enter your password"
+                                        readOnly={pending}
                                         error={errors.passwordConfirmation}
                                         required
                                     />
                                 </div>
                             )}
-                            <Button className="auth-submit" type="submit" disabled={pending}>
+                            <Button
+                                className="auth-submit"
+                                type="submit"
+                                disabled={pending}
+                                aria-busy={pending}
+                            >
+                                {pending && (
+                                    <LoaderCircle
+                                        className="motion-safe:animate-spin"
+                                        aria-hidden="true"
+                                    />
+                                )}
                                 {pending
                                     ? isSignIn
                                         ? 'Signing in…'
@@ -176,11 +196,6 @@ export function AuthPage({
                                 </button>
                             )}
                         </div>
-                        {errors.form && (
-                            <p className="auth-form-error" role="alert">
-                                {errors.form}
-                            </p>
-                        )}
                         <p className="auth-alternate">
                             {isSignIn ? 'New to Orbito?' : 'Already have an account?'}{' '}
                             <Link to={alternateHref}>

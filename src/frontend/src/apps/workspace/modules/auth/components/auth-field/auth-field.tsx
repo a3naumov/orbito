@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { Input, Label } from '@/shared/ui';
 import './styles.css';
 
@@ -25,7 +26,8 @@ export function AuthField({
             />
             {error && (
                 <p className="field-error" id={errorId} role="alert">
-                    {error}
+                    <CircleAlert aria-hidden="true" />
+                    <span>{error}</span>
                 </p>
             )}
         </div>

@@ -49,7 +49,7 @@ export function readAuthErrors(error: unknown, mode: 'sign-in' | 'sign-up'): Aut
     }
 
     if (status === 401 && mode === 'sign-in') {
-        return { form: 'Incorrect email or password.' };
+        return { form: 'Email or password is incorrect.' };
     }
 
     if (status === 429) {
