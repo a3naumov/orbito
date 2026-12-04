@@ -3,6 +3,7 @@
     "references": [
         { "path": "./src/apps/demo" },
         { "path": "./src/apps/landing" },
+        { "path": "./src/apps/workspace" },
         { "path": "./tsconfig.node.json" }
     ]
 }

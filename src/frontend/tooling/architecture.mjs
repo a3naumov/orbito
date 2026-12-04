@@ -258,7 +258,7 @@ export function inspectArchitecture() {
         }
         const imports = collectImports(program);
         if (
-            owner.app === 'demo' &&
+            ['demo', 'workspace'].includes(owner.app) &&
             basename(file) === 'page.tsx' &&
             !readFileSync(join(root, directory, 'index.ts'), 'utf8').includes("import('./page')")
         ) {

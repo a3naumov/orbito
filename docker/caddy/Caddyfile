@@ -22,6 +22,12 @@ https://{$CADDY_DOMAIN} {
 	}
 	redir @demo_root /demo/{http.request.orig_uri.prefixed_query} 308
 
+	@workspace_root {
+		method GET HEAD
+		path /workspace /workspace/
+	}
+	redir @workspace_root /workspace/sign-in{http.request.orig_uri.prefixed_query} 308
+
 	handle {
 		root * /srv
 		encode zstd gzip
@@ -47,6 +53,20 @@ https://{$CADDY_DOMAIN} {
 		}
 		handle @demo_page {
 			rewrite * /demo/index.html
+			file_server
+		}
+
+		@workspace_page {
+			method GET HEAD
+			path /workspace/sign-in /workspace/sign-in/ /workspace/sign-up /workspace/sign-up/
+		}
+		handle @workspace_page {
+			rewrite * /workspace/index.html
+			file_server
+		}
+
+		@workspace_files path /workspace/*
+		handle @workspace_files {
 			file_server
 		}
 

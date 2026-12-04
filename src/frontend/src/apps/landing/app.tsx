@@ -4,7 +4,7 @@ import { LandingPage } from './modules/home';
 export default function App() {
     return (
         <BrowserRouter>
-            <LandingPage signInHref="/demo/sign-in" signUpHref="/demo/sign-up" />
+            <LandingPage signInHref="/workspace/sign-in" signUpHref="/workspace/sign-up" />
         </BrowserRouter>
     );
 }

@@ -1,0 +1,114 @@
+.auth-preview {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 40px 40px 40px;
+    background: var(--sidebar);
+    color: #f7f8fa;
+}
+.auth-preview > div {
+    width: min(100%, 574px);
+}
+.auth-preview h2 {
+    max-width: 574px;
+    font-weight: 650;
+    font-size: clamp(36px, 3.82vw, 55px);
+    letter-spacing: -0.043em;
+    line-height: 1.02;
+}
+.auth-preview p {
+    margin-top: 13px;
+    color: #bcc4d2;
+    font-size: 15px;
+}
+.auth-release {
+    margin-top: 25px;
+    border: 1px solid #39404d;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #232732;
+}
+.auth-release header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 16px 14px;
+    background: #302923;
+    border-bottom: 1px solid #493328;
+}
+.auth-release header > div {
+    flex: 1;
+}
+.auth-release header .icon-tile {
+    width: 35px;
+    height: 35px;
+    color: #ffb89c;
+    background: #493328;
+}
+.auth-release header small,
+.auth-release header strong {
+    display: block;
+}
+.auth-release header small {
+    color: #edaf98;
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+.auth-release header strong {
+    margin-top: 2px;
+    font-size: 15px;
+}
+.auth-release .meter {
+    color: #bcc4d2;
+}
+.auth-release .meter [data-slot='progress'] {
+    background: #61514a;
+}
+.auth-release ul li {
+    min-height: 42px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    color: #dce2ec;
+    font-size: 13px;
+}
+.auth-release ul li + li {
+    border-top: 1px solid #343a47;
+}
+.auth-release .task-key {
+    color: #a6b3c7;
+}
+.auth-release [data-tone='green'] {
+    --tone-bg: #2b4039;
+    --tone-fg: #acdcc9;
+}
+.auth-release [data-tone='blue'] {
+    --tone-bg: #303c54;
+    --tone-fg: #b9cdf6;
+}
+.auth-release [data-tone='purple'] {
+    --tone-bg: #40334f;
+    --tone-fg: #d9c9f0;
+}
+
+@media (max-width: 940px) {
+    .auth-preview {
+        padding-inline: 24px;
+    }
+}
+
+@media (max-width: 720px) {
+    .auth-preview {
+        padding-block: 45px;
+    }
+    .auth-preview p {
+        font-size: 14px;
+    }
+    .auth-release ul li {
+        padding-inline: 8px;
+        gap: 6px;
+        font-size: 12px;
+    }
+}

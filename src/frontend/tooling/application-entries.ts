@@ -2,6 +2,8 @@ import { extname } from 'node:path';
 import type { Connect, Plugin } from 'vite';
 
 const demoRoot = '/demo/';
+const workspaceRoot = '/workspace/';
+const workspaceAuthPath = /^\/workspace\/(?:sign-in|sign-up)\/?$/;
 const legacyWorkspacePath =
     /^\/(?:projects(?:\/|$)|my-tasks\/?$|profile\/?$|sign-in\/?$|sign-up\/?$)/;
 const passthroughPath = /^\/(?:api|assets)(?:\/|$)/;
@@ -17,6 +19,8 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
 
     if (pathname === '/demo' || pathname === '/app') {
         target = demoRoot;
+    } else if (pathname === '/workspace' || pathname === workspaceRoot) {
+        target = '/workspace/sign-in';
     } else if (pathname.startsWith('/app/')) {
         target = `/demo${pathname.slice('/app'.length)}`;
     } else if (legacyWorkspacePath.test(pathname)) {
@@ -43,7 +47,13 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
         request.url = `/landing/index.html${search}`;
     } else if (pathname.startsWith(demoRoot)) {
         request.url = `/demo/index.html${search}`;
-    } else if (!(pathname.startsWith('/@') || pathname.startsWith('/node_modules/'))) {
+    } else if (workspaceAuthPath.test(pathname)) {
+        request.url = `/workspace/index.html${search}`;
+    } else if (
+        !pathname.startsWith(workspaceRoot) &&
+        !pathname.startsWith('/@') &&
+        !pathname.startsWith('/node_modules/')
+    ) {
         response.writeHead(308, { Location: `${demoRoot}${search}` });
         response.end();
         return;

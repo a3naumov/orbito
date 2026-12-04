@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
                 input: [
                     resolve(appsRoot, 'demo/index.html'),
                     resolve(appsRoot, 'landing/index.html'),
+                    resolve(appsRoot, 'workspace/index.html'),
                 ],
             },
         },

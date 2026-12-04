@@ -1,0 +1,10 @@
+.form-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+}
+.form-field [data-slot='label'] {
+    font-size: 12px;
+    font-weight: 600;
+}
