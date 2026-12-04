@@ -19,8 +19,8 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
 
     if (pathname === '/demo' || pathname === '/app') {
         target = demoRoot;
-    } else if (pathname === '/workspace' || pathname === workspaceRoot) {
-        target = '/workspace/sign-in';
+    } else if (pathname === '/workspace') {
+        target = workspaceRoot;
     } else if (pathname.startsWith('/app/')) {
         target = `/demo${pathname.slice('/app'.length)}`;
     } else if (legacyWorkspacePath.test(pathname)) {
@@ -47,7 +47,7 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
         request.url = `/landing/index.html${search}`;
     } else if (pathname.startsWith(demoRoot)) {
         request.url = `/demo/index.html${search}`;
-    } else if (workspaceAuthPath.test(pathname)) {
+    } else if (pathname === workspaceRoot || workspaceAuthPath.test(pathname)) {
         request.url = `/workspace/index.html${search}`;
     } else if (
         !pathname.startsWith(workspaceRoot) &&

@@ -5,7 +5,7 @@ One Vite package serves three React applications. Landing at `/`, Workspace unde
 ## Ownership
 
 - `src/apps/landing/modules/home` owns the standalone landing page, product illustrations, and preview data. `src/apps/demo/modules/home` owns the copy served at the Demo entry.
-- `src/apps/workspace/modules/auth` owns the Workspace sign-in and sign-up screens, styles, and preview fixtures. Workspace assembles those routes at its application entry.
+- `src/apps/workspace/modules/auth` owns the Workspace sign-in and sign-up screens, styles, and preview data. The Workspace `home` module owns the empty index page, and the application layout provides its sidebar and main content area.
 - The Demo auth, projects, tasks, settings, and profile modules own their pages, route factories, feature components, contracts, fixtures, and assets. The Demo router registers those public routes and keeps task overlays scoped to its workspace layout.
 - `src/apps/demo/shared/workspace-ui` contains UI reused by workspace modules. `src/shared` contains the theme, shadcn families, brand, reusable presentation, and generic utilities.
 
@@ -15,7 +15,7 @@ The shared Tailwind and shadcn theme is `src/shared/ui/theme/theme.css`. Each ap
 
 ## URLs and serving
 
-Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. Both forms are UI previews. `/workspace` and `/workspace/` redirect to `/workspace/sign-in` and preserve query strings. Unknown Workspace pages return `404`.
+Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Both forms are UI previews. Workspace uses React Router with the basename `/workspace` and renders the empty Workspace layout at `/workspace/`. `/workspace` redirects to `/workspace/` and preserves query strings. Unknown Workspace pages return `404`.
 
 Demo uses React Router with the basename `/demo`. Its authentication screens are at `/demo/sign-in` and `/demo/sign-up`, and the Demo sign-in flow opens `/demo/projects/atlas/structure`. Legacy URLs remain mapped to Demo.
 

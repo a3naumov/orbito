@@ -24,9 +24,9 @@ https://{$CADDY_DOMAIN} {
 
 	@workspace_root {
 		method GET HEAD
-		path /workspace /workspace/
+		path /workspace
 	}
-	redir @workspace_root /workspace/sign-in{http.request.orig_uri.prefixed_query} 308
+	redir @workspace_root /workspace/{http.request.orig_uri.prefixed_query} 308
 
 	handle {
 		root * /srv
@@ -58,7 +58,7 @@ https://{$CADDY_DOMAIN} {
 
 		@workspace_page {
 			method GET HEAD
-			path /workspace/sign-in /workspace/sign-in/ /workspace/sign-up /workspace/sign-up/
+			path /workspace/ /workspace/sign-in /workspace/sign-in/ /workspace/sign-up /workspace/sign-up/
 		}
 		handle @workspace_page {
 			rewrite * /workspace/index.html
