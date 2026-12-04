@@ -32,11 +32,13 @@ jobs:
 
     steps:
       - name: Check out repository
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Build backend CI image
+        id: build
         # The backend Dockerfile uses COPY --parents.
         run: >-
           docker buildx build --load
@@ -47,14 +49,38 @@ jobs:
           ./src/backend
 
       - name: Run PHP CS Fixer
+        id: php_cs_fixer
         run: docker run --rm orbito-backend-ci composer cs:check
 
       - name: Run PHPStan
+        id: phpstan
         run: docker run --rm orbito-backend-ci composer analyse -- --no-progress
 
       - name: Run PHPUnit
+        id: phpunit
         env:
           POSTGRES_NETWORK: ${{ job.services.postgres.network }}
         run: >-
           docker run --rm --network "$POSTGRES_NETWORK" -e TEST_DB_HOST=postgres
           orbito-backend-ci composer test
+
+      - name: Write backend checks summary
+        if: ${{ !cancelled() }}
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          PHP_CS_FIXER_OUTCOME: ${{ steps.php_cs_fixer.outcome }}
+          PHPSTAN_OUTCOME: ${{ steps.phpstan.outcome }}
+          PHPUNIT_OUTCOME: ${{ steps.phpunit.outcome }}
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ## Backend checks
+
+          | Step | Result |
+          | --- | --- |
+          | Check out repository | ${CHECKOUT_OUTCOME:-skipped} |
+          | Build backend CI image | ${BUILD_OUTCOME:-skipped} |
+          | PHP CS Fixer | ${PHP_CS_FIXER_OUTCOME:-skipped} |
+          | PHPStan | ${PHPSTAN_OUTCOME:-skipped} |
+          | PHPUnit | ${PHPUNIT_OUTCOME:-skipped} |
+          EOF
