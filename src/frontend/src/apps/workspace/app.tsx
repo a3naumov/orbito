@@ -1,28 +1,48 @@
 import { Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { WorkspaceShell } from './layouts';
-import { SignInPage, SignUpPage } from './modules/auth';
+import { authSession, SessionStatus, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage } from './modules/home';
 
 const signInPath = '/sign-in';
 const signUpPath = '/sign-up';
 
 export default function App() {
+    const session = useAuthSession();
+
+    if (session.status === 'checking' || session.status === 'unavailable') {
+        return (
+            <SessionStatus
+                checking={session.status === 'checking'}
+                onRetry={() => {
+                    void authSession.restore();
+                }}
+            />
+        );
+    }
+
+    const signedIn = session.status === 'authenticated';
     return (
         <BrowserRouter basename="/workspace/">
             <Suspense fallback={null}>
                 <Routes>
-                    <Route element={<WorkspaceShell />}>
+                    <Route
+                        element={
+                            signedIn ? <WorkspaceShell /> : <Navigate to={signInPath} replace />
+                        }
+                    >
                         <Route index element={<HomePage />} />
                     </Route>
-                    <Route
-                        path={signInPath}
-                        element={<SignInPage homeHref="/" alternateHref={signUpPath} />}
-                    />
-                    <Route
-                        path={signUpPath}
-                        element={<SignUpPage homeHref="/" alternateHref={signInPath} />}
-                    />
+                    <Route element={signedIn ? <Navigate to="/" replace /> : <Outlet />}>
+                        <Route
+                            path={signInPath}
+                            element={<SignInPage homeHref="/" alternateHref={signUpPath} />}
+                        />
+                        <Route
+                            path={signUpPath}
+                            element={<SignUpPage homeHref="/" alternateHref={signInPath} />}
+                        />
+                    </Route>
                 </Routes>
             </Suspense>
         </BrowserRouter>

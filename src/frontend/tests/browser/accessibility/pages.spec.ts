@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceSession } from '../workspace-session';
 
 for (const [path, readySelector] of [
     ['/', '.marketing-page'],
@@ -11,6 +12,7 @@ for (const [path, readySelector] of [
         test(`${path} at ${width}px passes the automated WCAG A/AA scan`, async ({
             page,
         }, testInfo) => {
+            await mockWorkspaceSession(page, path === '/workspace/');
             await page.setViewportSize({ width, height: 900 });
             await page.goto(path);
             await expect(page.locator(readySelector)).toBeVisible();

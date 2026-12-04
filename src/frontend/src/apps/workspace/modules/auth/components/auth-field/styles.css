@@ -8,3 +8,7 @@
     font-size: 12px;
     font-weight: 600;
 }
+.field-error {
+    color: var(--destructive);
+    font-size: 13px;
+}

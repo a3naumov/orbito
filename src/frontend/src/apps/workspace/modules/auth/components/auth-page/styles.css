@@ -50,12 +50,12 @@
 }
 .auth-password {
     display: grid;
-    grid-template-areas: 'label' 'password' 'submit';
+    grid-template-areas: 'label' 'password' 'password-error' 'confirmation' 'submit';
 }
-.auth-password .form-field {
+.auth-password > .form-field {
     display: contents;
 }
-.auth-password label {
+.auth-password > .form-field > label {
     grid-area: label;
     margin-bottom: 7px;
 }
@@ -68,9 +68,22 @@
 .forgot-password:hover {
     text-decoration: underline;
 }
-.auth-password [data-slot='input'] {
+.auth-password > .form-field > [data-slot='input'] {
     grid-area: password;
     padding-right: 42px;
+}
+.auth-password > .form-field > .field-error {
+    grid-area: password-error;
+    margin-top: 7px;
+}
+.auth-confirmation {
+    grid-area: confirmation;
+    margin-top: 17px;
+}
+.auth-form-error {
+    color: var(--destructive);
+    font-size: 13px;
+    margin-top: 10px;
 }
 .password-toggle {
     grid-area: password;

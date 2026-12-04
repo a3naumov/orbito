@@ -1,8 +1,19 @@
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceSession } from '../workspace-session';
+
+test('guests are redirected to sign-in from the Workspace home', async ({ page }) => {
+    await mockWorkspaceSession(page);
+    await page.goto('/workspace/');
+    await expect(page).toHaveURL('/workspace/sign-in');
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.locator('.workspace-shell')).toHaveCount(0);
+});
 
 test('the Workspace home renders an empty responsive shell after a reload', async ({ page }) => {
+    await mockWorkspaceSession(page, true);
     await page.goto('/workspace');
     await expect(page).toHaveURL('/workspace/');
+    await expect(page.locator('.workspace-shell')).toBeVisible();
     await page.reload();
 
     const sidebar = page.locator('aside.workspace-sidebar');
@@ -11,6 +22,7 @@ test('the Workspace home renders an empty responsive shell after a reload', asyn
     await expect(sidebar).toBeEmpty();
     await expect(content).toBeEmpty();
     await expect(page.locator('.workspace-shell')).toBeVisible();
+
     if (await page.evaluate(() => matchMedia('(max-width: 820px)').matches)) {
         await expect(sidebar).toBeHidden();
     } else {
@@ -23,6 +35,7 @@ test('sign-in prioritizes Email, Password, and Sign in in keyboard order', async
     page,
     browserName,
 }) => {
+    await mockWorkspaceSession(page);
     await page.goto('/workspace/sign-in');
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 
@@ -36,6 +49,7 @@ test('sign-in prioritizes Email, Password, and Sign in in keyboard order', async
         await page.keyboard.press(tab);
         await expect(control).toBeFocused();
     }
+
     for (const control of [password, email]) {
         await page.keyboard.press(`Shift+${tab}`);
         await expect(control).toBeFocused();
@@ -45,49 +59,69 @@ test('sign-in prioritizes Email, Password, and Sign in in keyboard order', async
 test('Workspace switches forms, resets password visibility, and links back to Landing', async ({
     page,
 }) => {
+    await mockWorkspaceSession(page);
     await page.goto('/workspace/sign-in');
     await page.getByRole('button', { name: 'Show password' }).click();
     await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
     await page.getByRole('link', { name: 'Create an account' }).click();
     await expect(page).toHaveURL('/workspace/sign-up');
     await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'password');
-    await expect(page.getByLabel('Full name')).toBeVisible();
+    await expect(page.getByLabel('Confirm password')).toBeVisible();
 
     await page.getByRole('link', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL('/workspace/sign-in');
-    await expect(page.getByLabel('Full name')).toHaveCount(0);
+    await expect(page.getByLabel('Confirm password')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to website' }).click();
     await expect(page).toHaveURL('/');
 });
 
-for (const [path, heading, action] of [
-    ['/workspace/sign-in', 'Welcome back', 'Sign in'],
-    ['/workspace/sign-up', 'Create your account', 'Create account'],
-] as const) {
-    test(`submitting ${path} stays on the form and sends no request`, async ({ page }) => {
-        await page.goto(path);
-        await page.reload();
-        await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-        if (path.endsWith('/sign-up')) await page.getByLabel('Full name').fill('Example User');
-        await page.getByLabel('Email address').fill('example@example.invalid');
-        await page.getByLabel('Password', { exact: true }).fill('test-password');
-        await page.evaluate(() => {
-            document.addEventListener(
-                'submit',
-                (event) => {
-                    document.documentElement.dataset['submitPrevented'] = String(
-                        event.defaultPrevented,
-                    );
-                },
-                { once: true },
-            );
-        });
+test('validates registration before requesting it and signs in automatically', async ({
+    page,
+    context,
+}) => {
+    await mockWorkspaceSession(page);
+    await page.goto('/workspace/sign-up');
+    const password = 'a long password for tests';
+    const confirmation = page.getByLabel('Confirm password');
+    await page.getByLabel('Email address').fill('example@example.com');
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await confirmation.fill('A different password');
+    const requests: { path: string; data: unknown }[] = [];
+    page.on('request', (request) => {
+        const path = new URL(request.url()).pathname;
 
-        const requests: string[] = [];
-        page.on('request', (request) => requests.push(request.url()));
-        await page.getByRole('button', { name: action, exact: true }).click();
-        await expect(page.locator('html')).toHaveAttribute('data-submit-prevented', 'true');
-        await expect(page).toHaveURL(path);
-        expect(requests).toEqual([]);
+        if (path === '/api/users/register' || path === '/api/auth/login') {
+            requests.push({ path, data: request.postDataJSON() as unknown });
+        }
     });
-}
+
+    const submit = page.getByRole('button', { name: 'Create account' });
+    await submit.click();
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText('Passwords must match.')).toBeVisible();
+    expect(requests).toEqual([]);
+
+    await confirmation.fill(password);
+    await submit.click();
+    await expect(page).toHaveURL('/workspace/');
+    await expect(page.locator('.workspace-shell')).toBeVisible();
+    const credentials = { email: 'example@example.com', password };
+    expect(requests).toEqual([
+        { path: '/api/users/register', data: credentials },
+        { path: '/api/auth/login', data: credentials },
+    ]);
+
+    const before = (await context.cookies()).find(({ name }) => name === 'jwt_refresh');
+    expect(before).toMatchObject({ httpOnly: true, path: '/api/auth' });
+    await page.reload();
+    await expect(page.locator('.workspace-shell')).toBeVisible();
+    const after = (await context.cookies()).find(({ name }) => name === 'jwt_refresh');
+    expect(after).toBeDefined();
+    expect(after?.value).not.toBe(before?.value);
+
+    for (const path of ['/workspace/sign-in', '/workspace/sign-up']) {
+        await page.goto(path);
+        await expect(page).toHaveURL('/workspace/');
+        await expect(page.locator('.workspace-shell')).toBeVisible();
+    }
+});

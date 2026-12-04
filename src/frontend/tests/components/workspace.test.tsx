@@ -47,7 +47,7 @@ describe('Workspace components', () => {
                 <AuthPage mode="sign-up" homeHref="/" alternateHref="/sign-in" />
             </MemoryRouter>,
         );
-        expect(screen.getByLabelText('Full name')).toBeTruthy();
+        expect(screen.getByLabelText('Confirm password')).toBeTruthy();
         expect(
             screen.getByLabelText('Password', { exact: true }).getAttribute('autocomplete'),
         ).toBe('new-password');

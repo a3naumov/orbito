@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceSession } from '../workspace-session';
 
 test('Landing opens each form as a separate Workspace document', async ({ page }) => {
+    await mockWorkspaceSession(page);
+
     for (const [action, path, heading] of [
         ['Sign in', '/workspace/sign-in', 'Welcome back'],
         ['Get started', '/workspace/sign-up', 'Create your account'],
@@ -39,7 +42,10 @@ test('section links scroll below the sticky header and remain usable on mobile',
                     page.locator('#board').boundingBox(),
                     header.boundingBox(),
                 ]);
-                if (!target || !sticky) return Infinity;
+
+                if (!target || !sticky) {
+                    return Infinity;
+                }
                 return Math.max(Math.abs(sticky.y), Math.abs(target.y - sticky.y - sticky.height));
             })
             .toBeLessThan(2);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceSession } from '../workspace-session';
 
 for (const [name, path, readySelector] of [
     ['landing', '/', '.marketing-page'],
@@ -11,6 +12,7 @@ for (const [name, path, readySelector] of [
         ['mobile', 390, 844],
     ] as const) {
         test(`${name} matches its ${size} baseline`, async ({ page }) => {
+            await mockWorkspaceSession(page, name === 'workspace');
             await page.setViewportSize({ width, height });
             await page.goto(path);
             await expect(page.locator(readySelector)).toBeVisible();
