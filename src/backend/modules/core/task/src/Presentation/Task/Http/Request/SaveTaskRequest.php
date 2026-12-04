@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\Task\Presentation\Task\Http\V1\Request;
+namespace Orbito\Core\Task\Presentation\Task\Http\Request;
 
 use Illuminate\Foundation\Http\FormRequest;
 

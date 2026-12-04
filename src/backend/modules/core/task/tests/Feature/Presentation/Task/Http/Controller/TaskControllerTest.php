@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\Task\Tests\Feature\Presentation\Task\Http\V1\Controller;
+namespace Orbito\Core\Task\Tests\Feature\Presentation\Task\Http\Controller;
 
 use DateTimeImmutable;
 use Illuminate\Auth\Middleware\Authenticate;
@@ -16,7 +16,7 @@ final class TaskControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string ENDPOINT = '/api/v1/tasks';
+    private const string ENDPOINT = '/api/tasks';
     private const string TASK_ID = '00000000-0000-4000-8000-000000000001';
     private const string PROJECT_ID = '00000000-0000-4000-8000-000000000003';
 

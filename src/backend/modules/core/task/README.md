@@ -6,8 +6,8 @@
 
 ## Capabilities
 
-- List tasks in UUID order and create tasks at `/api/v1/tasks`.
-- Read, update, and soft-delete individual tasks at `/api/v1/tasks/{id}`.
+- List tasks in UUID order and create tasks at `/api/tasks`.
+- Read, update, and soft-delete individual tasks at `/api/tasks/{id}`.
 - Generate UUIDv7 identifiers and validate titles of up to 255 characters.
 - Include the saved `project_id` in task responses.
 
@@ -22,7 +22,7 @@
 In Orbito, obtain `ACCESS_TOKEN` through the [Auth API](../auth/README.md). Create a task by passing a required string `title` and an active project's UUID in `X-Project-Id`.
 
 ```sh
-curl --request POST http://localhost/api/v1/tasks \
+curl --request POST http://localhost/api/tasks \
     --header "Authorization: Bearer $ACCESS_TOKEN" \
     --header 'Content-Type: application/json' \
     --header 'X-Project-Id: 00000000-0000-4000-8000-000000000001' \

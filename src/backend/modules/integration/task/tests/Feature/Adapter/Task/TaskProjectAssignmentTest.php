@@ -14,8 +14,8 @@ final class TaskProjectAssignmentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string PROJECTS = '/api/v1/projects';
-    private const string TASKS = '/api/v1/tasks';
+    private const string PROJECTS = '/api/projects';
+    private const string TASKS = '/api/tasks';
     private const string TASK_ID = '00000000-0000-4000-8000-000000000001';
     private const string UNKNOWN_PROJECT_ID = '00000000-0000-4000-8000-000000000002';
     private const string USER_ID = '00000000-0000-4000-8000-000000000003';

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\Project\Tests\Feature\Presentation\Project\Http\V1\Controller;
+namespace Orbito\Core\Project\Tests\Feature\Presentation\Project\Http\Controller;
 
 use DateTimeImmutable;
 use Illuminate\Auth\Middleware\Authenticate;
@@ -17,7 +17,7 @@ final class ProjectControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string ENDPOINT = '/api/v1/projects';
+    private const string ENDPOINT = '/api/projects';
     private const string PROJECT_ID = '00000000-0000-4000-8000-000000000001';
     private const string USER_ID = '00000000-0000-4000-8000-000000000003';
 

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\User\Presentation\User\Http\V1\Controller;
+namespace Orbito\Core\User\Presentation\User\Http\Controller;
 
 use Illuminate\Http\Request;
 use Orbito\Core\User\Application\User\UseCase\GetCurrentUser\GetCurrentUserHandler;
 use Orbito\Core\User\Application\User\UseCase\GetCurrentUser\GetCurrentUserQuery;
 use Orbito\Core\User\Application\User\UseCase\RegisterUser\RegisterUserHandler;
-use Orbito\Core\User\Presentation\User\Http\V1\Request\RegisterUserRequest;
-use Orbito\Core\User\Presentation\User\Http\V1\Resource\UserResource;
+use Orbito\Core\User\Presentation\User\Http\Request\RegisterUserRequest;
+use Orbito\Core\User\Presentation\User\Http\Resource\UserResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Symfony\Component\HttpFoundation\Response;
 

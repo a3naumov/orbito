@@ -15,11 +15,11 @@ final class JwtAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string LOGIN = '/api/v1/auth/login';
-    private const string REGISTER = '/api/v1/users/register';
-    private const string LOGOUT = '/api/v1/auth/logout';
-    private const string REFRESH = '/api/v1/auth/refresh';
-    private const string ME = '/api/v1/users/me';
+    private const string LOGIN = '/api/auth/login';
+    private const string REGISTER = '/api/users/register';
+    private const string LOGOUT = '/api/auth/logout';
+    private const string REFRESH = '/api/auth/refresh';
+    private const string ME = '/api/users/me';
     private const string EMAIL = 'alice@example.com';
     private const string PASSWORD = '  correct horse battery staple  ';
     private const string ORIGIN = 'https://orbito.test';
@@ -75,7 +75,7 @@ final class JwtAuthenticationTest extends TestCase
         self::assertTrue($cookie->isHttpOnly());
         self::assertTrue($cookie->isSecure());
         self::assertSame(Cookie::SAMESITE_LAX, $cookie->getSameSite());
-        self::assertSame('/api/v1/auth', $cookie->getPath());
+        self::assertSame('/api/auth', $cookie->getPath());
 
         $this->getJson(self::ME, ['Authorization' => 'Bearer '.$access, 'X-User-Id' => $alternate])
             ->assertOk()
@@ -96,15 +96,15 @@ final class JwtAuthenticationTest extends TestCase
 
     public function testApiRoutesRequireAValidAccessTokenByDefault(): void
     {
-        $this->getJson('/api/v1/projects')->assertUnauthorized();
-        $this->getJson('/api/v1/tasks')->assertUnauthorized();
+        $this->getJson('/api/projects')->assertUnauthorized();
+        $this->getJson('/api/tasks')->assertUnauthorized();
 
         $this->registerAccount();
         $access = $this->login()->json('access_token');
         self::assertIsString($access);
 
-        $this->withToken($access)->getJson('/api/v1/projects')->assertOk();
-        $this->getJson('/api/v1/tasks')->assertOk();
+        $this->withToken($access)->getJson('/api/projects')->assertOk();
+        $this->getJson('/api/tasks')->assertOk();
     }
 
     public function testUnauthenticatedApiRequestReturnsJsonWithoutAnAcceptHeader(): void

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\Task\Presentation\Task\Http\V1\Controller;
+namespace Orbito\Core\Task\Presentation\Task\Http\Controller;
 
 use Illuminate\Http\Request;
 use Orbito\Core\Task\Application\Task\UseCase\CreateTask\CreateTaskCommand;
@@ -15,8 +15,8 @@ use Orbito\Core\Task\Application\Task\UseCase\ListTasks\ListTasksHandler;
 use Orbito\Core\Task\Application\Task\UseCase\ListTasks\ListTasksQuery;
 use Orbito\Core\Task\Application\Task\UseCase\UpdateTask\UpdateTaskCommand;
 use Orbito\Core\Task\Application\Task\UseCase\UpdateTask\UpdateTaskHandler;
-use Orbito\Core\Task\Presentation\Task\Http\V1\Request\SaveTaskRequest;
-use Orbito\Core\Task\Presentation\Task\Http\V1\Resource\TaskResource;
+use Orbito\Core\Task\Presentation\Task\Http\Request\SaveTaskRequest;
+use Orbito\Core\Task\Presentation\Task\Http\Resource\TaskResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;

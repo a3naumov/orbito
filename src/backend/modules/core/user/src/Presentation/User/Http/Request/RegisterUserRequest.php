@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\User\Presentation\User\Http\V1\Request;
+namespace Orbito\Core\User\Presentation\User\Http\Request;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Orbito\Core\User\Application\User\UseCase\RegisterUser\RegisterUserCommand;

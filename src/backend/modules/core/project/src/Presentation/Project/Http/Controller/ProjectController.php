@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\Project\Presentation\Project\Http\V1\Controller;
+namespace Orbito\Core\Project\Presentation\Project\Http\Controller;
 
 use Illuminate\Http\Request;
 use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectCommand;
@@ -15,8 +15,8 @@ use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsHan
 use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsQuery;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
-use Orbito\Core\Project\Presentation\Project\Http\V1\Request\ProjectNameRequest;
-use Orbito\Core\Project\Presentation\Project\Http\V1\Resource\ProjectResource;
+use Orbito\Core\Project\Presentation\Project\Http\Request\ProjectNameRequest;
+use Orbito\Core\Project\Presentation\Project\Http\Resource\ProjectResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;

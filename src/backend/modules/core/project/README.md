@@ -6,8 +6,8 @@
 
 ## Capabilities
 
-- List and create projects with `GET /api/v1/projects` and `POST /api/v1/projects`.
-- Read, update, and soft-delete a project with `GET`, `PUT`, and `DELETE` at `/api/v1/projects/{id}`.
+- List and create projects with `GET /api/projects` and `POST /api/projects`.
+- Read, update, and soft-delete a project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
 - Include the saved `user_id` in project responses.
 
@@ -22,7 +22,7 @@
 In Orbito, obtain `ACCESS_TOKEN` through the [Auth API](../auth/README.md). Create a project by passing a required string `name` of up to 255 characters and an active user's UUID in `X-User-Id`.
 
 ```sh
-curl --request POST http://localhost/api/v1/projects \
+curl --request POST http://localhost/api/projects \
     --header "Authorization: Bearer $ACCESS_TOKEN" \
     --header 'Content-Type: application/json' \
     --header 'X-User-Id: 00000000-0000-4000-8000-000000000001' \

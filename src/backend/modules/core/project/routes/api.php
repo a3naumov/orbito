@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Orbito\Core\Project\Presentation\Project\Http\V1\Controller\ProjectController;
+use Orbito\Core\Project\Presentation\Project\Http\Controller\ProjectController;
 
-Route::group(['prefix' => '/api/v1', 'as' => 'api.v1.', 'middleware' => 'api'], static function (): void {
+Route::group(['prefix' => '/api', 'as' => 'api.', 'middleware' => 'api'], static function (): void {
     Route::group(['prefix' => '/projects', 'as' => 'projects.', 'controller' => ProjectController::class], static function (): void {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');

@@ -15,8 +15,8 @@ final class ProjectUserAssignmentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string PROJECTS = '/api/v1/projects';
-    private const string REGISTER = '/api/v1/users/register';
+    private const string PROJECTS = '/api/projects';
+    private const string REGISTER = '/api/users/register';
     private const string UNKNOWN_USER_ID = '00000000-0000-4000-8000-000000000001';
 
     protected function setUp(): void

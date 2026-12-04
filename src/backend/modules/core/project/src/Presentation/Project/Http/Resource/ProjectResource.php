@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\Project\Presentation\Project\Http\V1\Resource;
+namespace Orbito\Core\Project\Presentation\Project\Http\Resource;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

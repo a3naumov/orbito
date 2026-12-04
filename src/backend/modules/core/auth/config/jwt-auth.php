@@ -11,7 +11,7 @@ return [
         'transport' => RefreshTransport::Cookie->value,
 
         'cookie' => [
-            'path' => '/api/v1/auth',
+            'path' => '/api/auth',
             'secure' => env('JWT_AUTH_COOKIE_SECURE', true),
         ],
     ],
@@ -19,20 +19,20 @@ return [
     'routes' => [
         'login' => [
             'enabled' => true,
-            'path' => '/api/v1/auth/login',
-            'name' => 'api.v1.auth.login',
+            'path' => '/api/auth/login',
+            'name' => 'api.auth.login',
         ],
 
         'refresh' => [
             'enabled' => true,
-            'path' => '/api/v1/auth/refresh',
-            'name' => 'api.v1.auth.refresh',
+            'path' => '/api/auth/refresh',
+            'name' => 'api.auth.refresh',
         ],
 
         'logout' => [
             'enabled' => true,
-            'path' => '/api/v1/auth/logout',
-            'name' => 'api.v1.auth.logout',
+            'path' => '/api/auth/logout',
+            'name' => 'api.auth.logout',
         ],
     ],
 ];

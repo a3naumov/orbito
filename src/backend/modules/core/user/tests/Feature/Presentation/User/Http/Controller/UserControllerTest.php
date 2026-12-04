@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Core\User\Tests\Feature\Presentation\User\Http\V1\Controller;
+namespace Orbito\Core\User\Tests\Feature\Presentation\User\Http\Controller;
 
 use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +16,7 @@ final class UserControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string REGISTER = '/api/v1/users/register';
+    private const string REGISTER = '/api/users/register';
     private const string PASSWORD = '  correct horse battery staple  ';
 
     public function testRegistersUserWithNormalizedEmailUuidV7AndPasswordHash(): void
@@ -109,8 +109,8 @@ final class UserControllerTest extends TestCase
     {
         $payload = ['email' => 'alice@example.com', 'password' => self::PASSWORD];
 
-        $this->postJson('/api/v1/users', $payload)->assertNotFound();
-        $this->postJson('/api/v1/auth/register', $payload)->assertNotFound();
+        $this->postJson('/api/users', $payload)->assertNotFound();
+        $this->postJson('/api/auth/register', $payload)->assertNotFound();
         $this->assertDatabaseCount('users', 0);
     }
 }
