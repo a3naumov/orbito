@@ -14,7 +14,7 @@ export { SessionStatus } from './session';
 // Hooks
 // =============================================================================
 
-export { useAuthSession } from './session';
+export { useAuthSession, useCurrentUser } from './session';
 
 // =============================================================================
 // Runtime

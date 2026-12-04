@@ -22,6 +22,7 @@ function mockApi() {
         register: vi.fn<() => Promise<void>>(),
         login: vi.fn<() => Promise<string>>().mockResolvedValue('initial-token'),
         refresh: vi.fn<() => Promise<string>>().mockResolvedValue('fresh-token'),
+        logout: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
         getUser: vi.fn<(signal: AbortSignal) => Promise<typeof user>>().mockResolvedValue(user),
     };
 }
@@ -134,6 +135,68 @@ describe('Workspace session', () => {
         expect(session.store.getState()).toEqual({ status: 'authenticated' });
         expect(session.apiAuthorization.getAccessToken()).toBe('second-token');
         expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(nextUser);
+    });
+
+    it('shares sign-out across repeated calls and clears all session data on success', async () => {
+        const api = mockApi();
+        const { queryClient, session } = mockSession(api);
+        await session.signIn({ email: user.email, password: 'example-password' });
+        queryClient.setQueryData(['projects'], [{ id: 'private-project' }]);
+
+        const request = session.signOut();
+        expect(session.signOut()).toBe(request);
+        expect(session.store.getState()).toEqual({ status: 'authenticated' });
+        await request;
+        await session.restore();
+        expect(api.logout).toHaveBeenCalledTimes(1);
+        expect(api.refresh).not.toHaveBeenCalled();
+        expect(session.store.getState()).toEqual({ status: 'guest' });
+        expect(session.apiAuthorization.getAccessToken()).toBeUndefined();
+        expect(queryClient.getQueryCache().getAll()).toEqual([]);
+    });
+
+    it('preserves the verified session and allows retry when sign-out fails', async () => {
+        const api = mockApi();
+        api.logout.mockRejectedValueOnce(apiError(503));
+        const { queryClient, session } = mockSession(api);
+        await session.signIn({ email: user.email, password: 'example-password' });
+
+        await expect(session.signOut()).rejects.toThrow('Unsuccessful request');
+        expect(session.store.getState()).toEqual({ status: 'authenticated' });
+        expect(session.apiAuthorization.getAccessToken()).toBe('initial-token');
+        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(user);
+
+        await session.signOut();
+        expect(api.logout).toHaveBeenCalledTimes(2);
+        expect(session.store.getState()).toEqual({ status: 'guest' });
+    });
+
+    it('waits for the active refresh and prevents another rotation during sign-out', async () => {
+        const api = mockApi();
+        const { session } = mockSession(api);
+        await session.signIn({ email: user.email, password: 'example-password' });
+
+        let finishRefresh: ((token: string) => void) | undefined;
+        api.refresh.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    finishRefresh = resolve;
+                }),
+        );
+        const refresh = session.apiAuthorization.refreshAccessToken();
+        const signOut = session.signOut();
+
+        await expect(session.apiAuthorization.refreshAccessToken()).rejects.toThrow(
+            'Sign-out in progress.',
+        );
+        await vi.waitFor(() => expect(api.refresh).toHaveBeenCalledTimes(1));
+        expect(api.logout).not.toHaveBeenCalled();
+
+        finishRefresh?.('rotated-token');
+        await expect(refresh).resolves.toBe('rotated-token');
+        await signOut;
+        expect(api.logout).toHaveBeenCalledTimes(1);
+        expect(session.apiAuthorization.getAccessToken()).toBeUndefined();
     });
 });
 

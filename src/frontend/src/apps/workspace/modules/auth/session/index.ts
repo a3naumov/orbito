@@ -1,3 +1,3 @@
 export { SessionStatus } from './components';
-export { useAuthSession } from './hooks';
+export { useAuthSession, useCurrentUser } from './hooks';
 export { authSession } from './store';
