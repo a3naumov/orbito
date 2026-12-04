@@ -12,11 +12,13 @@
     padding: 31px 37px 25px;
 }
 .auth-side > header {
+    grid-row: 1;
     min-height: 39px;
     display: flex;
     align-items: center;
 }
 .auth-placement {
+    grid-row: 2;
     display: grid;
     place-items: center;
     padding-block: 35px;
@@ -47,35 +49,42 @@
     padding-inline: 11px;
 }
 .auth-password {
-    position: relative;
+    display: grid;
+    grid-template-areas: 'label' 'password' 'submit';
+}
+.auth-password .form-field {
+    display: contents;
+}
+.auth-password label {
+    grid-area: label;
+    margin-bottom: 7px;
 }
 .forgot-password {
-    position: absolute;
-    right: 0;
-    top: 0;
+    grid-area: label;
+    place-self: start end;
     font-size: 12px;
     color: var(--accent-foreground);
 }
 .forgot-password:hover {
     text-decoration: underline;
 }
-.password-input {
-    position: relative;
-}
-.password-input [data-slot='input'] {
+.auth-password [data-slot='input'] {
+    grid-area: password;
     padding-right: 42px;
 }
-.password-input button {
-    position: absolute;
-    top: 5px;
-    right: 5px;
+.password-toggle {
+    grid-area: password;
+    place-self: start end;
+    margin-top: 5px;
+    margin-right: 5px;
     color: var(--muted-foreground);
 }
-.password-input button svg {
+.password-toggle svg {
     width: 16px;
     height: 16px;
 }
 .auth-submit {
+    grid-area: submit;
     width: 100%;
     height: 44px;
     margin-top: 17px;

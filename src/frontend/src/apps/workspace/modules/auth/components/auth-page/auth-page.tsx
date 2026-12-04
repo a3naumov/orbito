@@ -19,9 +19,6 @@ export function AuthPage({
     return (
         <main className="auth-page">
             <div className="auth-side">
-                <header>
-                    <Brand href={homeHref} />
-                </header>
                 <div className="auth-placement">
                     <form className="auth-form" onSubmit={(event) => event.preventDefault()}>
                         <h1>{isSignIn ? 'Welcome back' : 'Create your account'}</h1>
@@ -50,44 +47,38 @@ export function AuthPage({
                             />
                         </AuthField>
                         <div className="auth-password">
+                            <AuthField label="Password" id="auth-password">
+                                <Input
+                                    autoComplete={isSignIn ? 'current-password' : 'new-password'}
+                                    id="auth-password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    placeholder={
+                                        isSignIn ? 'Enter your password' : 'Create a password'
+                                    }
+                                    required
+                                />
+                            </AuthField>
+                            <Button className="auth-submit" type="submit">
+                                {action}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                className="password-toggle"
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                aria-pressed={showPassword}
+                                onClick={() => setShowPassword((previous) => !previous)}
+                            >
+                                {showPassword ? <EyeOff /> : <Eye />}
+                            </Button>
                             {isSignIn && (
                                 <button type="button" className="forgot-password">
                                     Forgot password?
                                 </button>
                             )}
-                            <AuthField label="Password" id="auth-password">
-                                <div className="password-input">
-                                    <Input
-                                        autoComplete={
-                                            isSignIn ? 'current-password' : 'new-password'
-                                        }
-                                        id="auth-password"
-                                        name="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        placeholder={
-                                            isSignIn ? 'Enter your password' : 'Create a password'
-                                        }
-                                        required
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        className="icon-button"
-                                        aria-label={
-                                            showPassword ? 'Hide password' : 'Show password'
-                                        }
-                                        aria-pressed={showPassword}
-                                        onClick={() => setShowPassword((previous) => !previous)}
-                                    >
-                                        {showPassword ? <EyeOff /> : <Eye />}
-                                    </Button>
-                                </div>
-                            </AuthField>
                         </div>
-                        <Button className="auth-submit" type="submit">
-                            {action}
-                        </Button>
                         <p className="auth-alternate">
                             {isSignIn ? 'New to Orbito?' : 'Already have an account?'}{' '}
                             <Link to={alternateHref}>
@@ -96,6 +87,9 @@ export function AuthPage({
                         </p>
                     </form>
                 </div>
+                <header>
+                    <Brand href={homeHref} />
+                </header>
                 <footer>
                     <a href={homeHref}>
                         <ArrowLeft />
