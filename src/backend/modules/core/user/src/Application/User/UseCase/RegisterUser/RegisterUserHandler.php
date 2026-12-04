@@ -9,7 +9,9 @@ use Orbito\Core\User\Application\User\Exception\PasswordHashingFailed;
 use Orbito\Core\User\Application\User\Exception\UserIdGenerationFailed;
 use Orbito\Core\User\Domain\User\Entity\User;
 use Orbito\Core\User\Domain\User\Exception\DuplicateUserEmail;
+use Orbito\Core\User\Domain\User\Exception\InvalidPassword;
 use Orbito\Core\User\Domain\User\Exception\InvalidUserEmail;
+use Orbito\Core\User\Domain\User\Password\PasswordPolicy;
 use Orbito\Core\User\Domain\User\Repository\UserRepository;
 use Orbito\Core\User\Domain\User\ValueObject\UserEmail;
 use Orbito\Shared\Identity\Application\Identifier\Contract\UuidGenerator;
@@ -21,11 +23,13 @@ final readonly class RegisterUserHandler
         private UserRepository $users,
         private UuidGenerator $uuidGenerator,
         private PasswordHasher $passwords,
+        private PasswordPolicy $passwordPolicy,
     ) {
     }
 
     /**
      * @throws DuplicateUserEmail
+     * @throws InvalidPassword
      * @throws InvalidUserEmail
      * @throws PasswordHashingFailed
      * @throws UserIdGenerationFailed
@@ -33,6 +37,7 @@ final readonly class RegisterUserHandler
     public function handle(RegisterUserCommand $command): User
     {
         $email = UserEmail::fromString(value: $command->email);
+        $this->passwordPolicy->validate(password: $command->password);
 
         try {
             $id = $this->uuidGenerator->generate();

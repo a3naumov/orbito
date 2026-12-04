@@ -2875,10 +2875,11 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/user",
-                "reference": "161d1bae6f7719978653dc46f7dfee897d8760bb"
+                "reference": "bbd186fb706929805dee6fed286b23333f0d9570"
             },
             "require": {
                 "ext-filter": "*",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.44.1",
                 "orbito/shared-api-kit": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",

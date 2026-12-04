@@ -8,6 +8,9 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -30,6 +33,8 @@ final class JwtAuthenticationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::preventStrayRequests()->fake(['https://api.pwnedpasswords.com/range/*' => Http::response()]);
 
         $this->keyDirectory = sys_get_temp_dir().'/orbito-auth-'.bin2hex(random_bytes(8));
 
@@ -92,6 +97,22 @@ final class JwtAuthenticationTest extends TestCase
         $this->postJson(self::LOGIN, ['email' => 'other@example.com', 'password' => self::PASSWORD], ['Origin' => self::ORIGIN])
             ->assertUnauthorized()
             ->assertCookieMissing(self::COOKIE);
+    }
+
+    public function testAcceptsAnExistingPasswordShorterThanTheRegistrationMinimum(): void
+    {
+        $password = 'oldpass';
+        DB::table('users')->insert([
+            'id' => (string) Str::uuid7(),
+            'email' => self::EMAIL,
+            'password' => Hash::make($password),
+        ]);
+
+        $this->postJson(self::LOGIN, ['email' => self::EMAIL, 'password' => $password], ['Origin' => self::ORIGIN])
+            ->assertOk()
+            ->assertJsonStructure(['access_token']);
+
+        Http::assertNothingSent();
     }
 
     public function testApiRoutesRequireAValidAccessTokenByDefault(): void

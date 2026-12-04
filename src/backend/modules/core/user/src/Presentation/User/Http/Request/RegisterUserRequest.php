@@ -10,23 +10,13 @@ use Orbito\Core\User\Application\User\UseCase\RegisterUser\RegisterUserCommand;
 final class RegisterUserRequest extends FormRequest
 {
     /**
-     * @return array<string, list<string|\Closure>>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {
         return [
             'email' => ['required', 'string'],
-            'password' => [
-                'bail',
-                'required',
-                'string',
-                'min:8',
-                static function (string $attribute, string $value, \Closure $fail): void {
-                    if (strlen($value) > 72 || str_contains($value, "\0")) {
-                        $fail('The password must be at most 72 bytes and cannot contain a null byte.');
-                    }
-                },
-            ],
+            'password' => ['required', 'string'],
         ];
     }
 

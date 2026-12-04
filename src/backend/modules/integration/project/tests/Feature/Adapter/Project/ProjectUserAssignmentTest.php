@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use LogicException;
 
 final class ProjectUserAssignmentTest extends TestCase
@@ -23,6 +24,7 @@ final class ProjectUserAssignmentTest extends TestCase
     {
         parent::setUp();
 
+        Http::preventStrayRequests()->fake(['https://api.pwnedpasswords.com/range/*' => Http::response()]);
         $this->withoutMiddleware(Authenticate::class);
     }
 
