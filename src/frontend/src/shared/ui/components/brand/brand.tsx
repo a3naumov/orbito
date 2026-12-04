@@ -1,15 +1,17 @@
+import type { MouseEventHandler } from 'react';
 import { Link } from 'react-router';
 import { Orbit } from 'lucide-react';
 
-type BrandProps = { inverted?: boolean } & (
-    | { to: string; href?: never }
-    | { href: string; to?: never }
-);
+type BrandProps = {
+    inverted?: boolean;
+    onClick?: MouseEventHandler<HTMLAnchorElement> | undefined;
+} & ({ to: string; href?: never } | { href: string; to?: never });
 
-export function Brand({ to, href, inverted = false }: BrandProps) {
+export function Brand({ to, href, inverted = false, onClick }: BrandProps) {
     const appearance = {
         className: `brand${inverted ? ' brand-inverted' : ''}`,
         'aria-label': 'Orbito home',
+        onClick,
     };
     const content = (
         <>

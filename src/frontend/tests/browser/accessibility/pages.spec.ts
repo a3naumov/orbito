@@ -34,3 +34,29 @@ for (const [path, readySelector] of [
         });
     }
 }
+
+for (const width of [1440, 390]) {
+    test(`Workspace account menu at ${width}px passes the automated WCAG A/AA scan`, async ({
+        page,
+    }) => {
+        await mockWorkspaceSession(page, true);
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/workspace/');
+
+        if (width === 390) {
+            await page.getByRole('button', { name: 'Open workspace navigation' }).click();
+        }
+
+        await page.getByRole('button', { name: 'example@example.com' }).click();
+        await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+        const results = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+            .analyze();
+        expect(
+            results.violations.map(({ id, nodes }) => ({
+                id,
+                targets: nodes.map(({ target }) => target),
+            })),
+        ).toEqual([]);
+    });
+}

@@ -1,0 +1,70 @@
+.workspace-account-trigger,
+.workspace-account-heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 9px;
+    color: #f7f8fa;
+    font-size: 13px;
+}
+.workspace-account-trigger {
+    width: 100%;
+    min-height: 67px;
+    padding: 0 7px;
+    border-top: 1px solid var(--sidebar-border);
+    text-align: left;
+}
+.workspace-account-trigger:hover,
+.workspace-account-trigger[data-state='open'] {
+    background: #232732;
+}
+.workspace-account-trigger:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+    outline-offset: -2px;
+}
+.workspace-account-trigger strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.workspace-account-trigger > svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    margin-left: auto;
+    color: #a6b3c7;
+}
+.workspace-account-menu[data-slot='dropdown-menu-content'] {
+    --popover: #232732;
+    --popover-foreground: #f3f5f8;
+    --border: #3b424f;
+    --accent: #303646;
+    --accent-foreground: #f3f5f8;
+    width: max(196px, var(--radix-dropdown-menu-trigger-width));
+    max-width: var(--radix-dropdown-menu-content-available-width);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    box-shadow: var(--menu-shadow);
+}
+.workspace-account-heading[data-slot='dropdown-menu-label'] {
+    padding: 6px 6px 9px;
+    overflow-wrap: anywhere;
+}
+.workspace-account-menu [data-slot='dropdown-menu-item'] {
+    min-height: 31px;
+    gap: 8px;
+    font-size: 12px;
+}
+.workspace-account-menu [data-slot='dropdown-menu-item'] svg {
+    width: 15px;
+    height: 15px;
+    color: #a6b3c7;
+}
+.workspace-account-menu [data-slot='dropdown-menu-item'][aria-busy='true'] {
+    opacity: 1;
+}
+.workspace-account-error {
+    padding: 5px 6px 7px;
+    color: #ffb4a6;
+    font-size: 12px;
+}
