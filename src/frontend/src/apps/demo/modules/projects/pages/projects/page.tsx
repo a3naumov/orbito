@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { projects } from '../../demo';
+import { TablePagination } from '../../components';
+import { projectList } from '../../demo';
+import { useTablePagination } from '../../hooks';
 import {
     PageHeader,
     SearchField,
@@ -32,7 +34,7 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
     const [sort, setSort] = useState('Name');
     const [status, setStatus] = useState('All statuses');
     const [stars, setStars] = useState<string[]>(['Atlas']);
-    const filtered = projects.filter(
+    const filtered = projectList.filter(
         (project) =>
             (view === 'all' || stars.includes(project.name)) &&
             status !== 'Archived' &&
@@ -43,11 +45,13 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
         filtered.sort((left, right) => left.key.localeCompare(right.key));
     }
 
+    const pagination = useTablePagination(filtered);
+
     return (
         <>
             <PageHeader
                 title="All projects"
-                description="3 projects in Orbit Studio"
+                description={`${projectList.length} projects in Orbit Studio`}
                 action={
                     <Button className="primary-action">
                         <Plus />
@@ -55,10 +59,17 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
                     </Button>
                 }
             />
-            <Tabs className="view-tabs" value={view} onValueChange={setView}>
+            <Tabs
+                className="view-tabs"
+                value={view}
+                onValueChange={(value) => {
+                    setView(value);
+                    pagination.setPage(1);
+                }}
+            >
                 <TabsList variant="line" className="workspace-tabs" aria-label="Project views">
                     <TabsTrigger value="all">
-                        All projects<span>3</span>
+                        All projects<span>{projectList.length}</span>
                     </TabsTrigger>
                     <TabsTrigger value="starred">
                         Starred<span>{stars.length}</span>
@@ -69,14 +80,20 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
                         <SearchField
                             placeholder="Search by name or key…"
                             value={query}
-                            onChange={setQuery}
+                            onChange={(value) => {
+                                setQuery(value);
+                                pagination.setPage(1);
+                            }}
                             shortcut
                         />
                         <OptionMenu
                             label={status === 'All statuses' ? 'Status' : status}
                             options={['All statuses', 'Active', 'Archived']}
                             value={status}
-                            onChange={setStatus}
+                            onChange={(value) => {
+                                setStatus(value);
+                                pagination.setPage(1);
+                            }}
                             icon={ListFilter}
                         />
                         <div className="toolbar-end">
@@ -84,7 +101,10 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
                                 label={`Sort: ${sort}`}
                                 options={['Name', 'Key']}
                                 value={sort}
-                                onChange={setSort}
+                                onChange={(value) => {
+                                    setSort(value);
+                                    pagination.setPage(1);
+                                }}
                                 icon={ArrowUpDown}
                             />
                         </div>
@@ -105,7 +125,7 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {filtered.map((project) => (
+                                {pagination.pageRows.map((project) => (
                                     <TableRow key={project.key}>
                                         <TableCell>
                                             <Button
@@ -172,9 +192,14 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
                                 )}
                             </TableBody>
                         </Table>
-                        <div className="table-footer">
-                            {filtered.length} {filtered.length === 1 ? 'project' : 'projects'}
-                        </div>
+                        <TablePagination
+                            page={pagination.page}
+                            pageSize={pagination.pageSize}
+                            totalItems={filtered.length}
+                            itemLabel="project"
+                            onPageChange={pagination.setPage}
+                            onPageSizeChange={pagination.changePageSize}
+                        />
                     </div>
                 </TabsContent>
             </Tabs>
