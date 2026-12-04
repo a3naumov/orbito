@@ -37,6 +37,11 @@ final readonly class RegisterUserHandler
     public function handle(RegisterUserCommand $command): User
     {
         $email = UserEmail::fromString(value: $command->email);
+
+        if ($this->users->existsByEmail(email: $email)) {
+            throw new DuplicateUserEmail();
+        }
+
         $this->passwordPolicy->validate(password: $command->password);
 
         try {
@@ -49,7 +54,7 @@ final readonly class RegisterUserHandler
         $passwordHash = $this->passwords->hash(password: $command->password);
 
         if (!$this->users->add(user: $user, password: $passwordHash)) {
-            throw new DuplicateUserEmail(message: 'A user with this email already exists.');
+            throw new DuplicateUserEmail();
         }
 
         return $user;

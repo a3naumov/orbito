@@ -18,6 +18,11 @@ interface UserRepository
     public function add(User $user, #[\SensitiveParameter] string $password): bool;
 
     /**
+     * Include soft-deleted users when checking whether an email is already registered.
+     */
+    public function existsByEmail(UserEmail $email): bool;
+
+    /**
      * @throws InvalidStoredUser
      */
     public function find(Uuid $id): ?User;

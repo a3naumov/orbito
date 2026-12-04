@@ -65,22 +65,41 @@ final class UserControllerTest extends TestCase
             && '' === $request->body());
     }
 
-    public function testRejectsDuplicateEmailRegardlessOfCase(): void
+    public function testRejectsDuplicateEmailRegardlessOfCaseBeforeCheckingThePassword(): void
     {
-        $this->fakePwnedPasswords();
+        $compromisedPassword = '123456789';
+        $this->fakePwnedPasswords(body: substr(strtoupper(sha1($compromisedPassword)), 5).':1');
         $created = $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => self::PASSWORD])->assertCreated();
 
-        $this->postJson(self::REGISTER, ['email' => '  Alice@Example.COM  ', 'password' => 'different password'])
-            ->assertStatus(409)
-            ->assertExactJson(['error' => [
-                'code' => 'email_already_exists',
-                'message' => 'A user with this email already exists.',
-            ]]);
+        foreach (['short', $compromisedPassword] as $password) {
+            $this->postJson(self::REGISTER, ['email' => '  Alice@Example.COM  ', 'password' => $password])
+                ->assertStatus(409)
+                ->assertExactJson(['error' => [
+                    'code' => 'email_already_exists',
+                    'message' => 'A user with this email already exists.',
+                ]]);
+        }
+
+        Http::assertSentCount(1);
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseHas('users', ['id' => $created->json('data.id'), 'email' => 'alice@example.com']);
         $hash = DB::table('users')->where('id', $created->json('data.id'))->value('password');
         self::assertIsString($hash);
         self::assertTrue(Hash::check(self::PASSWORD, $hash));
+    }
+
+    public function testRejectsSoftDeletedUserEmailBeforeCheckingThePassword(): void
+    {
+        $this->fakePwnedPasswords();
+        $created = $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => self::PASSWORD])->assertCreated();
+        DB::table('users')->where('id', $created->json('data.id'))->update(['deleted_at' => now()]);
+
+        $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => 'short'])
+            ->assertStatus(409)
+            ->assertJsonPath('error.code', 'email_already_exists');
+
+        Http::assertSentCount(1);
+        $this->assertDatabaseCount('users', 1);
     }
 
     public function testRejectsMissingAndMalformedEmail(): void
