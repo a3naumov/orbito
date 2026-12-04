@@ -1,11 +1,13 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { createStore } from 'zustand/vanilla';
+import { workspaceQueryClient } from '@/apps/workspace/shared/query';
 import type { ApiAuthorization } from '@/shared/api';
-import { authApi, isUnauthorized } from '../../api';
+import { authApi, currentUserQuery, isUnauthorized } from '../../api';
 import type { Credentials } from '../../contracts';
 
-type User = Awaited<ReturnType<typeof authApi.getUser>>;
-type Session =
-    | { status: 'checking' | 'guest' | 'unavailable' }
-    | { status: 'authenticated'; user: User };
+interface SessionState {
+    status: 'checking' | 'guest' | 'authenticated' | 'unavailable';
+}
 
 function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
     const locks = globalThis.navigator?.locks;
@@ -13,20 +15,13 @@ function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
     return locks ? locks.request('orbito-workspace-jwt-refresh', request) : request();
 }
 
-export function createAuthSession(api: typeof authApi) {
-    let current: Session = { status: 'checking' };
+export function createAuthSession(api: typeof authApi, queryClient: QueryClient) {
+    const store = createStore<SessionState>(() => ({ status: 'checking' }));
+    const userQuery = currentUserQuery(api);
     let accessToken: string | undefined;
     let refresh: Promise<string> | undefined;
     let restoration: Promise<void> | undefined;
-    const subscribers = new Set<() => void>();
-
-    function publish(session: Session) {
-        current = session;
-
-        for (const subscriber of subscribers) {
-            subscriber();
-        }
-    }
+    let sessionRevision = 0;
 
     function refreshToken() {
         refresh ??= withRefreshCookieLock(async () => {
@@ -40,9 +35,15 @@ export function createAuthSession(api: typeof authApi) {
         return refresh;
     }
 
-    function loseSession(error: unknown) {
+    function clearSession() {
+        sessionRevision++;
         accessToken = undefined;
-        publish({ status: isUnauthorized(error) ? 'guest' : 'unavailable' });
+        queryClient.clear();
+    }
+
+    function loseSession(error: unknown) {
+        clearSession();
+        store.setState({ status: isUnauthorized(error) ? 'guest' : 'unavailable' });
     }
 
     function restore() {
@@ -50,17 +51,20 @@ export function createAuthSession(api: typeof authApi) {
             return restoration;
         }
 
-        if (current.status === 'guest' || current.status === 'authenticated') {
+        const { status } = store.getState();
+
+        if (status === 'guest' || status === 'authenticated') {
             return Promise.resolve();
         }
 
         restoration = Promise.resolve()
             .then(async () => {
-                publish({ status: 'checking' });
+                store.setState({ status: 'checking' });
 
                 try {
                     await refreshToken();
-                    publish({ status: 'authenticated', user: await api.getUser() });
+                    await queryClient.fetchQuery(userQuery);
+                    store.setState({ status: 'authenticated' });
                 } catch (error) {
                     loseSession(error);
                 }
@@ -74,31 +78,45 @@ export function createAuthSession(api: typeof authApi) {
 
     async function signIn(credentials: Credentials) {
         accessToken = await withRefreshCookieLock(() => api.login(credentials));
+        const revision = ++sessionRevision;
+
+        if (store.getState().status === 'authenticated') {
+            store.setState({ status: 'checking' });
+        }
+
+        queryClient.clear();
 
         try {
-            publish({ status: 'authenticated', user: await api.getUser() });
+            await queryClient.fetchQuery(userQuery);
+
+            if (revision === sessionRevision) {
+                store.setState({ status: 'authenticated' });
+            }
         } catch (error) {
-            accessToken = undefined;
+            if (revision === sessionRevision) {
+                if (store.getState().status === 'checking') {
+                    loseSession(error);
+                } else {
+                    clearSession();
+                }
+            }
             throw error;
         }
     }
 
     return {
-        subscribe: (listener: () => void) => {
-            subscribers.add(listener);
-
-            return () => {
-                subscribers.delete(listener);
-            };
+        store: {
+            getState: store.getState,
+            getInitialState: store.getInitialState,
+            subscribe: store.subscribe,
         },
-        getSnapshot: () => current,
         restore,
         signIn,
         apiAuthorization: {
             getAccessToken: () => accessToken,
             refreshAccessToken: refreshToken,
             onAuthorizationFailure: (error) => {
-                if (current.status === 'authenticated') {
+                if (store.getState().status === 'authenticated') {
                     loseSession(error);
                 }
             },
@@ -106,4 +124,4 @@ export function createAuthSession(api: typeof authApi) {
     };
 }
 
-export const authSession = createAuthSession(authApi);
+export const authSession = createAuthSession(authApi, workspaceQueryClient);

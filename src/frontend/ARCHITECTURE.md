@@ -9,6 +9,7 @@ One Vite package serves three React applications. Landing at `/`, Workspace unde
 - The Demo auth, projects, tasks, settings, and profile modules own their pages, route factories, feature components, contracts, fixtures, and assets. The Demo router registers those public routes and keeps task overlays scoped to its workspace layout.
 - `src/apps/demo/shared/workspace-ui` contains UI reused by workspace modules. `src/shared` contains the theme, shadcn families, brand, reusable presentation, and generic utilities.
 - `src/shared/api` owns the Axios clients for same-origin `/api` requests. Product modules import `apiClient` for protected requests and `publicApiClient` for public endpoints through `@/shared/api`.
+- Workspace provides one TanStack Query client from `src/apps/workspace/shared/query`. Product modules own the query keys and options for their endpoints.
 
 A module exposes its public API through its root `index.ts`. Inside a module, use the destination directory's `index.ts` for cross-directory imports. Keep one React component per file, use kebab-case, and place routed pages at their router-relative paths. For example, the task view is in `pages/projects/atlas/tasks/[task-key]/` and its index owns the lazy page import. The architecture policy enforces module ownership and declares shared-to-shared dependencies.
 
@@ -24,7 +25,9 @@ Vite builds `dist/landing/index.html`, `dist/workspace/index.html`, and `dist/de
 
 ## Workspace authentication
 
-Workspace connects its session to the shared API client at startup. The client adds the current Bearer token to protected requests, refreshes it on `401`, and retries the request once. Registration, login, and refresh use the public client. Registration creates the account and then signs in with the same credentials. The browser sends the HttpOnly refresh cookie, and the session keeps the JWT access token in memory. On a new document, Workspace restores the session before choosing a route.
+Workspace connects its session to the shared API client at startup. The client adds the current Bearer token to protected requests, refreshes it on `401`, and retries the request once. Registration, login, and refresh use the public client. Registration creates the account and then signs in with the same credentials. The browser sends the HttpOnly refresh cookie, and the session keeps the JWT access token in memory.
+
+The Zustand store publishes the session status. During sign-in and restoration, TanStack Query fetches and caches `/users/me` before the store grants access to protected routes. Starting a new sign-in session or losing the current session clears the Workspace query cache.
 
 For local authentication, run `make dev` and open `http://localhost` or the configured Caddy port. The browser origin must match backend `APP_URL` for login and refresh. The backend needs the [JWT keys and database migrations](../backend/modules/core/auth/README.md#setup). Browser tests supply their own API responses.
 

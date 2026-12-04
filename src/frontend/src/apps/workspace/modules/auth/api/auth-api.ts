@@ -32,8 +32,8 @@ export const authApi = {
         return tokenResponse.parse(data).access_token;
     },
 
-    async getUser() {
-        const { data } = await apiClient.get<UserResponse>('/users/me');
+    async getUser(signal: AbortSignal) {
+        const { data } = await apiClient.get<UserResponse>('/users/me', { signal });
 
         return userResponse.parse(data).data;
     },

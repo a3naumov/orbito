@@ -1,7 +1,8 @@
+import { CancelledError, QueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import type { AxiosAdapter } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readAuthErrors } from '@/apps/workspace/modules/auth/api';
+import { currentUserQuery, readAuthErrors } from '@/apps/workspace/modules/auth/api';
 import { signInSchema } from '@/apps/workspace/modules/auth/components/auth-page/credentials-schema';
 import { createAuthSession } from '@/apps/workspace/modules/auth/session/store';
 import { apiClient, configureApiAuthorization, publicApiClient } from '@/shared/api';
@@ -20,8 +21,14 @@ function mockApi() {
         register: vi.fn<() => Promise<void>>(),
         login: vi.fn<() => Promise<string>>().mockResolvedValue('initial-token'),
         refresh: vi.fn<() => Promise<string>>().mockResolvedValue('fresh-token'),
-        getUser: vi.fn<() => Promise<typeof user>>().mockResolvedValue(user),
+        getUser: vi.fn<(signal: AbortSignal) => Promise<typeof user>>().mockResolvedValue(user),
     };
+}
+
+function mockSession(api = mockApi()) {
+    const queryClient = new QueryClient();
+
+    return { queryClient, session: createAuthSession(api, queryClient) };
 }
 
 function mockRequest(statusFor: (authorization: unknown) => number) {
@@ -46,24 +53,86 @@ function mockRequest(statusFor: (authorization: unknown) => number) {
 describe('Workspace session', () => {
     it('shares restoration across repeated mounts and preserves a verified session', async () => {
         const api = mockApi();
-        const session = createAuthSession(api);
+        const { queryClient, session } = mockSession(api);
         const first = session.restore();
         expect(session.restore()).toBe(first);
         await first;
         await session.restore();
         expect(api.refresh).toHaveBeenCalledTimes(1);
-        expect(api.getUser).toHaveBeenCalledExactlyOnceWith();
-        expect(session.getSnapshot()).toEqual({ status: 'authenticated', user });
+        expect(api.getUser).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+        expect(session.store.getState()).toEqual({ status: 'authenticated' });
+        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(user);
     });
 
     it('marks a rejected refresh as guest and does not retry it', async () => {
         const api = mockApi();
         api.refresh.mockRejectedValue(apiError(401));
-        const session = createAuthSession(api);
+        const { session } = mockSession(api);
         await session.restore();
-        expect(session.getSnapshot()).toEqual({ status: 'guest' });
+        expect(session.store.getState()).toEqual({ status: 'guest' });
         expect(api.refresh).toHaveBeenCalledTimes(1);
         expect(api.getUser).not.toHaveBeenCalled();
+    });
+
+    it('clears the previous account cache and verifies the new user on sign-in', async () => {
+        const api = mockApi();
+        const { queryClient, session } = mockSession(api);
+        const nextUser = { id: '5678', email: 'another@example.com' };
+        const userKey = currentUserQuery(api).queryKey;
+        await session.signIn({ email: user.email, password: 'example-password' });
+        queryClient.setQueryData(['projects'], [{ id: 'previous-account-project' }]);
+
+        api.getUser.mockResolvedValueOnce(nextUser);
+        await session.signIn({ email: nextUser.email, password: 'example-password' });
+
+        expect(api.getUser).toHaveBeenCalledTimes(2);
+        expect(queryClient.getQueryData(userKey)).toEqual(nextUser);
+        expect(queryClient.getQueryData(['projects'])).toBeUndefined();
+    });
+
+    it('clears credentials and access when the next account cannot be verified', async () => {
+        const api = mockApi();
+        const { queryClient, session } = mockSession(api);
+        await session.signIn({ email: user.email, password: 'example-password' });
+        api.getUser.mockRejectedValueOnce(apiError(503));
+
+        await expect(
+            session.signIn({ email: 'another@example.com', password: 'example-password' }),
+        ).rejects.toThrow('Unsuccessful request');
+
+        expect(session.store.getState()).toEqual({ status: 'unavailable' });
+        expect(session.apiAuthorization.getAccessToken()).toBeUndefined();
+        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toBeUndefined();
+    });
+
+    it('keeps the new session when its sign-in supersedes a pending user request', async () => {
+        const api = mockApi();
+        const { queryClient, session } = mockSession(api);
+        const nextUser = { id: '5678', email: 'another@example.com' };
+        api.login.mockResolvedValueOnce('first-token').mockResolvedValueOnce('second-token');
+        api.getUser
+            .mockImplementationOnce(
+                (signal) =>
+                    new Promise((_, reject) => {
+                        signal.addEventListener(
+                            'abort',
+                            () => reject(new Error('Request aborted')),
+                            { once: true },
+                        );
+                    }),
+            )
+            .mockResolvedValueOnce(nextUser);
+
+        const firstSignIn = expect(
+            session.signIn({ email: user.email, password: 'example-password' }),
+        ).rejects.toBeInstanceOf(CancelledError);
+        await vi.waitFor(() => expect(api.getUser).toHaveBeenCalledTimes(1));
+        await session.signIn({ email: nextUser.email, password: 'example-password' });
+        await firstSignIn;
+
+        expect(session.store.getState()).toEqual({ status: 'authenticated' });
+        expect(session.apiAuthorization.getAccessToken()).toBe('second-token');
+        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(nextUser);
     });
 });
 
@@ -76,7 +145,7 @@ describe('Shared API authorization', () => {
 
     it('refreshes once for parallel 401 responses and retries both requests with the new token', async () => {
         const api = mockApi();
-        const session = createAuthSession(api);
+        const { session } = mockSession(api);
         disconnect = configureApiAuthorization(session.apiAuthorization);
         await session.signIn({ email: user.email, password: 'example-password' });
         const adapter = mockRequest((authorization) =>
@@ -99,7 +168,7 @@ describe('Shared API authorization', () => {
 
     it('stops when the protected endpoint rejects the refreshed token', async () => {
         const api = mockApi();
-        const session = createAuthSession(api);
+        const { queryClient, session } = mockSession(api);
         disconnect = configureApiAuthorization(session.apiAuthorization);
         await session.signIn({ email: user.email, password: 'example-password' });
         const adapter = mockRequest(() => 401);
@@ -107,12 +176,13 @@ describe('Shared API authorization', () => {
         await expect(apiClient.get('/tasks', { adapter })).rejects.toThrow('Unauthorized request');
         expect(api.refresh).toHaveBeenCalledTimes(1);
         expect(adapter).toHaveBeenCalledTimes(2);
-        expect(session.getSnapshot()).toEqual({ status: 'guest' });
+        expect(session.store.getState()).toEqual({ status: 'guest' });
+        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toBeUndefined();
     });
 
     it('keeps public requests outside the Bearer and refresh flow', async () => {
         const api = mockApi();
-        const session = createAuthSession(api);
+        const { session } = mockSession(api);
         disconnect = configureApiAuthorization(session.apiAuthorization);
         await session.signIn({ email: user.email, password: 'example-password' });
         const adapter = mockRequest(() => 401);
@@ -125,7 +195,7 @@ describe('Shared API authorization', () => {
     });
 
     it('rejects requests outside the local API before attaching a token', async () => {
-        const session = createAuthSession(mockApi());
+        const { session } = mockSession();
         disconnect = configureApiAuthorization(session.apiAuthorization);
         await session.signIn({ email: user.email, password: 'example-password' });
         const adapter = mockRequest(() => 200);
