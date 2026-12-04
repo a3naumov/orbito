@@ -8,7 +8,7 @@
         "preview": "vite preview",
         "format": "oxfmt --write src tooling vite.config.ts",
         "format:check": "oxfmt --check src tooling vite.config.ts",
-        "typecheck": "tsc -p src/apps/demo && tsc -p tsconfig.node.json",
+        "typecheck": "tsc -p src/apps/demo && tsc -p src/apps/landing && tsc -p tsconfig.node.json",
         "lint": "oxlint --type-aware --deny-warnings src tooling/application-entries.ts vite.config.ts && oxlint --deny-warnings tooling/*.mjs",
         "build": "npm run typecheck && npm run lint && npm run test:architecture && vite build",
         "test:architecture": "node --test tooling/architecture.test.mjs"

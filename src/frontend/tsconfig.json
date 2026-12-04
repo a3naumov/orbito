@@ -2,6 +2,7 @@
     "files": [],
     "references": [
         { "path": "./src/apps/demo" },
+        { "path": "./src/apps/landing" },
         { "path": "./tsconfig.node.json" }
     ]
 }

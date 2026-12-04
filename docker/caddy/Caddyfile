@@ -18,7 +18,7 @@ https://{$CADDY_DOMAIN} {
 
 	@demo_root {
 		method GET HEAD
-		path / /demo /app
+		path /demo /app
 	}
 	redir @demo_root /demo/{http.request.orig_uri.prefixed_query} 308
 
@@ -28,6 +28,15 @@ https://{$CADDY_DOMAIN} {
 
 		@assets path /assets /assets/*
 		handle @assets {
+			file_server
+		}
+
+		@landing_page {
+			method GET HEAD
+			path /
+		}
+		handle @landing_page {
+			rewrite * /landing/index.html
 			file_server
 		}
 

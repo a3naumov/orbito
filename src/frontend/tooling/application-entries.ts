@@ -15,7 +15,7 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
     const { pathname, search } = new URL(request.url ?? '/', 'http://localhost');
     let target: string | undefined;
 
-    if (pathname === '/' || pathname === '/demo' || pathname === '/app') {
+    if (pathname === '/demo' || pathname === '/app') {
         target = demoRoot;
     } else if (pathname.startsWith('/app/')) {
         target = `/demo${pathname.slice('/app'.length)}`;
@@ -39,7 +39,9 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
         return;
     }
 
-    if (pathname.startsWith(demoRoot)) {
+    if (pathname === '/') {
+        request.url = `/landing/index.html${search}`;
+    } else if (pathname.startsWith(demoRoot)) {
         request.url = `/demo/index.html${search}`;
     } else if (!(pathname.startsWith('/@') || pathname.startsWith('/node_modules/'))) {
         response.writeHead(308, { Location: `${demoRoot}${search}` });

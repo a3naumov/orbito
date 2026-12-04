@@ -1,0 +1,34 @@
+.marketing-screenshot {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #e1e6ed;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 7px 23px #1823360e;
+}
+.marketing-screenshot figcaption {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 47px;
+    padding: 0 12px;
+    color: #404858;
+    font-size: 12px;
+    font-weight: 580;
+}
+.marketing-screenshot figcaption svg {
+    width: 14px;
+    height: 14px;
+    color: #68809a;
+}
+.marketing-screenshot figcaption svg:last-child {
+    margin-left: auto;
+}
+.marketing-screenshot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 730 / 392;
+}
+.marketing-screenshot-task img {
+    aspect-ratio: 730 / 449;
+}

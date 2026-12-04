@@ -1,0 +1,140 @@
+.marketing-diagram {
+    min-width: 0;
+    min-height: 359px;
+    align-self: center;
+    padding: 19px 28px 25px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #f4f6f9;
+}
+.marketing-diagram header,
+.diagram-project {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.marketing-diagram header {
+    margin: 0 0 19px;
+    color: #5e6879;
+    font-size: 13px;
+}
+.marketing-diagram header svg {
+    width: 16px;
+    height: 16px;
+}
+.diagram-project {
+    position: relative;
+    width: min(100%, 189px);
+    margin: 5px auto 55px;
+    padding: 10px;
+    min-height: 59px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--panel-shadow);
+}
+.diagram-project::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    height: 29px;
+    border-left: 1px solid #b9c2d1;
+}
+.diagram-project small,
+.diagram-release small {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 11px;
+}
+.diagram-branches {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.diagram-branches::before {
+    content: '';
+    position: absolute;
+    top: -27px;
+    left: 16.66%;
+    right: 16.66%;
+    border-top: 1px solid #b9c2d1;
+}
+.diagram-release {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 7px;
+    min-height: 117px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+}
+.diagram-release::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    height: 26px;
+    border-left: 1px solid #b9c2d1;
+}
+.diagram-release[data-featured='true'] {
+    border-color: #f6c7b6;
+    background: #fff7f2;
+}
+.diagram-release > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.diagram-release .icon-tile {
+    width: 20px;
+    height: 20px;
+}
+.diagram-release .icon-tile svg {
+    width: 12px;
+    height: 12px;
+}
+.diagram-release small {
+    margin-left: auto;
+}
+.diagram-release > strong {
+    font-size: 12px;
+}
+.diagram-release .meter {
+    gap: 4px;
+    font-size: 10px;
+}
+.diagram-release .meter [data-slot='progress'] {
+    width: min(4vw, 54px);
+}
+
+@media (max-width: 945px) {
+    .marketing-diagram {
+        padding-inline: 11px;
+    }
+}
+
+@media (max-width: 430px) {
+    .marketing-diagram {
+        min-height: 298px;
+    }
+    .diagram-branches {
+        gap: 5px;
+    }
+    .diagram-release {
+        gap: 5px;
+        padding: 4px;
+    }
+    .diagram-release .icon-tile {
+        display: none;
+    }
+    .diagram-release small {
+        font-size: 9px;
+    }
+    .diagram-release > strong {
+        min-height: 34px;
+    }
+}
