@@ -32,6 +32,10 @@ export const authApi = {
         return tokenResponse.parse(data).access_token;
     },
 
+    async logout(): Promise<void> {
+        await publicApiClient.post('/auth/logout');
+    },
+
     async getUser(signal: AbortSignal) {
         const { data } = await apiClient.get<UserResponse>('/users/me', { signal });
 

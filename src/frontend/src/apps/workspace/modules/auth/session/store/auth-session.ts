@@ -22,9 +22,14 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
     let accessToken: string | undefined;
     let refresh: Promise<string> | undefined;
     let restoration: Promise<void> | undefined;
+    let signOutRequest: Promise<void> | undefined;
     let sessionRevision = 0;
 
     function refreshToken() {
+        if (signOutRequest) {
+            return Promise.reject(new Error('Sign-out in progress.'));
+        }
+
         refresh ??= withRefreshCookieLock(async () => {
             accessToken = await api.refresh();
 
@@ -105,6 +110,32 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
         }
     }
 
+    function signOut() {
+        if (signOutRequest) {
+            return signOutRequest;
+        }
+
+        if (store.getState().status !== 'authenticated') {
+            return Promise.resolve();
+        }
+
+        const pendingRefresh = refresh;
+        signOutRequest = Promise.resolve()
+            .then(async () => {
+                await pendingRefresh?.catch(() => undefined);
+                await withRefreshCookieLock(async () => {
+                    await api.logout();
+                    clearSession();
+                    store.setState({ status: 'guest' });
+                });
+            })
+            .finally(() => {
+                signOutRequest = undefined;
+            });
+
+        return signOutRequest;
+    }
+
     return {
         store: {
             getState: store.getState,
@@ -113,11 +144,12 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
         },
         restore,
         signIn,
+        signOut,
         apiAuthorization: {
             getAccessToken: () => accessToken,
             refreshAccessToken: refreshToken,
             onAuthorizationFailure: (error) => {
-                if (store.getState().status === 'authenticated') {
+                if (!signOutRequest && store.getState().status === 'authenticated') {
                     loseSession(error);
                 }
             },
