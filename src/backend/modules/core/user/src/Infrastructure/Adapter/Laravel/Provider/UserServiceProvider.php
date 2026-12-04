@@ -26,6 +26,7 @@ use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\UserId
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\UserNotFoundMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Hashing\BcryptPasswordCompatibility;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Hashing\LaravelPasswordHasher;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Password\PasswordRulesBuilder;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentUserRepository;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\State\RequestUserState;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
@@ -34,8 +35,6 @@ use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Modu
 
 final class UserServiceProvider extends ModuleServiceProvider
 {
-    private const string PASSWORD_RULE_TAG_PREFIX = 'user.password.rules.';
-
     public array $bindings = [
         CompromisedPasswordChecker::class => HaveIBeenPwnedPasswordChecker::class,
         PasswordHasher::class => LaravelPasswordHasher::class,
@@ -81,7 +80,7 @@ final class UserServiceProvider extends ModuleServiceProvider
             'symbols' => ContainsSymbol::class,
             'uncompromised' => NotCompromisedPassword::class,
         ] as $tag => $rule) {
-            $this->app->tag($rule, self::PASSWORD_RULE_TAG_PREFIX.$tag);
+            $this->app->tag($rule, PasswordRulesBuilder::TAG_PREFIX.$tag);
         }
 
         $this->app->when(MinimumPasswordLength::class)
@@ -91,33 +90,9 @@ final class UserServiceProvider extends ModuleServiceProvider
                 $container->make(Repository::class)->integer('user.password.min_length'),
             ));
 
-        $this->app->bind(PasswordPolicy::class, $this->buildPasswordPolicy(...));
-    }
-
-    /**
-     * @throws \InvalidArgumentException if the password policy contains unexpected configuration types
-     */
-    private function buildPasswordPolicy(Container $container): PasswordPolicy
-    {
-        $config = $container->make(Repository::class);
-        $strength = [...$container->tagged(self::PASSWORD_RULE_TAG_PREFIX.'strength')];
-
-        foreach (['mixed_case', 'numbers', 'symbols'] as $option) {
-            if ($config->boolean('user.password.'.$option)) {
-                $strength = [...$strength, ...$container->tagged(self::PASSWORD_RULE_TAG_PREFIX.$option)];
-            }
-        }
-
-        $groups = [
-            [...$container->tagged(self::PASSWORD_RULE_TAG_PREFIX.'required')],
-            [...$container->tagged(self::PASSWORD_RULE_TAG_PREFIX.'hashing')],
-            $strength,
-        ];
-
-        if ($config->boolean('user.password.uncompromised')) {
-            $groups[] = [...$container->tagged(self::PASSWORD_RULE_TAG_PREFIX.'uncompromised')];
-        }
-
-        return new PasswordPolicy(groups: $groups);
+        $this->app->bind(
+            PasswordPolicy::class,
+            static fn (Container $container): PasswordPolicy => $container->make(PasswordRulesBuilder::class)->build(),
+        );
     }
 }

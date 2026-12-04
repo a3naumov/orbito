@@ -10,7 +10,7 @@ use Orbito\Core\User\Domain\User\Password\Contract\PasswordRule;
 final readonly class PasswordPolicy
 {
     /**
-     * @param list<non-empty-list<PasswordRule>> $groups
+     * @param list<list<PasswordRule>> $groups
      */
     public function __construct(
         private array $groups,

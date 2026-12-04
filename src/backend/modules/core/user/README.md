@@ -27,7 +27,7 @@ curl http://localhost/api/users/register \
 
 The API returns `201 Created` with `data.id` and `data.email`. Invalid input returns `422 Unprocessable Entity`, and a duplicate normalized email returns `409 Conflict`. After registration, use the [Auth API](../auth/README.md) to sign in and get a token for `GET /api/users/me`.
 
-The registration use case enforces the password policy before hashing and saving the password. Change the policy in [config/user.php](config/user.php) under `user.password`. To add a strength rule, implement `PasswordRule` and register it with the container tag `user.password.rules.strength`. `UserServiceProvider` assembles the tagged rules into groups. The policy reports all failures in the first group that fails.
+The registration use case enforces the password policy before hashing and saving the password. Change the policy in [config/user.php](config/user.php) under `user.password`. To add a strength rule, implement `PasswordRule` and register it with the container tag `user.password.rules.strength`. `PasswordRulesBuilder` assembles the tagged rules into groups. The policy reports all failures in the first group that fails.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
