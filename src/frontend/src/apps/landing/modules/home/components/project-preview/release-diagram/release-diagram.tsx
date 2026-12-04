@@ -1,4 +1,4 @@
-import type { PreviewRelease } from '../../contracts';
+import type { PreviewRelease } from '../../../contracts';
 import { Waypoints, Box, Rocket } from 'lucide-react';
 import { IconTile, Meter } from '@/shared/ui';
 import './styles.css';

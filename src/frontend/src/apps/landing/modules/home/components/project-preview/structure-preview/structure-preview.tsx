@@ -1,5 +1,5 @@
 import { personTones } from './person-tones';
-import type { PreviewRelease, PreviewTask } from '../../contracts';
+import type { PreviewRelease, PreviewTask } from '../../../contracts';
 import {
     Orbit,
     House,

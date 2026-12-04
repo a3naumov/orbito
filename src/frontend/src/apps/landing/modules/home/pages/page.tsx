@@ -1,14 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import {
-    MarketingLinks,
-    GetStarted,
-    StructurePreview,
-    ReleaseDiagram,
-    ScreenshotCard,
-} from '../components';
+import { MarketingLinks, GetStarted, ProjectPreview, ScreenshotCard } from '../components';
 import { Brand, IconTile, StatusBadge } from '@/shared/ui';
-import { previewReleases as releases, previewTasks as tasks } from '../fixtures';
 import atlasBoard from '../assets/atlas-board.png';
 import { ArrowRight, ClipboardList, Paperclip } from 'lucide-react';
 import taskView from '../assets/task-view.png';
@@ -56,7 +49,7 @@ export function LandingPage({
                         </p>
                         <GetStarted href={signUpHref} />
                     </div>
-                    <StructurePreview releases={releases} tasks={tasks} />
+                    <ProjectPreview variant="structure" />
                 </section>
                 <section id="workflow" className="marketing-section">
                     <div className="marketing-container section-layout workflow-layout">
@@ -77,7 +70,7 @@ export function LandingPage({
                                 ))}
                             </ul>
                         </div>
-                        <ReleaseDiagram releases={releases} />
+                        <ProjectPreview variant="release-diagram" />
                     </div>
                 </section>
                 <section id="board" className="marketing-section board-section">

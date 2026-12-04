@@ -1,6 +1,6 @@
 import { IconTile, Meter, StatusBadge } from '@/shared/ui';
 import { Rocket } from 'lucide-react';
-import { previewTasks } from '../../fixtures';
+import { previewTasks } from './preview-tasks';
 import './styles.css';
 
 export function ReleasePreview({ isSignIn }: { isSignIn: boolean }) {
