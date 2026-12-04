@@ -3,6 +3,23 @@ import type { Page, Route } from '@playwright/test';
 const user = { id: '01992380-54a3-7b10-ab3b-a27be1054cf4', email: 'example@example.com' };
 const refreshCookie = 'jwt_refresh';
 
+export async function holdWorkspaceRequest(page: Page, path: string) {
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await page.route(
+        `**${path}`,
+        async (route) => {
+            await held;
+            await route.fallback();
+        },
+        { times: 1 },
+    );
+
+    return () => release?.();
+}
+
 export async function mockWorkspaceSession(page: Page, authenticated = false) {
     let session = 0;
     let token: string | undefined;

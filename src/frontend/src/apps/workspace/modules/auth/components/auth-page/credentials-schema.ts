@@ -16,7 +16,10 @@ export const signUpSchema = z
     .object({
         email,
         password: requiredPassword
-            .refine((value) => Array.from(value).length >= 8, 'Use at least 8 characters.')
+            .refine(
+                (value) => Array.from(value).length >= 8,
+                'Choose a longer, less predictable password.',
+            )
             .refine(
                 (value) => new TextEncoder().encode(value).length <= 72,
                 'Use a password of at most 72 bytes.',

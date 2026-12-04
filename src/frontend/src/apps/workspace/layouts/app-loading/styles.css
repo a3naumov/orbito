@@ -1,0 +1,49 @@
+.app-loading {
+    display: grid;
+    min-height: 100dvh;
+    padding: 24px;
+    place-items: center;
+    background: var(--background);
+}
+.app-loading-content {
+    display: grid;
+    justify-items: center;
+    gap: 21px;
+}
+.app-loading-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #181b24;
+    font-size: 34px;
+    font-weight: 750;
+    line-height: 44px;
+    letter-spacing: -1.3px;
+}
+.app-loading-mark {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #181b23;
+}
+.app-loading-mark svg {
+    width: 28px;
+    height: 28px;
+}
+.app-loading-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #616b7b;
+    font-size: 14px;
+    font-weight: 550;
+    line-height: 18px;
+}
+.app-loading-status svg {
+    width: 17px;
+    height: 17px;
+    color: #b8431d;
+}

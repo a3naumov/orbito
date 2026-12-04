@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
-import { WorkspaceShell } from './layouts';
+import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SessionStatus, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage } from './modules/home';
 
@@ -10,10 +10,13 @@ const signUpPath = '/sign-up';
 export default function App() {
     const session = useAuthSession();
 
-    if (session.status === 'checking' || session.status === 'unavailable') {
+    if (session.status === 'checking') {
+        return <AppLoading />;
+    }
+
+    if (session.status === 'unavailable') {
         return (
             <SessionStatus
-                checking={session.status === 'checking'}
                 onRetry={() => {
                     void authSession.restore();
                 }}
@@ -25,7 +28,7 @@ export default function App() {
 
     return (
         <BrowserRouter basename="/workspace/">
-            <Suspense fallback={null}>
+            <Suspense fallback={<AppLoading />}>
                 <Routes>
                     <Route
                         element={
