@@ -9,7 +9,7 @@
 - `POST /api/auth/login` verifies the user's credentials, returns a Bearer access token, and sets the `jwt_refresh` cookie.
 - `POST /api/auth/refresh` returns an access token and rotates the refresh cookie.
 - `POST /api/auth/logout` revokes the refresh session, clears the cookie, and returns `204`. Issued access tokens expire on their own.
-- The JWT guard resolves the active user for requests to `/api` and routes under `/api/`. Registration, login, refresh, and logout are public endpoints.
+- The JWT guard resolves the user for requests to `/api` and routes under `/api/`. Registration, login, refresh, and logout are public endpoints.
 
 ## Setup
 

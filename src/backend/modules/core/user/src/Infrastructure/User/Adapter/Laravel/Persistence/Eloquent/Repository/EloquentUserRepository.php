@@ -34,7 +34,7 @@ final readonly class EloquentUserRepository implements UserRepository
 
     public function existsByEmail(UserEmail $email): bool
     {
-        return UserModel::withTrashed()->where('email', $email->toString())->exists();
+        return UserModel::query()->where('email', $email->toString())->exists();
     }
 
     public function find(Uuid $id): ?User

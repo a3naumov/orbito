@@ -86,7 +86,7 @@ final class ProjectUserAssignmentTest extends TestCase
         $this->assertDatabaseCount('projects', 0);
     }
 
-    public function testPreservesAssignmentAfterUserIsSoftDeleted(): void
+    public function testPreservesAssignmentAfterUserIsDeleted(): void
     {
         $userId = $this->createUser(email: 'alice@example.com');
         $otherUserId = $this->createUser(email: 'bob@example.com');
@@ -96,7 +96,7 @@ final class ProjectUserAssignmentTest extends TestCase
         self::assertIsString($projectId);
         $url = self::PROJECTS.'/'.$projectId;
 
-        DB::table('users')->where('id', $userId)->update(['deleted_at' => now()]);
+        DB::table('users')->where('id', $userId)->delete();
 
         $this->getJson($url)->assertOk()->assertJsonPath('data.user_id', $userId);
         $this->putJson($url, ['name' => 'Renamed project', 'user_id' => $otherUserId], ['X-User-Id' => $otherUserId])

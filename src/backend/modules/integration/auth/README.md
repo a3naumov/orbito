@@ -7,7 +7,7 @@
 ## Capabilities
 
 - Verify a user's credentials and return the authenticated UUID to Auth.
-- Check whether a user is still active when Auth resolves an existing token.
+- Check whether a user still exists when Auth resolves an existing token.
 
 ## Setup
 

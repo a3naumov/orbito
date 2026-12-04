@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Model;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property string $id
@@ -14,8 +13,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 final class UserModel extends Model
 {
-    use SoftDeletes;
-
     protected $table = 'users';
 
     protected $fillable = [

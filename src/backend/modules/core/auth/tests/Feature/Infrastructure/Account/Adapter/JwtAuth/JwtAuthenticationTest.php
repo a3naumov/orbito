@@ -148,14 +148,14 @@ final class JwtAuthenticationTest extends TestCase
         self::assertSame($storedHash, $record->value('password'));
     }
 
-    public function testRejectsAccessAndRefreshTokensAfterUserIsSoftDeleted(): void
+    public function testRejectsAccessAndRefreshTokensAfterUserIsDeleted(): void
     {
         $account = $this->registerAccount();
         $login = $this->login();
         $access = $login->json('access_token');
         self::assertIsString($access);
 
-        DB::table('users')->where('id', $account['id'])->update(['deleted_at' => now()]);
+        DB::table('users')->where('id', $account['id'])->delete();
 
         $this->getJson(self::ME, ['Authorization' => 'Bearer '.$access])->assertUnauthorized();
         $this->postJson(self::LOGIN, ['email' => self::EMAIL, 'password' => self::PASSWORD], ['Origin' => self::ORIGIN])

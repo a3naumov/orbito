@@ -6,7 +6,7 @@
 
 ## Capabilities
 
-- Check whether a user identified by UUID is active through `UserLookup`. Missing and soft-deleted users return `false`.
+- Check whether a user identified by UUID exists through `UserLookup`.
 - Verify an email and password through `UserCredentialVerifier`. A successful verification returns the user's UUID.
 - Report technical failures through `UserLookupFailed` or `UserCredentialVerificationFailed`.
 

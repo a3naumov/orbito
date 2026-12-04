@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Orbito\Core\User\Application\User\Contract\PasswordHasher;
 use Orbito\Core\User\Application\User\Exception\PasswordHashingFailed;
 use Orbito\Core\User\Domain\User\Password\Contract\PasswordRule;
+use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Model\UserModel;
 
 final class UserControllerTest extends TestCase
 {
@@ -50,7 +51,6 @@ final class UserControllerTest extends TestCase
             ...$user,
             'created_at' => $timestamp,
             'updated_at' => $timestamp,
-            'deleted_at' => null,
         ]);
 
         $hash = DB::table('users')->where('id', $id)->value('password');
@@ -88,17 +88,16 @@ final class UserControllerTest extends TestCase
         self::assertTrue(Hash::check(self::PASSWORD, $hash));
     }
 
-    public function testRejectsSoftDeletedUserEmailBeforeCheckingThePassword(): void
+    public function testAllowsReusingEmailAfterUserIsDeleted(): void
     {
         $this->fakePwnedPasswords();
         $created = $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => self::PASSWORD])->assertCreated();
-        DB::table('users')->where('id', $created->json('data.id'))->update(['deleted_at' => now()]);
+        $id = $created->json('data.id');
+        UserModel::query()->whereKey($id)->delete();
 
-        $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => 'short'])
-            ->assertStatus(409)
-            ->assertJsonPath('error.code', 'email_already_exists');
+        $registered = $this->postJson(self::REGISTER, ['email' => 'alice@example.com', 'password' => self::PASSWORD])->assertCreated();
 
-        Http::assertSentCount(1);
+        self::assertNotSame($id, $registered->json('data.id'));
         $this->assertDatabaseCount('users', 1);
     }
 

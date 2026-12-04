@@ -8,7 +8,7 @@
 
 - Register a user with a UUIDv7, a unique lowercase email, and a password at `POST /api/users/register`.
 - Read the current user's information at `GET /api/users/me` with a valid access token.
-- Look up active users and verify passwords through the application use cases. Integration packages access these capabilities through [`orbito/integration-user`](../../integration/user/README.md).
+- Look up users and verify passwords through the application use cases. Integration packages access these capabilities through [`orbito/integration-user`](../../integration/user/README.md).
 
 ## Setup
 

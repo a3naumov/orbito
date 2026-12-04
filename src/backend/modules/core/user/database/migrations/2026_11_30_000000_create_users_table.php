@@ -15,7 +15,6 @@ return new class extends Migration
             $table->string('email', 255)->unique();
             $table->string('password');
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 
