@@ -1,5 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        scroll-behavior: smooth;
+    }
+}
+
 .marketing-page {
+    --marketing-nav-height: 72px;
     background: #fff;
+}
+.marketing-page main > section[id] {
+    scroll-margin-top: calc(var(--marketing-nav-height) + 1px);
 }
 .marketing-container {
     width: min(calc(100% - 64px), 1232px);
@@ -12,6 +22,9 @@
     color: #f7f8fa;
 }
 .marketing-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     border-bottom: 1px solid #30343f;
 }
 .marketing-nav > div,
@@ -19,7 +32,9 @@
     display: flex;
     align-items: center;
     gap: 36px;
-    min-height: 72px;
+}
+.marketing-nav > div {
+    min-height: var(--marketing-nav-height);
 }
 .marketing-nav nav,
 .marketing-nav-actions,
@@ -186,9 +201,11 @@
 }
 
 @media (max-width: 760px) {
+    .marketing-page {
+        --marketing-nav-height: 61px;
+    }
     .marketing-nav > div {
         gap: 12px;
-        min-height: 61px;
     }
     .marketing-nav nav {
         display: none;

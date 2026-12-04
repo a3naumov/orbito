@@ -22,11 +22,11 @@ export function LandingPage({
     signInHref: string;
     signUpHref: string;
 }) {
-    const { hash } = useLocation();
+    const location = useLocation();
 
     useEffect(() => {
-        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-    }, [hash]);
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }, [location]);
 
     return (
         <div className="marketing-page">
