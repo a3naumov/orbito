@@ -1,6 +1,6 @@
 import type { ApiAuthorization } from '@/shared/api';
-import { authApi, isUnauthorized } from '../api';
-import type { Credentials } from '../contracts';
+import { authApi, isUnauthorized } from '../../api';
+import type { Credentials } from '../../contracts';
 
 type User = Awaited<ReturnType<typeof authApi.getUser>>;
 type Session =

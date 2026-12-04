@@ -3,7 +3,7 @@ import type { AxiosAdapter } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readAuthErrors } from '@/apps/workspace/modules/auth/api';
 import { signInSchema } from '@/apps/workspace/modules/auth/components/auth-page/credentials-schema';
-import { createAuthSession } from '@/apps/workspace/modules/auth/session/auth-session';
+import { createAuthSession } from '@/apps/workspace/modules/auth/session/store';
 import { apiClient, configureApiAuthorization, publicApiClient } from '@/shared/api';
 
 const user = { id: '1234', email: 'example@example.com' };

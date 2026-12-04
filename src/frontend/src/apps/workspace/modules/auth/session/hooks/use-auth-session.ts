@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { authSession } from './auth-session';
+import { authSession } from '../store';
 
 export function useAuthSession() {
     const session = useSyncExternalStore(authSession.subscribe, authSession.getSnapshot);
