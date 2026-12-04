@@ -9,7 +9,7 @@ One Vite package serves three React applications. Landing at `/`, Workspace unde
 - The Demo auth, projects, tasks, settings, and profile modules own their pages, route factories, feature components, contracts, fixtures, and assets. The Demo router registers those public routes and keeps task overlays scoped to its workspace layout.
 - `src/apps/demo/shared/workspace-ui` contains UI reused by workspace modules. `src/shared` contains the theme, shadcn families, brand, reusable presentation, and generic utilities.
 - `src/shared/api` owns the Axios clients for same-origin `/api` requests. Product modules import `apiClient` for protected requests and `publicApiClient` for public endpoints through `@/shared/api`.
-- Workspace provides one TanStack Query client from `src/apps/workspace/shared/query`. Product modules own the query keys and options for their endpoints.
+- Workspace provides one TanStack Query client from `src/apps/workspace/shared/query`. Product modules own query keys and options in `queries/` and implement their HTTP requests in `api/`.
 
 A module exposes its public API through its root `index.ts`. Inside a module, use the destination directory's `index.ts` for cross-directory imports. Keep one React component per file, use kebab-case, and place routed pages at their router-relative paths. For example, the task view is in `pages/projects/atlas/tasks/[task-key]/` and its index owns the lazy page import. The architecture policy enforces module ownership and declares shared-to-shared dependencies.
 

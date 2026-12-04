@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { authApi } from './auth-api';
+import type { authApi } from '../api';
 
 export function currentUserQuery(api: Pick<typeof authApi, 'getUser'>) {
     return queryOptions({

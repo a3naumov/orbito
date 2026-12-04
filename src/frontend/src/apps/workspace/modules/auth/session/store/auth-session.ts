@@ -2,8 +2,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createStore } from 'zustand/vanilla';
 import { workspaceQueryClient } from '@/apps/workspace/shared/query';
 import type { ApiAuthorization } from '@/shared/api';
-import { authApi, currentUserQuery, isUnauthorized } from '../../api';
+import { authApi, isUnauthorized } from '../../api';
 import type { Credentials } from '../../contracts';
+import { currentUserQuery } from '../../queries';
 
 interface SessionState {
     status: 'checking' | 'guest' | 'authenticated' | 'unavailable';
