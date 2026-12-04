@@ -17,7 +17,7 @@ The shared Tailwind and shadcn theme is `src/shared/ui/theme/theme.css`. Each ap
 
 ## URLs and serving
 
-Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. Guests opening `/workspace/` go to sign-in. Authenticated users opening either form go to `/workspace/`, where Workspace renders the empty layout. `/workspace` redirects to `/workspace/` and preserves query strings. Unknown Workspace pages return `404`.
+Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. Guests opening `/workspace/` go to sign-in. Authenticated users opening either form go to `/workspace/`, where the layout renders the sidebar and account menu. `/workspace` redirects to `/workspace/` and preserves query strings. Unknown Workspace pages return `404`.
 
 Demo uses React Router with the basename `/demo`. Its authentication screens are at `/demo/sign-in` and `/demo/sign-up`, and the Demo sign-in flow opens `/demo/projects/atlas/structure`. Legacy URLs remain mapped to Demo.
 
@@ -27,7 +27,7 @@ Vite builds `dist/landing/index.html`, `dist/workspace/index.html`, and `dist/de
 
 Workspace connects its session to the shared API client at startup. The client adds the current Bearer token to protected requests, refreshes it on `401`, and retries the request once. Registration, login, and refresh use the public client. Registration creates the account and then signs in with the same credentials. The browser sends the HttpOnly refresh cookie, and the session keeps the JWT access token in memory.
 
-The Zustand store publishes the session status. During sign-in and restoration, TanStack Query fetches and caches `/users/me` before the store grants access to protected routes. Starting a new sign-in session or losing the current session clears the Workspace query cache.
+The Zustand store publishes the session status. During sign-in and restoration, TanStack Query fetches and caches `/users/me` before the store grants access to protected routes. The account menu displays the cached email. Sign-out uses the public client to call `/api/auth/logout`. The server revokes the refresh session and expires the cookie. After confirmation, Workspace clears the access token and query cache and redirects to sign-in. Starting a new sign-in session or losing the current session also clears the query cache.
 
 For local authentication, run `make dev` and open `http://localhost` or the configured Caddy port. The browser origin must match backend `APP_URL` for login and refresh. The backend needs the [JWT keys and database migrations](../backend/modules/core/auth/README.md#setup). Browser tests supply their own API responses.
 

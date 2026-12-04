@@ -51,6 +51,14 @@ export async function mockWorkspaceSession(page: Page, authenticated = false) {
         }
     });
     await page.route('**/api/auth/login', issueTokens);
+    await page.route('**/api/auth/logout', (route) =>
+        route.fulfill({
+            status: 204,
+            headers: {
+                'Set-Cookie': `${refreshCookie}=; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=0`,
+            },
+        }),
+    );
     await page.route('**/api/users/register', (route) =>
         route.fulfill({ status: 201, json: { data: user } }),
     );

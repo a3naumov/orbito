@@ -61,26 +61,109 @@ test('guests are redirected to sign-in from the Workspace home', async ({ page }
     await expect(page.locator('.workspace-shell')).toHaveCount(0);
 });
 
-test('the Workspace home renders an empty responsive shell after a reload', async ({ page }) => {
+test('the Workspace home restores the user and shows responsive navigation after a reload', async ({
+    page,
+}) => {
     await mockWorkspaceSession(page, true);
-    await page.goto('/workspace');
-    await expect(page).toHaveURL('/workspace/');
+    const userRequests: string[] = [];
+    page.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/api/users/me') {
+            userRequests.push(request.url());
+        }
+    });
+    await page.goto('/workspace?view=account');
+    await expect(page).toHaveURL('/workspace/?view=account');
     await expect(page.locator('.workspace-shell')).toBeVisible();
     await page.reload();
 
     const sidebar = page.locator('aside.workspace-sidebar');
     const content = page.getByRole('main');
     await expect(sidebar).toBeAttached();
-    await expect(sidebar).toBeEmpty();
     await expect(content).toBeEmpty();
     await expect(page.locator('.workspace-shell')).toBeVisible();
 
     if (await page.evaluate(() => matchMedia('(max-width: 820px)').matches)) {
         await expect(sidebar).toBeHidden();
+        await page.getByRole('button', { name: 'Open workspace navigation' }).click();
+        await expect(page.getByRole('dialog', { name: 'Workspace navigation' })).toBeVisible();
     } else {
         await expect(sidebar).toHaveCSS('width', '224px');
         await expect(sidebar).toHaveCSS('background-color', 'rgb(24, 27, 35)');
     }
+
+    const brand = page.getByRole('link', { name: 'Orbito home' });
+    await expect(brand).toHaveAttribute('href', '/workspace/');
+    const account = page.getByRole('button', { name: 'example@example.com' });
+    await account.press('Enter');
+    const menu = page.getByRole('menu');
+    await expect(menu.getByText('example@example.com', { exact: true })).toBeVisible();
+    await expect(menu.getByRole('menuitem')).toHaveText('Sign out');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(account).toBeFocused();
+
+    await brand.click();
+    await expect(page).toHaveURL('/workspace/');
+    await expect(page.getByRole('dialog', { name: 'Workspace navigation' })).toBeHidden();
+    expect(userRequests).toHaveLength(2);
+});
+
+test('Workspace signs out through the API and protects the URL after a reload', async ({
+    page,
+    context,
+}) => {
+    await mockWorkspaceSession(page, true);
+    const release = await holdWorkspaceRequest(page, '/api/auth/logout');
+    await page.goto('/workspace/');
+
+    if (await page.evaluate(() => matchMedia('(max-width: 820px)').matches)) {
+        await page.getByRole('button', { name: 'Open workspace navigation' }).click();
+    }
+
+    await page.getByRole('button', { name: 'example@example.com' }).click();
+    const logout = page.waitForRequest(
+        (request) => new URL(request.url()).pathname === '/api/auth/logout',
+    );
+
+    try {
+        await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
+        const request = await logout;
+        expect(request.method()).toBe('POST');
+        expect(await request.headerValue('authorization')).toBeNull();
+        const pending = page.getByRole('menuitem', { name: 'Signing out…' });
+        await expect(pending).toHaveAttribute('aria-disabled', 'true');
+        await expect(pending).toHaveAttribute('aria-busy', 'true');
+        await expect(page).toHaveURL('/workspace/');
+    } finally {
+        release();
+    }
+
+    await expect(page).toHaveURL('/workspace/sign-in');
+    const cookies = await context.cookies();
+    expect(cookies.some(({ name }) => name === 'jwt_refresh')).toBe(false);
+    await page.goto('/workspace/');
+    await expect(page).toHaveURL('/workspace/sign-in');
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});
+
+test('Workspace keeps the account open and retries a failed sign-out', async ({ page }) => {
+    await mockWorkspaceSession(page, true);
+    await page.route('**/api/auth/logout', (route) => route.fulfill({ status: 503, json: {} }), {
+        times: 1,
+    });
+    await page.goto('/workspace/');
+
+    if (await page.evaluate(() => matchMedia('(max-width: 820px)').matches)) {
+        await page.getByRole('button', { name: 'Open workspace navigation' }).click();
+    }
+
+    await page.getByRole('button', { name: 'example@example.com' }).click();
+    const signOut = page.getByRole('menuitem', { name: 'Sign out', exact: true });
+    await signOut.click();
+    await expect(page.getByRole('alert')).toHaveText('We could not sign you out. Try again.');
+    await expect(page).toHaveURL('/workspace/');
+    await signOut.click();
+    await expect(page).toHaveURL('/workspace/sign-in');
 });
 
 test('sign-in prioritizes Email, Password, and Sign in in keyboard order', async ({

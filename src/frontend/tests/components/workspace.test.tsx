@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,14 +11,24 @@ import { AuthPage } from '@/apps/workspace/modules/auth/components';
 afterEach(cleanup);
 
 describe('Workspace components', () => {
-    it('renders an empty sidebar and main area in the Workspace shell', () => {
+    it('renders the sidebar brand and cached email alongside the empty main area', () => {
+        const queryClient = new QueryClient();
+        queryClient.setQueryData(['auth', 'current-user'], {
+            id: 'user-id',
+            email: 'user@example.com',
+        });
         render(
-            <MemoryRouter>
-                <WorkspaceShell />
-            </MemoryRouter>,
+            <QueryClientProvider client={queryClient}>
+                <MemoryRouter basename="/workspace/" initialEntries={['/workspace/']}>
+                    <WorkspaceShell />
+                </MemoryRouter>
+            </QueryClientProvider>,
         );
-        const sidebar = screen.getByRole('complementary');
-        expect(sidebar.childElementCount).toBe(0);
+        const sidebar = within(screen.getByRole('complementary'));
+        expect(sidebar.getByRole('link', { name: 'Orbito home' }).getAttribute('href')).toBe(
+            '/workspace/',
+        );
+        expect(sidebar.getByRole('button', { name: 'user@example.com' })).toBeTruthy();
         expect(screen.getByRole('main').childElementCount).toBe(0);
     });
 

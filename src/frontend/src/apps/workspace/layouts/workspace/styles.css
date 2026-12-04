@@ -17,6 +17,17 @@
     min-width: 0;
     padding: 25px var(--workspace-gutter) 45px;
 }
+.workspace-mobile-header {
+    display: none;
+}
+.workspace-mobile-sidebar[data-slot='sheet-content'] {
+    width: min(260px, 86vw);
+    max-width: none;
+    overflow-y: auto;
+    border: 0;
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+}
 
 @media (max-width: 1020px) {
     .workspace-shell {
@@ -28,9 +39,18 @@
     .workspace-shell {
         --workspace-gutter: 20px;
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
     }
     .workspace-sidebar {
         display: none;
+    }
+    .workspace-mobile-header {
+        display: flex;
+        min-height: 61px;
+        align-items: center;
+        padding-inline: var(--workspace-gutter);
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
     }
 }
 
