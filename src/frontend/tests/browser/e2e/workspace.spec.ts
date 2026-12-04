@@ -125,3 +125,94 @@ test('validates registration before requesting it and signs in automatically', a
         await expect(page.locator('.workspace-shell')).toBeVisible();
     }
 });
+
+test('shows backend password validation on the registration field', async ({ page }) => {
+    await mockWorkspaceSession(page);
+    await page.route('**/api/users/register', (route) =>
+        route.fulfill({
+            status: 422,
+            json: {
+                error: {
+                    code: 'validation_failed',
+                    message: 'Validation failed.',
+                    details: { password: ['This password has appeared in a data leak.'] },
+                },
+            },
+        }),
+    );
+    await page.goto('/workspace/sign-up');
+    await page.getByLabel('Email address').fill('example@example.com');
+    const field = page.getByLabel('Password', { exact: true });
+    await field.fill('test-password');
+    await page.getByLabel('Confirm password').fill('test-password');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(field).toHaveAccessibleDescription('This password has appeared in a data leak.');
+    await expect(page).toHaveURL('/workspace/sign-up');
+});
+
+test('shows invalid credentials and opens Workspace after retrying a rejected protected request', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page);
+    await page.route(
+        '**/api/auth/login',
+        (route) =>
+            route.fulfill({
+                status: 401,
+                json: { message: 'Invalid credentials.' },
+            }),
+        { times: 1 },
+    );
+    await page.goto('/workspace/sign-in');
+    await page.getByLabel('Email address').fill('example@example.com');
+    const field = page.getByLabel('Password', { exact: true });
+    await field.fill('incorrect');
+    const submit = page.getByRole('button', { name: 'Sign in', exact: true });
+    await submit.click();
+    await expect(page.getByRole('alert')).toHaveText('Incorrect email or password.');
+    await expect(page).toHaveURL('/workspace/sign-in');
+
+    await page.route('**/api/users/me', (route) => route.fulfill({ status: 401, json: {} }), {
+        times: 1,
+    });
+    const refreshed = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === '/api/auth/refresh' && response.ok(),
+    );
+    await field.fill('test-password');
+    await submit.click();
+    await refreshed;
+    await expect(page).toHaveURL('/workspace/');
+    await expect(page.locator('.workspace-shell')).toBeVisible();
+});
+
+test('preserves the email when automatic sign-in fails after registration', async ({ page }) => {
+    await mockWorkspaceSession(page);
+    await page.route('**/api/auth/login', (route) => route.fulfill({ status: 503, json: {} }), {
+        times: 1,
+    });
+    await page.goto('/workspace/sign-up');
+    await page.getByLabel('Email address').fill('example@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('test-password');
+    await page.getByLabel('Confirm password').fill('test-password');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page).toHaveURL('/workspace/sign-in');
+    await expect(page.getByText('Your account was created. Sign in to continue.')).toBeVisible();
+    await expect(page.getByLabel('Email address')).toHaveValue('example@example.com');
+    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
+});
+
+test('keeps protected content hidden during a refresh outage and allows retry', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    await page.route('**/api/auth/refresh', (route) => route.fulfill({ status: 503, json: {} }), {
+        times: 1,
+    });
+    await page.goto('/workspace/');
+    await expect(page.getByRole('alert')).toHaveText(
+        'We could not check your session. Try again to continue.',
+    );
+    await expect(page.locator('.workspace-shell')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('.workspace-shell')).toBeVisible();
+});
