@@ -26,4 +26,5 @@ Vite builds `dist/landing/index.html`, `dist/workspace/index.html`, and `dist/de
 - `npm run dev` serves Landing, Workspace, and Demo on port 5173. All three run with or without a configured `API_PROXY_TARGET`.
 - `npm run build` checks types, lint, and architecture, then builds all three entries.
 - `npm run test:architecture` validates the dependency graph, ownership, component files, and entry points. `npm run format:check` checks formatting.
+- [Frontend testing](tests/README.md) covers the Landing and Workspace test suites and CI reports.
 - `npm run preview` serves the production build with the same public paths. Docker production serves the build through the repository Caddy configuration.

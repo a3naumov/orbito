@@ -229,6 +229,9 @@
 .preview-release-row .task-key {
     font-size: 9px;
 }
+.preview-release-row .task-key {
+    color: var(--muted-foreground);
+}
 .preview-task-row .person-avatar [data-slot='avatar-fallback'] {
     font-size: 7px;
 }

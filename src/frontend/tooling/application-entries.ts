@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
 import type { Connect, Plugin } from 'vite';
 
@@ -8,7 +9,11 @@ const legacyWorkspacePath =
     /^\/(?:projects(?:\/|$)|my-tasks\/?$|profile\/?$|sign-in\/?$|sign-up\/?$)/;
 const passthroughPath = /^\/(?:api|assets)(?:\/|$)/;
 
-const routeApplicationEntries: Connect.NextHandleFunction = (request, response, next) => {
+export function routeApplicationEntries(
+    request: IncomingMessage,
+    response: ServerResponse,
+    next: Connect.NextFunction,
+) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
         next();
         return;
@@ -60,7 +65,7 @@ const routeApplicationEntries: Connect.NextHandleFunction = (request, response, 
     }
 
     next();
-};
+}
 
 export function applicationEntries(): Plugin {
     return {

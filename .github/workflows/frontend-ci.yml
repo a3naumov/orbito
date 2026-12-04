@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'src/frontend/**'
+      - 'docker/caddy/Caddyfile'
+      - 'docker/frontend/Dockerfile'
       - '.github/workflows/frontend-ci.yml'
 
 permissions:
@@ -40,4 +42,45 @@ jobs:
         run: npm run format:check
 
       - name: Build frontend
+        id: build
         run: npm run build
+
+      - name: Check test sources
+        run: npm run check:tests
+
+      - name: Run unit and component tests with coverage
+        run: npm run test:coverage
+
+      - name: Install browser engines
+        id: browsers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm exec -- playwright install --with-deps chromium firefox webkit
+
+      - name: Run browser scenarios
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: npm run test:e2e
+
+      - name: Run accessibility scans
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: npm run test:accessibility
+
+      - name: Check visual baselines
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:visual
+
+      - name: Check production routing through Caddy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:routing
+
+      - name: Collect Lighthouse reports
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: npm run test:performance
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: frontend-test-reports
+          path: |
+            src/frontend/coverage/
+            src/frontend/test-results/

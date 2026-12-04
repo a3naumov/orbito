@@ -4,3 +4,8 @@
 # Dependencies and build output
 /node_modules/
 /dist/
+
+# Test reports and diagnostics
+/coverage/
+/playwright-report/
+/test-results/

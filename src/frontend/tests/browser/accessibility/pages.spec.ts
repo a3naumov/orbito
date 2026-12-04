@@ -1,0 +1,34 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+for (const [path, readySelector] of [
+    ['/', '.marketing-page'],
+    ['/workspace/', '.workspace-shell'],
+    ['/workspace/sign-in', '.auth-form'],
+    ['/workspace/sign-up', '.auth-form'],
+] as const) {
+    for (const width of [1440, 390]) {
+        test(`${path} at ${width}px passes the automated WCAG A/AA scan`, async ({
+            page,
+        }, testInfo) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(path);
+            await expect(page.locator(readySelector)).toBeVisible();
+            await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+            const results = await new AxeBuilder({ page })
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+                .analyze();
+            await testInfo.attach('axe-violations', {
+                body: JSON.stringify(results.violations, null, 2),
+                contentType: 'application/json',
+            });
+            expect(
+                results.violations.map(({ id, nodes }) => ({
+                    id,
+                    targets: nodes.map(({ target }) => target),
+                })),
+            ).toEqual([]);
+        });
+    }
+}
