@@ -18,11 +18,23 @@
 
 ## Usage
 
-Register a user with an email address and a password. The password must contain at least 8 characters and no more than 72 bytes, with no null bytes.
+Register a user with an email address and a password. The default policy requires at least 8 characters. Spaces and Unicode are allowed within the bcrypt limit of 72 bytes. Null bytes are rejected.
 
 ```sh
 curl http://localhost/api/users/register \
-    --json '{"email":"alice@example.com","password":"a local example password"}'
+    --json '{"email":"alice@example.com","password":"amber lanterns along the harbour"}'
 ```
 
 The API returns `201 Created` with `data.id` and `data.email`. Invalid input returns `422 Unprocessable Entity`, and a duplicate normalized email returns `409 Conflict`. After registration, use the [Auth API](../auth/README.md) to sign in and get a token for `GET /api/users/me`.
+
+The registration use case enforces the password policy before hashing and saving the password. Change the policy in [config/user.php](config/user.php) under `user.password`. To add a strength rule, implement `PasswordRule` and register it with the container tag `user.password.rules.strength`. `UserServiceProvider` assembles the tagged rules into groups. The policy reports all failures in the first group that fails.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `min_length` | `8` | Minimum number of characters. |
+| `mixed_case` | `false` | Require uppercase and lowercase letters. |
+| `numbers` | `false` | Require a numeric character. |
+| `symbols` | `false` | Require a Unicode separator, symbol or punctuation character. |
+| `uncompromised` | `true` | Reject passwords found in Have I Been Pwned. |
+
+The breach check sends the first five characters of the password's SHA-1 hash to Have I Been Pwned. If the service times out after two seconds or returns an HTTP error, registration can proceed after the local checks pass. The policy applies when creating an account. [Pwned Passwords API](https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange)
