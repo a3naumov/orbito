@@ -8,6 +8,7 @@ use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Domain\Project\Exception\InvalidStoredProject;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
+use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
 
 final readonly class ListProjectsHandler
 {
@@ -17,13 +18,13 @@ final readonly class ListProjectsHandler
     }
 
     /**
-     * @return list<Project>
+     * @return Page<Project>
      *
      * @throws InvalidStoredProject
      * @throws ProjectReadFailed
      */
-    public function handle(ListProjectsQuery $query): array
+    public function handle(ListProjectsQuery $query): Page
     {
-        return $this->projects->all();
+        return $this->projects->paginate(parameters: $query->pagination);
     }
 }

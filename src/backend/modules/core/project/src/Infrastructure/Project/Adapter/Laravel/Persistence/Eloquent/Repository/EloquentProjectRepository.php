@@ -9,6 +9,8 @@ use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Mapper\ProjectMapper;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Model\ProjectModel;
+use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
+use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 final readonly class EloquentProjectRepository implements ProjectRepository
@@ -30,23 +32,23 @@ final readonly class EloquentProjectRepository implements ProjectRepository
         return null === $model ? null : $this->mapper->toDomain(model: $model);
     }
 
-    public function all(): array
+    public function paginate(PageParameters $parameters): Page
     {
         $query = ProjectModel::query();
 
         try {
             $query->orderBy('id');
+            $page = $query->paginate(perPage: $parameters->perPage, page: $parameters->page);
+            $projects = [];
+
+            foreach ($page->getCollection() as $model) {
+                $projects[] = $this->mapper->toDomain(model: $model);
+            }
+
+            return new Page(items: $projects, parameters: $parameters, total: $page->total());
         } catch (\InvalidArgumentException $exception) {
-            throw new ProjectReadFailed(message: 'Could not order projects by identifier.', previous: $exception);
+            throw new ProjectReadFailed(message: 'Could not paginate projects.', previous: $exception);
         }
-
-        $projects = [];
-
-        foreach ($query->get() as $model) {
-            $projects[] = $this->mapper->toDomain(model: $model);
-        }
-
-        return $projects;
     }
 
     public function update(Project $project): bool

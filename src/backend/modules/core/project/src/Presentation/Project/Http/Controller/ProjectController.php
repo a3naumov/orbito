@@ -15,9 +15,12 @@ use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsHan
 use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsQuery;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
+use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Presentation\Project\Http\Request\ProjectNameRequest;
 use Orbito\Core\Project\Presentation\Project\Http\Resource\ProjectResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
+use Orbito\Shared\ApiKit\Presentation\Pagination\Http\Request\PaginationRequest;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,15 +28,23 @@ final readonly class ProjectController
 {
     public function __construct(
         private ApiExceptionResponder $errors,
+        private PageResponseFactory $pages,
     ) {
     }
 
-    public function index(Request $request, ListProjectsHandler $handler): Response
+    /**
+     * @response array{data: list<ProjectResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
+     */
+    public function index(PaginationRequest $request, ListProjectsHandler $handler): Response
     {
         try {
-            $projects = $handler->handle(query: new ListProjectsQuery());
+            $projects = $handler->handle(query: new ListProjectsQuery(pagination: $request->parameters()));
 
-            return ProjectResource::collection($projects)->response($request);
+            return $this->pages->make(
+                page: $projects,
+                request: $request,
+                resource: static fn (Project $project): ProjectResource => new ProjectResource($project),
+            );
         } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }

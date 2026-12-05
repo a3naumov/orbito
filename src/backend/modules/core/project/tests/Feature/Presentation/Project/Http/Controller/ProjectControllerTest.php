@@ -63,7 +63,38 @@ final class ProjectControllerTest extends TestCase
         $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project', 'user_id' => self::USER_ID];
         DB::table('projects')->insert([$second, $first]);
 
-        $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => [$first, $second]]);
+        $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson([
+            'data' => [$first, $second],
+            'meta' => ['current_page' => 1, 'per_page' => 20, 'total' => 2, 'last_page' => 1],
+        ]);
+    }
+
+    public function testPaginatesProjectsWithoutCountingSoftDeletedRows(): void
+    {
+        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'user_id' => self::USER_ID];
+        $deleted = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Deleted project', 'user_id' => self::USER_ID];
+        $last = ['id' => '00000000-0000-4000-8000-000000000003', 'name' => 'Last project', 'user_id' => self::USER_ID];
+        DB::table('projects')->insert([$last, $deleted, $first]);
+        $this->deleteJson(self::ENDPOINT.'/'.$deleted['id'])->assertNoContent();
+
+        $this->getJson(self::ENDPOINT.'?page=2&per_page=1')->assertOk()->assertExactJson([
+            'data' => [$last],
+            'meta' => ['current_page' => 2, 'per_page' => 1, 'total' => 2, 'last_page' => 2],
+        ]);
+        $this->getJson(self::ENDPOINT.'?page=3&per_page=1')->assertOk()->assertExactJson([
+            'data' => [],
+            'meta' => ['current_page' => 3, 'per_page' => 1, 'total' => 2, 'last_page' => 2],
+        ]);
+    }
+
+    public function testRejectsInvalidPaginationParameters(): void
+    {
+        foreach (['page=0&per_page=101', 'page[]=1&per_page=abc', 'page=9223372036854775807&per_page='] as $query) {
+            $this->getJson(self::ENDPOINT.'?'.$query)
+                ->assertUnprocessable()
+                ->assertJsonPath('error.code', 'validation_failed')
+                ->assertJsonStructure(['error' => ['details' => ['page', 'per_page']]]);
+        }
     }
 
     public function testUpdatesNameAndUpdateTimestamp(): void
@@ -106,7 +137,10 @@ final class ProjectControllerTest extends TestCase
         $this->deleteJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNoContent();
         $this->assertDatabaseHas('projects', ['id' => self::PROJECT_ID, 'deleted_at' => $deletedAt]);
 
-        $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['data' => []]);
+        $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson([
+            'data' => [],
+            'meta' => ['current_page' => 1, 'per_page' => 20, 'total' => 0, 'last_page' => 1],
+        ]);
         $this->getJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNotFound();
     }
 

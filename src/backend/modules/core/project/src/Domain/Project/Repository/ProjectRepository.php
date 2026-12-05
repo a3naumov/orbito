@@ -7,6 +7,8 @@ namespace Orbito\Core\Project\Domain\Project\Repository;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Domain\Project\Exception\InvalidStoredProject;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
+use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
+use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 interface ProjectRepository
@@ -19,12 +21,12 @@ interface ProjectRepository
     public function find(Uuid $id): ?Project;
 
     /**
-     * @return list<Project>
+     * @return Page<Project>
      *
      * @throws InvalidStoredProject
      * @throws ProjectReadFailed
      */
-    public function all(): array;
+    public function paginate(PageParameters $parameters): Page;
 
     public function update(Project $project): bool;
 

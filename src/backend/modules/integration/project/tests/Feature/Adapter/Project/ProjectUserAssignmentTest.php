@@ -41,7 +41,10 @@ final class ProjectUserAssignmentTest extends TestCase
         $response->assertExactJson(['data' => $project]);
         $this->assertDatabaseHas('projects', $project);
         $this->getJson(self::PROJECTS.'/'.$projectId)->assertOk()->assertExactJson(['data' => $project]);
-        $this->getJson(self::PROJECTS)->assertOk()->assertExactJson(['data' => [$project]]);
+        $this->getJson(self::PROJECTS)->assertOk()->assertExactJson([
+            'data' => [$project],
+            'meta' => ['current_page' => 1, 'per_page' => 20, 'total' => 1, 'last_page' => 1],
+        ]);
     }
 
     public function testReadsConfiguredUserHeaderAndIgnoresUserIdInBody(): void

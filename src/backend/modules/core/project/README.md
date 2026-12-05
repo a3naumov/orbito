@@ -6,7 +6,7 @@
 
 ## Capabilities
 
-- List and create projects with `GET /api/projects` and `POST /api/projects`.
+- List projects by page with `GET /api/projects?page=1&per_page=20` and create them with `POST /api/projects`.
 - Read, update, and soft-delete a project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
 - Include the saved `user_id` in project responses.
