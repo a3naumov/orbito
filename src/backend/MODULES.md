@@ -28,6 +28,7 @@
 
 | Module | Version | When to use |
 | --- | --- | --- |
+| [orbito/shared-api-documentation](modules/shared/api-documentation/README.md) | 0.1.0 | Browse the local API reference or generate the OpenAPI specification. |
 | [orbito/shared-api-kit](modules/shared/api-kit/README.md) | 0.1.0 | Return Laravel API errors in a consistent JSON format. |
 | [orbito/shared-identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
 | [orbito/shared-module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |
