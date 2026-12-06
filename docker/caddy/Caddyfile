@@ -58,7 +58,7 @@ https://{$CADDY_DOMAIN} {
 
 		@workspace_page {
 			method GET HEAD
-			path /workspace/ /workspace/sign-in /workspace/sign-in/ /workspace/sign-up /workspace/sign-up/
+			path /workspace/ /workspace/sign-in /workspace/sign-in/ /workspace/sign-up /workspace/sign-up/ /workspace/projects /workspace/projects/
 		}
 		handle @workspace_page {
 			rewrite * /workspace/index.html

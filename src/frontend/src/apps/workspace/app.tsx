@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SessionStatus, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage } from './modules/home';
+import { ProjectsPage, projectsPath } from './modules/projects';
 
 const signInPath = '/sign-in';
 const signUpPath = '/sign-up';
@@ -32,10 +33,15 @@ export default function App() {
                 <Routes>
                     <Route
                         element={
-                            signedIn ? <WorkspaceShell /> : <Navigate to={signInPath} replace />
+                            signedIn ? (
+                                <WorkspaceShell projectsHref={projectsPath} />
+                            ) : (
+                                <Navigate to={signInPath} replace />
+                            )
                         }
                     >
                         <Route index element={<HomePage />} />
+                        <Route path={projectsPath} element={<ProjectsPage />} />
                     </Route>
                     <Route element={signedIn ? <Navigate to="/" replace /> : <Outlet />}>
                         <Route

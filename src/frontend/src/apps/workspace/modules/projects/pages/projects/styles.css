@@ -1,0 +1,64 @@
+.workspace-projects-heading {
+    display: flex;
+    min-height: 62px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+}
+.workspace-projects-heading h1 {
+    font-size: 34px;
+    font-weight: 660;
+    letter-spacing: -1.15px;
+}
+.workspace-projects-loading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+}
+.workspace-projects-loading svg {
+    width: 15px;
+    height: 15px;
+    color: var(--accent-foreground);
+}
+.workspace-projects-panel {
+    min-height: 100px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--panel-shadow);
+}
+.workspace-projects-panel [data-slot='table-row'] {
+    border-bottom-color: var(--border);
+}
+.workspace-projects-item {
+    display: flex;
+    min-height: 55px;
+    align-items: center;
+    gap: 10px;
+    padding-block: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.workspace-projects-item strong {
+    font-size: 13px;
+    font-weight: 620;
+}
+.workspace-projects-state {
+    padding: 18px 14px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+}
+.workspace-projects-state button {
+    margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+    .workspace-projects-heading h1 {
+        font-size: 30px;
+    }
+}

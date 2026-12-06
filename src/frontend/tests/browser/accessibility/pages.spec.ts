@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceProjects } from '../workspace-projects';
 import { mockWorkspaceSession } from '../workspace-session';
 
 for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
+    ['/workspace/projects', '.workspace-projects .table-pagination'],
     ['/workspace/sign-in', '.auth-form'],
     ['/workspace/sign-up', '.auth-form'],
 ] as const) {
@@ -12,7 +14,14 @@ for (const [path, readySelector] of [
         test(`${path} at ${width}px passes the automated WCAG A/AA scan`, async ({
             page,
         }, testInfo) => {
-            await mockWorkspaceSession(page, path === '/workspace/');
+            await mockWorkspaceSession(
+                page,
+                path === '/workspace/' || path === '/workspace/projects',
+            );
+
+            if (path === '/workspace/projects') {
+                await mockWorkspaceProjects(page);
+            }
             await page.setViewportSize({ width, height: 900 });
             await page.goto(path);
             await expect(page.locator(readySelector)).toBeVisible();

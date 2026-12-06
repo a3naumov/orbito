@@ -4,7 +4,7 @@ import type { Connect, Plugin } from 'vite';
 
 const demoRoot = '/demo/';
 const workspaceRoot = '/workspace/';
-const workspaceAuthPath = /^\/workspace\/(?:sign-in|sign-up)\/?$/;
+const workspacePagePath = /^\/workspace\/(?:sign-in|sign-up|projects)\/?$/;
 const legacyWorkspacePath =
     /^\/(?:projects(?:\/|$)|my-tasks\/?$|profile\/?$|sign-in\/?$|sign-up\/?$)/;
 const passthroughPath = /^\/(?:api|assets)(?:\/|$)/;
@@ -56,7 +56,7 @@ export function routeApplicationEntries(
         request.url = `/landing/index.html${search}`;
     } else if (pathname.startsWith(demoRoot)) {
         request.url = `/demo/index.html${search}`;
-    } else if (pathname === workspaceRoot || workspaceAuthPath.test(pathname)) {
+    } else if (pathname === workspaceRoot || workspacePagePath.test(pathname)) {
         request.url = `/workspace/index.html${search}`;
     } else if (
         !pathname.startsWith(workspaceRoot) &&

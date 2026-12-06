@@ -10,6 +10,7 @@ One Vite package serves three React applications. Landing at `/`, Workspace unde
 - `src/apps/demo/shared/workspace-ui` contains UI reused by workspace modules. `src/shared` contains the theme, shadcn families, brand, reusable presentation, and generic utilities.
 - `src/shared/api` owns the Axios clients for same-origin `/api` requests. Product modules import `apiClient` for protected requests and `publicApiClient` for public endpoints through `@/shared/api`.
 - Workspace provides one TanStack Query client from `src/apps/workspace/shared/query`. Product modules own query keys and options in `queries/` and implement their HTTP requests in `api/`.
+- `src/shared/pagination` owns paginated response decoding, URL pagination state, and the table footer. Workspace Projects fetches one page at a time from `/api/projects`. Demo uses the same footer for its local lists.
 
 A module exposes its public API through its root `index.ts`. Inside a module, use the destination directory's `index.ts` for cross-directory imports. Keep one React component per file, use kebab-case, and place routed pages at their router-relative paths. For example, the task view is in `pages/projects/atlas/tasks/[task-key]/` and its index owns the lazy page import. The architecture policy enforces module ownership and declares shared-to-shared dependencies.
 
@@ -17,7 +18,7 @@ The shared Tailwind and shadcn theme is `src/shared/ui/theme/theme.css`. Each ap
 
 ## URLs and serving
 
-Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. Guests opening `/workspace/` go to sign-in. Authenticated users opening either form go to `/workspace/`, where the layout renders the sidebar and account menu. `/workspace` redirects to `/workspace/` and preserves query strings. Unknown Workspace pages return `404`.
+Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. The home page and `/workspace/projects` require an authenticated session. The Projects URL accepts `page` and `per_page`. Authenticated users opening either form go to `/workspace/`, where the layout renders the sidebar and account menu. `/workspace` redirects to `/workspace/` and preserves query strings. Unknown Workspace pages return `404`.
 
 Demo uses React Router with the basename `/demo`. Its authentication screens are at `/demo/sign-in` and `/demo/sign-up`, and the Demo sign-in flow opens `/demo/projects/atlas/structure`. Legacy URLs remain mapped to Demo.
 

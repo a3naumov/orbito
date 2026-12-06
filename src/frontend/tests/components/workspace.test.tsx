@@ -20,13 +20,16 @@ describe('Workspace components', () => {
         render(
             <QueryClientProvider client={queryClient}>
                 <MemoryRouter basename="/workspace/" initialEntries={['/workspace/']}>
-                    <WorkspaceShell />
+                    <WorkspaceShell projectsHref="/projects" />
                 </MemoryRouter>
             </QueryClientProvider>,
         );
         const sidebar = within(screen.getByRole('complementary'));
         expect(sidebar.getByRole('link', { name: 'Orbito home' }).getAttribute('href')).toBe(
             '/workspace/',
+        );
+        expect(sidebar.getByRole('link', { name: 'Projects' }).getAttribute('href')).toBe(
+            '/workspace/projects',
         );
         expect(sidebar.getByRole('button', { name: 'user@example.com' })).toBeTruthy();
         expect(screen.getByRole('main').childElementCount).toBe(0);

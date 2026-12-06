@@ -23,6 +23,8 @@ describe('application entry routing', () => {
         ['/workspace/', '/workspace/index.html'],
         ['/workspace/sign-in?ref=qa', '/workspace/index.html?ref=qa'],
         ['/workspace/sign-up/', '/workspace/index.html'],
+        ['/workspace/projects?page=2&per_page=20', '/workspace/index.html?page=2&per_page=20'],
+        ['/workspace/projects/', '/workspace/index.html'],
     ])('routes %s to its HTML entry', (url, entry) => {
         const { request, response, next } = route(url);
         expect(request.url).toBe(entry);
