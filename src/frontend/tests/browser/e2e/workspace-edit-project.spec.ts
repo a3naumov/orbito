@@ -115,6 +115,46 @@ test('Edit project saves a key-only change and can clear the description', async
     await expect(description).toHaveValue('');
 });
 
+test('Edit project keeps the draft after a server error and allows a retry', async ({ page }) => {
+    await mockWorkspaceSession(page, true);
+    await mockEditableProjects(page);
+    let writes = 0;
+    await page.route(`**${atlasApi}`, (route) => {
+        if (route.request().method() === 'PUT') {
+            writes++;
+
+            if (writes === 1) {
+                return route.fulfill({ status: 503, json: {} });
+            }
+        }
+
+        return route.fallback();
+    });
+    await page.goto(editAtlasUrl);
+    const name = page.getByRole('textbox', { name: 'Project name' });
+    const key = page.getByRole('textbox', { name: 'Project key' });
+    const description = page.getByRole('textbox', { name: 'Description' });
+    const save = page.getByRole('button', { name: 'Save changes' });
+    await name.fill('Atlas Roadmap');
+    await key.fill('AR');
+    await description.fill('Plan the next release.');
+    await save.click();
+
+    const alert = page.getByRole('alert');
+    await expect(alert.getByText('Couldn’t save changes', { exact: true })).toBeVisible();
+    await expect(alert).toContainText(
+        'Your edits are still in the form. Try saving again in a moment.',
+    );
+    await expect(name).toHaveValue('Atlas Roadmap');
+    await expect(key).toHaveValue('AR');
+    await expect(description).toHaveValue('Plan the next release.');
+    await save.click();
+
+    await expect(alert).toBeHidden();
+    await expect(page.getByText('Your changes to Atlas Roadmap were saved.')).toBeVisible();
+    expect(writes).toBe(2);
+});
+
 test('Edit project keeps the draft and displays client and server validation', async ({ page }) => {
     await mockWorkspaceSession(page, true);
     await mockEditableProjects(page);

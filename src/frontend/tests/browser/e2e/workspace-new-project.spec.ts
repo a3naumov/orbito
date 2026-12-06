@@ -124,7 +124,7 @@ test('New project suggests a key until it is edited and shows field validation',
     expect(requests).toBe(1);
 });
 
-test('New project keeps the name after a failed request and allows a retry', async ({ page }) => {
+test('New project keeps the draft after a server error and allows a retry', async ({ page }) => {
     await mockWorkspaceSession(page, true);
     await mockWorkspaceProjects(page);
     let requests = 0;
@@ -137,11 +137,19 @@ test('New project keeps the name after a failed request and allows a retry', asy
     });
     await page.goto(newProjectPath);
     const name = page.getByRole('textbox', { name: 'Project name' });
+    const key = page.getByRole('textbox', { name: 'Project key' });
+    const description = page.getByRole('textbox', { name: 'Description' });
     const submit = page.getByRole('button', { name: 'Create project' });
     await name.fill(createdProject.name);
+    await key.fill(createdProject.key);
+    await description.fill(createdProject.description);
     await submit.click();
-    await expect(page.getByRole('alert')).toHaveText('Couldn’t create the project. Try again.');
+    const alert = page.getByRole('alert');
+    await expect(alert.getByText('Couldn’t create project', { exact: true })).toBeVisible();
+    await expect(alert).toContainText('Your project details are still in the form.');
     await expect(name).toHaveValue(createdProject.name);
+    await expect(key).toHaveValue(createdProject.key);
+    await expect(description).toHaveValue(createdProject.description);
     await submit.click();
     await expect(page).toHaveURL(projectsPath);
     await expect(page.getByText('Launch plan is ready for its first tasks.')).toBeVisible();

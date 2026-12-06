@@ -118,8 +118,7 @@
     color: var(--primary-foreground);
 }
 
-.project-form-error,
-.project-form-alert {
+.project-form-error {
     display: flex;
     align-items: flex-start;
     gap: 7px;
@@ -127,8 +126,7 @@
     font-size: 12px;
 }
 
-.project-form-error svg,
-.project-form-alert svg {
+.project-form-error svg {
     width: 14px;
     height: 14px;
     flex: none;
@@ -136,9 +134,45 @@
 }
 
 .project-form-alert {
-    padding: 10px 12px;
+    display: flex;
+    min-height: 63px;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
     border: 1px solid var(--project-error-border);
-    border-radius: 6px;
+    border-radius: 7px;
     background: var(--project-error-background);
+    color: var(--project-error-foreground);
+}
+
+.project-form-alert-icon {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    flex: none;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--project-error-icon-background);
+    color: var(--validation-error-foreground);
+}
+
+.project-form-alert-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.project-form-alert-message {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 16px;
+    overflow-wrap: anywhere;
+}
+
+.project-form-alert-message strong {
+    color: var(--project-error-title);
     font-size: 13px;
+    font-weight: 650;
+    line-height: 17px;
 }

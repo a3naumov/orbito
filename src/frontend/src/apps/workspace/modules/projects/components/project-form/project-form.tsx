@@ -115,8 +115,8 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
         } catch (error) {
             if (form.isConnected) {
                 const fallback = editing
-                    ? 'Couldn’t save the changes. Try again.'
-                    : 'Couldn’t create the project. Try again.';
+                    ? 'Your edits are still in the form. Try saving again in a moment.'
+                    : 'Your project details are still in the form. Try again in a moment.';
                 showErrors(form, readProjectErrors(error, fallback));
             }
         } finally {
@@ -135,10 +135,17 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
             }}
         >
             {errors.form && (
-                <p className="project-form-alert" role="alert">
-                    <CircleAlert aria-hidden="true" />
-                    {errors.form}
-                </p>
+                <div className="project-form-alert" role="alert">
+                    <span className="project-form-alert-icon" aria-hidden="true">
+                        <CircleAlert />
+                    </span>
+                    <div className="project-form-alert-message">
+                        <strong>
+                            {editing ? 'Couldn’t save changes' : 'Couldn’t create project'}
+                        </strong>
+                        <p>{errors.form}</p>
+                    </div>
+                </div>
             )}
             <div className="project-form-details">
                 <h2>Project details</h2>

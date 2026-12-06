@@ -9,8 +9,11 @@
     --invalid-input-border: #d5685c;
     --auth-error-background: #fff5f3;
     --auth-error-border: #f1c9c2;
-    --project-error-background: #fff6f3;
-    --project-error-border: #edc8bf;
+    --project-error-background: #fff5f3;
+    --project-error-border: #ebc3bc;
+    --project-error-icon-background: #fce3de;
+    --project-error-title: #a13328;
+    --project-error-foreground: #72443e;
     --inverse-error-foreground: #ffb4a6;
     --inverse-error-icon-background: #352822;
     --inverse-error-icon-foreground: #ff956b;
