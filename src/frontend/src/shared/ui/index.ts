@@ -24,6 +24,7 @@ export {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
+    FormErrorAlert,
     IconTile,
     Input,
     Label,

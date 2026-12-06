@@ -1,10 +1,10 @@
-import { CircleAlert, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Link } from 'react-router';
 import type { To } from 'react-router';
 import { z } from 'zod';
-import { Button, Input, Label, Textarea } from '@/shared/ui';
+import { Button, FormErrorAlert, Input, Label, Textarea } from '@/shared/ui';
 import { readProjectErrors } from '../../api';
 import type { Project, ProjectDetails } from '../../api';
 import { ProjectFieldError } from './project-field-error';
@@ -135,17 +135,10 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
             }}
         >
             {errors.form && (
-                <div className="project-form-alert" role="alert">
-                    <span className="project-form-alert-icon" aria-hidden="true">
-                        <CircleAlert />
-                    </span>
-                    <div className="project-form-alert-message">
-                        <strong>
-                            {editing ? 'Couldn’t save changes' : 'Couldn’t create project'}
-                        </strong>
-                        <p>{errors.form}</p>
-                    </div>
-                </div>
+                <FormErrorAlert
+                    title={editing ? 'Couldn’t save changes' : 'Couldn’t create project'}
+                    description={errors.form}
+                />
             )}
             <div className="project-form-details">
                 <h2>Project details</h2>

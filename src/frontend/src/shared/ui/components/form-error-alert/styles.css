@@ -1,0 +1,43 @@
+.form-error-alert {
+    display: flex;
+    min-height: 63px;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border: 1px solid var(--form-error-border);
+    border-radius: 7px;
+    background: var(--form-error-background);
+    color: var(--form-error-foreground);
+}
+
+.form-error-alert-icon {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    flex: none;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--form-error-icon-background);
+    color: var(--validation-error-foreground);
+}
+
+.form-error-alert-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.form-error-alert-message {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 16px;
+    overflow-wrap: anywhere;
+}
+
+.form-error-alert-message strong {
+    color: var(--form-error-title);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 17px;
+}
