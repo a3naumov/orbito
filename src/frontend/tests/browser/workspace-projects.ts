@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test';
 
-const names = ['Atlas', 'Beacon', 'Studio', 'Customer research', 'Product launches'];
+const projects = [
+    { name: 'Atlas', key: 'AT', description: 'Product development and release planning' },
+    { name: 'Beacon', key: 'BCN', description: 'Support requests and operational follow-up' },
+    { name: 'Studio', key: 'STU', description: 'Design system and shared assets' },
+    { name: 'Customer research', key: 'CR', description: null },
+    { name: 'Product launches', key: 'PL', description: null },
+];
 
 const projectsUrl = /\/api\/projects(?:\?|$)/;
 
@@ -30,7 +36,11 @@ export async function mockWorkspaceProjects(page: Page, total = 47) {
             json: {
                 data: Array.from({ length: count }, (_, index) => ({
                     id: `project-${offset + index + 1}`,
-                    name: names[offset + index] ?? `Project ${offset + index + 1}`,
+                    ...(projects[offset + index] ?? {
+                        name: `Project ${offset + index + 1}`,
+                        key: `P${offset + index + 1}`,
+                        description: null,
+                    }),
                     user_id: '01992380-54a3-7b10-ab3b-a27be1054cf4',
                 })),
                 meta: {

@@ -8,6 +8,8 @@ const projectsApi = '/api/projects';
 const createdProject = {
     id: '01992380-54a3-7b10-ab3b-a27be1054cf5',
     name: 'Launch plan',
+    key: 'LP',
+    description: 'Plan the next launch.',
     user_id: '01992380-54a3-7b10-ab3b-a27be1054cf4',
 };
 
@@ -62,6 +64,7 @@ test('New project validates the name in the browser and displays backend validat
     await name.fill('   ');
     await expect(submit).toBeDisabled();
     await name.fill('🚀'.repeat(256));
+    await page.getByRole('textbox', { name: 'Project key' }).fill('LP');
     await submit.click();
     await expect(name).toHaveAccessibleDescription('Use 255 characters or fewer.');
     await expect(name).toBeFocused();
@@ -72,6 +75,52 @@ test('New project validates the name in the browser and displays backend validat
     await expect(name).toHaveAccessibleDescription(message);
     await expect(name).toHaveValue('Launch plan');
     await expect(name).toBeFocused();
+    expect(requests).toBe(1);
+});
+
+test('New project suggests a key until it is edited and shows field validation', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    let requests = 0;
+    const message = 'This project key is already in use.';
+    await page.route(`**${projectsApi}`, (route) => {
+        requests++;
+        expect(route.request().postDataJSON()).toMatchObject({ key: 'RD123' });
+
+        return route.fulfill({
+            status: 422,
+            json: { error: { message, details: { key: [message] } } },
+        });
+    });
+    await page.goto(newProjectPath);
+    const name = page.getByRole('textbox', { name: 'Project name' });
+    const key = page.getByRole('textbox', { name: 'Project key' });
+    const description = page.getByRole('textbox', { name: 'Description' });
+    const submit = page.getByRole('button', { name: 'Create project' });
+    await name.fill('Atlas');
+    await expect(key).toHaveValue('ATL');
+    await name.fill('Atlas Roadmap');
+    await expect(key).toHaveValue('AR');
+    await name.fill('Atlas Roadmap For The Next Release');
+    await expect(key).toHaveValue('ARFTN');
+    await key.fill('a12345');
+    await name.fill('Roadmap');
+    await expect(key).toHaveValue('A12345');
+    await description.fill('я'.repeat(2001));
+    await submit.click();
+    await expect(key).toBeFocused();
+    await expect(key).toHaveAccessibleDescription(/Use 2 to 5 letters and digits/);
+    await expect(description).toHaveAccessibleDescription('Use 2,000 characters or fewer.');
+    expect(requests).toBe(0);
+
+    await key.fill('rd123');
+    await description.fill(createdProject.description);
+    await submit.click();
+    await expect(key).toBeFocused();
+    await expect(key).toHaveAccessibleDescription(new RegExp(message));
+    await expect(key).toHaveValue('RD123');
+    await expect(description).toHaveValue(createdProject.description);
     expect(requests).toBe(1);
 });
 
@@ -115,7 +164,11 @@ test('New project submits once and refreshes the list after success', async ({ p
         requests++;
         expect(route.request().method()).toBe('POST');
         expect(await route.request().headerValue('authorization')).toBe('Bearer access-1');
-        expect(route.request().postDataJSON()).toEqual({ name: createdProject.name });
+        expect(route.request().postDataJSON()).toEqual({
+            name: createdProject.name,
+            key: createdProject.key,
+            description: createdProject.description,
+        });
         projects = [createdProject];
         await route.fulfill({ status: 201, json: { data: createdProject } });
     });
@@ -125,12 +178,15 @@ test('New project submits once and refreshes the list after success', async ({ p
     await page.getByRole('link', { name: 'New project' }).click();
     const name = page.getByRole('textbox', { name: 'Project name' });
     await name.fill(`  ${createdProject.name}  `);
+    const description = page.getByRole('textbox', { name: 'Description' });
+    await description.fill(`  ${createdProject.description}  `);
     const release = await holdWorkspaceRequest(page, projectsApi);
 
     try {
         await page.getByRole('button', { name: 'Create project' }).click();
         await expect(page.getByRole('button', { name: 'Creating project…' })).toBeDisabled();
         await expect(name).toHaveAttribute('readonly');
+        await expect(description).toHaveAttribute('readonly');
         await name.press('Enter');
     } finally {
         release();
@@ -179,6 +235,12 @@ test('Open project in the creation toast goes to edit and keeps the list page', 
     await expect(page).toHaveURL(`${projectsPath}/${createdProject.id}/edit`);
     await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue(
         createdProject.name,
+    );
+    await expect(page.getByRole('textbox', { name: 'Project key' })).toHaveValue(
+        createdProject.key,
+    );
+    await expect(page.getByRole('textbox', { name: 'Description' })).toHaveValue(
+        createdProject.description,
     );
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(listUrl);

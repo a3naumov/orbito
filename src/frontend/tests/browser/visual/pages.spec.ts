@@ -10,7 +10,7 @@ for (const [name, path, readySelector] of [
         '/workspace/projects?per_page=5',
         '.workspace-projects table[aria-busy="false"]',
     ],
-    ['workspace-new-project', '/workspace/projects/new', '.project-name-form'],
+    ['workspace-new-project', '/workspace/projects/new', '.project-form'],
     ['sign-in', '/workspace/sign-in', '.auth-form'],
     ['sign-up', '/workspace/sign-up', '.auth-form'],
 ] as const) {

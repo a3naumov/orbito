@@ -31,12 +31,13 @@ test('Clicking a project opens its edit form and keeps the list page on return',
     await mockEditableProjects(page, [beaconProject, atlasProject]);
     const listUrl = `${projectsUrl}?page=2&per_page=1`;
     await page.goto(listUrl);
-    await page.getByRole('link', { name: 'Atlas', exact: true }).click();
+    const atlasLink = page.getByRole('link', { name: /^Atlas\b/ });
+    await atlasLink.click();
     await expect(page).toHaveURL(editAtlasUrl);
     await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Atlas');
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(listUrl);
-    await expect(page.getByRole('link', { name: 'Atlas', exact: true })).toBeVisible();
+    await expect(atlasLink).toBeVisible();
 });
 
 test('Project actions open the edit form and saving refreshes the list', async ({ page }) => {
@@ -62,7 +63,11 @@ test('Project actions open the edit form and saving refreshes the list', async (
     try {
         await submit.click();
         const request = await requestPromise;
-        expect(request.postDataJSON()).toEqual({ name: 'Atlas Roadmap' });
+        expect(request.postDataJSON()).toEqual({
+            name: 'Atlas Roadmap',
+            key: atlasProject.key,
+            description: atlasProject.description,
+        });
         await expect(page.getByRole('button', { name: 'Saving changes…' })).toBeDisabled();
         await expect(name).toHaveAttribute('readonly');
     } finally {
@@ -76,6 +81,38 @@ test('Project actions open the edit form and saving refreshes the list', async (
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(listUrl);
     await expect(page.getByRole('row', { name: /Atlas Roadmap/ })).toBeVisible();
+});
+
+test('Edit project saves a key-only change and can clear the description', async ({ page }) => {
+    await mockWorkspaceSession(page, true);
+    await mockEditableProjects(page);
+    await page.goto(editAtlasUrl);
+    const key = page.getByRole('textbox', { name: 'Project key' });
+    const description = page.getByRole('textbox', { name: 'Description' });
+    const save = page.getByRole('button', { name: 'Save changes' });
+    await expect(key).toHaveValue(atlasProject.key);
+    await expect(description).toHaveValue(atlasProject.description ?? '');
+    await expect(save).toBeDisabled();
+
+    await key.fill('at2');
+    await save.click();
+    await expect(key).toHaveValue('AT2');
+    await expect(save).toBeDisabled();
+
+    await description.fill('');
+    const cleared = page.waitForRequest(
+        (request) => request.method() === 'PUT' && new URL(request.url()).pathname === atlasApi,
+    );
+    await save.click();
+    expect((await cleared).postDataJSON()).toEqual({
+        name: atlasProject.name,
+        key: 'AT2',
+        description: null,
+    });
+    await expect(save).toBeDisabled();
+    await page.reload();
+    await expect(key).toHaveValue('AT2');
+    await expect(description).toHaveValue('');
 });
 
 test('Edit project keeps the draft and displays client and server validation', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
-import { ProjectEditor, ProjectNameForm } from '../../../components';
+import { ProjectEditor, ProjectForm } from '../../../components';
 import { createProjectMutation } from '../../../queries';
 import { projectListLocation } from '../../../routes';
 
@@ -11,9 +11,9 @@ export function NewProjectPage() {
 
     return (
         <ProjectEditor title="New project" listLocation={listLocation}>
-            <ProjectNameForm
+            <ProjectForm
                 listLocation={listLocation}
-                onSubmitName={(name) => mutateAsync({ name })}
+                onSubmit={mutateAsync}
                 onSaved={({ id, name }) => {
                     void navigate(listLocation, {
                         replace: true,

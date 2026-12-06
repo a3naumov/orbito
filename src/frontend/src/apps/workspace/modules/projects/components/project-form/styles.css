@@ -1,17 +1,17 @@
-.project-name-form {
+.project-form {
     display: grid;
     width: 100%;
     max-width: 840px;
     gap: 16px;
 }
 
-.project-name-form-details {
+.project-form-details {
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--card);
 }
 
-.project-name-form-details h2 {
+.project-form-details h2 {
     display: flex;
     min-height: 50px;
     align-items: center;
@@ -21,27 +21,60 @@
     font-weight: 650;
 }
 
-.project-name-form-field {
+.project-form-fields {
     display: grid;
-    gap: 7px;
+    gap: 17px;
     padding: 17px 17px 18px;
 }
 
-.project-name-form-field label {
+.project-form-identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 181px;
+    align-items: start;
+    gap: 13px;
+}
+
+.project-form-field {
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+}
+
+.project-form-field label {
     display: block;
     color: var(--secondary-foreground);
     font-size: 12px;
     font-weight: 650;
 }
 
-.project-name-form-field [data-slot='input'] {
+.project-form-field [data-slot='input'] {
     height: 38px;
     padding-inline: 9px;
     border-radius: 5px;
     background: var(--card);
 }
 
-.project-name-form-actions {
+.project-form-field [data-slot='textarea'] {
+    min-height: 79px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    background: var(--card);
+    resize: vertical;
+}
+
+.project-form-hint {
+    color: var(--muted-foreground);
+    font-size: 11px;
+}
+
+@media (max-width: 640px) {
+    .project-form-identity {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 17px;
+    }
+}
+
+.project-form-actions {
     display: flex;
     min-height: 54px;
     flex-wrap: wrap;
@@ -52,7 +85,7 @@
     border-top: 1px solid var(--border);
 }
 
-.project-name-form-actions [data-slot='button'] {
+.project-form-actions [data-slot='button'] {
     height: 36px;
     padding-inline: 12px;
     border-radius: 6px;
@@ -60,33 +93,33 @@
     font-weight: 650;
 }
 
-.project-name-form-actions .project-name-form-cancel {
+.project-form-actions .project-form-cancel {
     background: var(--card);
     color: var(--secondary-foreground);
 }
 
-.project-name-form-actions .project-name-form-cancel:hover {
+.project-form-actions .project-form-cancel:hover {
     background: var(--muted);
 }
 
-.project-name-form-actions .project-name-form-submit:disabled {
+.project-form-actions .project-form-submit:disabled {
     background: var(--project-create-disabled-background);
     color: var(--project-create-disabled-foreground);
     opacity: 1;
 }
 
-.project-name-form[data-editing='true'] .project-name-form-submit:disabled {
+.project-form[data-editing='true'] .project-form-submit:disabled {
     background: var(--project-edit-disabled-background);
     color: var(--muted-foreground);
 }
 
-.project-name-form-actions .project-name-form-submit[data-submitting='true'] {
+.project-form-actions .project-form-submit[data-submitting='true'] {
     background: var(--primary-pending-background);
     color: var(--primary-foreground);
 }
 
-.project-name-form-error,
-.project-name-form-alert {
+.project-form-error,
+.project-form-alert {
     display: flex;
     align-items: flex-start;
     gap: 7px;
@@ -94,15 +127,15 @@
     font-size: 12px;
 }
 
-.project-name-form-error svg,
-.project-name-form-alert svg {
+.project-form-error svg,
+.project-form-alert svg {
     width: 14px;
     height: 14px;
     flex: none;
     margin-top: 2px;
 }
 
-.project-name-form-alert {
+.project-form-alert {
     padding: 10px 12px;
     border: 1px solid var(--project-error-border);
     border-radius: 6px;

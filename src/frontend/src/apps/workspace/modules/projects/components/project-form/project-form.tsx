@@ -1,0 +1,254 @@
+import { CircleAlert, LoaderCircle } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import type { SubmitEvent } from 'react';
+import { Link } from 'react-router';
+import type { To } from 'react-router';
+import { z } from 'zod';
+import { Button, Input, Label, Textarea } from '@/shared/ui';
+import { readProjectErrors } from '../../api';
+import type { Project, ProjectDetails } from '../../api';
+import { ProjectFieldError } from './project-field-error';
+import { projectFormSchema, suggestProjectKey, uppercaseProjectKey } from './project-form-schema';
+import type { ProjectDraft } from './project-form-schema';
+import './styles.css';
+
+interface ProjectFormProps {
+    listLocation: To;
+    initialDetails?: ProjectDetails;
+    onSubmit: (details: ProjectDetails) => Promise<Project>;
+    onSaved: (project: Project) => void;
+}
+
+type ProjectErrors = ReturnType<typeof readProjectErrors>;
+
+function toDraft(details?: ProjectDetails): ProjectDraft {
+    return {
+        name: details?.name ?? '',
+        key: details?.key ?? '',
+        description: details?.description ?? '',
+    };
+}
+
+export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }: ProjectFormProps) {
+    const [draft, setDraft] = useState(() => toDraft(initialDetails));
+    const [savedDetails, setSavedDetails] = useState(initialDetails);
+    const [errors, setErrors] = useState<ProjectErrors>({});
+    const [isPending, setPending] = useState(false);
+    const formId = useId();
+    const submitting = useRef(false);
+    const manualKey = useRef(false);
+    const editing = initialDetails !== undefined;
+    const action = editing ? 'Save changes' : 'Create project';
+    const pendingAction = editing ? 'Saving changes…' : 'Creating project…';
+    const unchanged =
+        savedDetails !== undefined &&
+        draft.name.trim() === savedDetails.name &&
+        draft.key.trim() === savedDetails.key &&
+        (draft.description.trim() || null) === savedDetails.description;
+
+    function updateField(field: keyof ProjectDraft, value: string) {
+        const suggestedKey = field === 'name' && !editing && !manualKey.current;
+
+        if (field === 'key') {
+            manualKey.current = true;
+        }
+
+        setDraft((previous) => ({
+            ...previous,
+            [field]: field === 'key' ? uppercaseProjectKey(value) : value,
+            ...(suggestedKey && { key: suggestProjectKey(value) }),
+        }));
+        setErrors((previous) => ({
+            ...previous,
+            [field]: undefined,
+            ...(suggestedKey && { key: undefined }),
+            form: undefined,
+        }));
+    }
+
+    function showErrors(form: HTMLFormElement, nextErrors: ProjectErrors) {
+        setErrors(nextErrors);
+        const field = (['name', 'key', 'description'] as const).find((name) => nextErrors[name]);
+
+        if (field) {
+            const input = form.elements.namedItem(field);
+
+            if (input instanceof HTMLElement) {
+                input.focus();
+            }
+        }
+    }
+
+    async function submit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (submitting.current || unchanged) {
+            return;
+        }
+
+        const form = event.currentTarget;
+        const result = projectFormSchema.safeParse(draft);
+
+        if (!result.success) {
+            const fields = z.flattenError(result.error).fieldErrors;
+            showErrors(form, {
+                name: fields.name?.[0],
+                key: fields.key?.[0],
+                description: fields.description?.[0],
+            });
+
+            return;
+        }
+
+        submitting.current = true;
+        setPending(true);
+        setErrors({});
+
+        try {
+            const saved = await onSubmit(result.data);
+
+            if (form.isConnected) {
+                setDraft(toDraft(saved));
+                setSavedDetails(saved);
+                onSaved(saved);
+            }
+        } catch (error) {
+            if (form.isConnected) {
+                const fallback = editing
+                    ? 'Couldn’t save the changes. Try again.'
+                    : 'Couldn’t create the project. Try again.';
+                showErrors(form, readProjectErrors(error, fallback));
+            }
+        } finally {
+            submitting.current = false;
+            setPending(false);
+        }
+    }
+
+    return (
+        <form
+            className="project-form"
+            data-editing={editing || undefined}
+            noValidate
+            onSubmit={(event) => {
+                void submit(event);
+            }}
+        >
+            {errors.form && (
+                <p className="project-form-alert" role="alert">
+                    <CircleAlert aria-hidden="true" />
+                    {errors.form}
+                </p>
+            )}
+            <div className="project-form-details">
+                <h2>Project details</h2>
+                <div className="project-form-fields">
+                    <div className="project-form-identity">
+                        <div className="project-form-field">
+                            <Label htmlFor={`${formId}-name`}>
+                                Project name <span aria-hidden="true">*</span>
+                            </Label>
+                            <Input
+                                id={`${formId}-name`}
+                                name="name"
+                                placeholder="e.g. Atlas"
+                                autoComplete="off"
+                                required
+                                readOnly={isPending}
+                                aria-invalid={errors.name ? true : undefined}
+                                aria-describedby={errors.name ? `${formId}-name-error` : undefined}
+                                value={draft.name}
+                                onChange={(event) => updateField('name', event.currentTarget.value)}
+                            />
+                            {errors.name && (
+                                <ProjectFieldError
+                                    id={`${formId}-name-error`}
+                                    message={errors.name}
+                                />
+                            )}
+                        </div>
+                        <div className="project-form-field">
+                            <Label htmlFor={`${formId}-key`}>
+                                Project key <span aria-hidden="true">*</span>
+                            </Label>
+                            <Input
+                                id={`${formId}-key`}
+                                name="key"
+                                placeholder="e.g. AT"
+                                autoComplete="off"
+                                autoCapitalize="characters"
+                                spellCheck={false}
+                                required
+                                readOnly={isPending}
+                                aria-invalid={errors.key ? true : undefined}
+                                aria-describedby={
+                                    errors.key
+                                        ? `${formId}-key-error ${formId}-key-help`
+                                        : `${formId}-key-help`
+                                }
+                                value={draft.key}
+                                onChange={(event) => updateField('key', event.currentTarget.value)}
+                            />
+                            <p id={`${formId}-key-help`} className="project-form-hint">
+                                {editing
+                                    ? 'Used in task keys like AT-146.'
+                                    : 'Used in task keys, e.g. AT-146.'}
+                            </p>
+                            {errors.key && (
+                                <ProjectFieldError
+                                    id={`${formId}-key-error`}
+                                    message={errors.key}
+                                />
+                            )}
+                        </div>
+                    </div>
+                    <div className="project-form-field">
+                        <Label htmlFor={`${formId}-description`}>Description</Label>
+                        <Textarea
+                            id={`${formId}-description`}
+                            name="description"
+                            placeholder="What will this project track?"
+                            rows={3}
+                            readOnly={isPending}
+                            aria-invalid={errors.description ? true : undefined}
+                            aria-describedby={
+                                errors.description ? `${formId}-description-error` : undefined
+                            }
+                            value={draft.description}
+                            onChange={(event) =>
+                                updateField('description', event.currentTarget.value)
+                            }
+                        />
+                        {errors.description && (
+                            <ProjectFieldError
+                                id={`${formId}-description-error`}
+                                message={errors.description}
+                            />
+                        )}
+                    </div>
+                </div>
+            </div>
+            <div className="project-form-actions">
+                <Button className="project-form-cancel" variant="outline" asChild>
+                    <Link to={listLocation} replace>
+                        Cancel
+                    </Link>
+                </Button>
+                <Button
+                    className="project-form-submit"
+                    type="submit"
+                    disabled={!draft.name.trim() || !draft.key.trim() || unchanged || isPending}
+                    data-submitting={isPending || undefined}
+                >
+                    {isPending && (
+                        <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
+                    )}
+                    {isPending ? pendingAction : action}
+                </Button>
+            </div>
+            <span className="sr-only" role="status">
+                {isPending ? pendingAction : null}
+            </span>
+        </form>
+    );
+}

@@ -8,7 +8,7 @@ import { Button } from '@/shared/ui';
 import {
     ArchiveProjectDialog,
     ProjectEditor,
-    ProjectNameForm,
+    ProjectForm,
     ProjectToast,
 } from '../../../../components';
 import { projectDetailsQuery, updateProjectMutation } from '../../../../queries';
@@ -55,11 +55,11 @@ export function EditProjectPage({
         >
             {project ? (
                 <>
-                    <ProjectNameForm
+                    <ProjectForm
                         key={id}
-                        initialName={project.name}
+                        initialDetails={project}
                         listLocation={listLocation}
-                        onSubmitName={(name) => update.mutateAsync({ id, name })}
+                        onSubmit={(details) => update.mutateAsync({ id, ...details })}
                         onSaved={({ name }) => {
                             setSaved((previous) => ({
                                 name,

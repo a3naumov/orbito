@@ -1,10 +1,11 @@
 import { mutationOptions } from '@tanstack/react-query';
 import { archiveProject, updateProject } from '../api';
+import type { ProjectDetails } from '../api';
 import { projectDetailsKey } from './project-details-query';
 import { projectsListKey } from './projects-query';
 
 export const updateProjectMutation = mutationOptions({
-    mutationFn: ({ id, name }: { id: string; name: string }) => updateProject(id, { name }),
+    mutationFn: ({ id, ...details }: ProjectDetails & { id: string }) => updateProject(id, details),
     networkMode: 'always',
     retry: false,
     onSuccess: async (project, { id }, _result, { client }) => {

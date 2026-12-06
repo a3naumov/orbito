@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockWorkspaceProjects } from '../workspace-projects';
+import { atlasProject, mockEditableProjects } from '../workspace-project-editing';
 import { mockWorkspaceSession } from '../workspace-session';
 
 for (const [size, width, height] of [
@@ -9,22 +9,20 @@ for (const [size, width, height] of [
     test(`Project created toast matches its ${size} baseline`, async ({ page }) => {
         await page.clock.install();
         await mockWorkspaceSession(page, true);
-        await mockWorkspaceProjects(page, 1);
+        await mockEditableProjects(page);
         await page.route('**/api/projects', (route) =>
             route.fulfill({
                 status: 201,
-                json: {
-                    data: {
-                        id: '01992380-54a3-7b10-ab3b-a27be1054cf5',
-                        name: 'Atlas',
-                        user_id: '01992380-54a3-7b10-ab3b-a27be1054cf4',
-                    },
-                },
+                json: { data: atlasProject },
             }),
         );
         await page.setViewportSize({ width, height });
         await page.goto('/workspace/projects/new');
-        await page.getByRole('textbox', { name: 'Project name' }).fill('Atlas');
+        await page.getByRole('textbox', { name: 'Project name' }).fill(atlasProject.name);
+        await page.getByRole('textbox', { name: 'Project key' }).fill(atlasProject.key);
+        await page
+            .getByRole('textbox', { name: 'Description' })
+            .fill(atlasProject.description ?? '');
         await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
         await page.getByRole('button', { name: 'Create project' }).click();
         const project = page.getByRole('row', { name: 'Atlas' });
