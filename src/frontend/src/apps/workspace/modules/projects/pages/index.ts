@@ -1,1 +1,1 @@
-export { NewProjectPage, ProjectsPage } from './projects';
+export { EditProjectPage, NewProjectPage, ProjectsPage } from './projects';

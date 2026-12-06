@@ -1,17 +1,17 @@
-.create-project-form {
+.project-name-form {
     display: grid;
     width: 100%;
     max-width: 840px;
     gap: 16px;
 }
 
-.create-project-form-details {
+.project-name-form-details {
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--card);
 }
 
-.create-project-form-details h2 {
+.project-name-form-details h2 {
     display: flex;
     min-height: 50px;
     align-items: center;
@@ -21,27 +21,27 @@
     font-weight: 650;
 }
 
-.create-project-form-field {
+.project-name-form-field {
     display: grid;
     gap: 7px;
     padding: 17px 17px 18px;
 }
 
-.create-project-form-field label {
+.project-name-form-field label {
     display: block;
     color: #424956;
     font-size: 12px;
     font-weight: 650;
 }
 
-.create-project-form-field [data-slot='input'] {
+.project-name-form-field [data-slot='input'] {
     height: 38px;
     padding-inline: 9px;
     border-radius: 5px;
     background: var(--card);
 }
 
-.create-project-form-actions {
+.project-name-form-actions {
     display: flex;
     min-height: 54px;
     flex-wrap: wrap;
@@ -52,7 +52,7 @@
     border-top: 1px solid var(--border);
 }
 
-.create-project-form-actions [data-slot='button'] {
+.project-name-form-actions [data-slot='button'] {
     height: 36px;
     padding-inline: 12px;
     border-radius: 6px;
@@ -60,28 +60,33 @@
     font-weight: 650;
 }
 
-.create-project-form-actions .create-project-form-cancel {
+.project-name-form-actions .project-name-form-cancel {
     background: var(--card);
     color: #424956;
 }
 
-.create-project-form-actions .create-project-form-cancel:hover {
+.project-name-form-actions .project-name-form-cancel:hover {
     background: var(--muted);
 }
 
-.create-project-form-actions .create-project-form-submit:disabled {
+.project-name-form-actions .project-name-form-submit:disabled {
     background: #f6dfd7;
     color: #755f58;
     opacity: 1;
 }
 
-.create-project-form-actions .create-project-form-submit[data-submitting='true'] {
+.project-name-form[data-editing='true'] .project-name-form-submit:disabled {
+    background: #f2f4f7;
+    color: var(--muted-foreground);
+}
+
+.project-name-form-actions .project-name-form-submit[data-submitting='true'] {
     background: #ffa68c;
     color: var(--primary-foreground);
 }
 
-.create-project-form-error,
-.create-project-form-alert {
+.project-name-form-error,
+.project-name-form-alert {
     display: flex;
     align-items: flex-start;
     gap: 7px;
@@ -89,15 +94,15 @@
     font-size: 12px;
 }
 
-.create-project-form-error svg,
-.create-project-form-alert svg {
+.project-name-form-error svg,
+.project-name-form-alert svg {
     width: 14px;
     height: 14px;
     flex: none;
     margin-top: 2px;
 }
 
-.create-project-form-alert {
+.project-name-form-alert {
     padding: 10px 12px;
     border: 1px solid #edc8bf;
     border-radius: 6px;

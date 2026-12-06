@@ -1,35 +1,45 @@
-import { useMutation } from '@tanstack/react-query';
 import { CircleAlert, LoaderCircle } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Link } from 'react-router';
 import type { To } from 'react-router';
 import { Button, Input, Label } from '@/shared/ui';
-import { readCreateProjectError } from '../../api';
-import { createProjectMutation } from '../../queries';
+import { readProjectNameError } from '../../api';
 import { projectNameSchema } from './project-name-schema';
 import './styles.css';
 
-interface CreateProjectFormProps {
+interface ProjectNameFormProps {
     listLocation: To;
-    onCreated: (name: string) => void;
+    initialName?: string;
+    onSubmitName: (name: string) => Promise<string>;
+    onSaved: (name: string) => void;
 }
 
-export function CreateProjectForm({ listLocation, onCreated }: CreateProjectFormProps) {
-    const [name, setName] = useState('');
-    const [errors, setErrors] = useState<ReturnType<typeof readCreateProjectError>>({});
+export function ProjectNameForm({
+    listLocation,
+    initialName,
+    onSubmitName,
+    onSaved,
+}: ProjectNameFormProps) {
+    const [name, setName] = useState(initialName ?? '');
+    const [savedName, setSavedName] = useState(initialName);
+    const [errors, setErrors] = useState<ReturnType<typeof readProjectNameError>>({});
+    const [isPending, setPending] = useState(false);
     const inputId = useId();
     const nameInput = useRef<HTMLInputElement>(null);
     const submitting = useRef(false);
-    const { isPending, mutate } = useMutation(createProjectMutation);
+    const editing = initialName !== undefined;
+    const action = editing ? 'Save changes' : 'Create project';
+    const pendingAction = editing ? 'Saving changes…' : 'Creating project…';
 
-    function submit(event: SubmitEvent<HTMLFormElement>) {
+    async function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (submitting.current) {
+        if (submitting.current || name.trim() === savedName) {
             return;
         }
 
+        const form = event.currentTarget;
         const result = projectNameSchema.safeParse(name);
 
         if (!result.success) {
@@ -40,37 +50,51 @@ export function CreateProjectForm({ listLocation, onCreated }: CreateProjectForm
         }
 
         submitting.current = true;
+        setPending(true);
         setErrors({});
-        mutate(
-            { name: result.data },
-            {
-                onSuccess: (project) => onCreated(project.name),
-                onError: (error) => {
-                    const nextErrors = readCreateProjectError(error);
-                    setErrors(nextErrors);
 
-                    if (nextErrors.name) {
-                        nameInput.current?.focus();
-                    }
-                },
-                onSettled: () => {
-                    submitting.current = false;
-                },
-            },
-        );
+        try {
+            const saved = await onSubmitName(result.data);
+
+            if (form.isConnected) {
+                setName(saved);
+                setSavedName(saved);
+                onSaved(saved);
+            }
+        } catch (error) {
+            const fallback = editing
+                ? 'Couldn’t save the changes. Try again.'
+                : 'Couldn’t create the project. Try again.';
+            const nextErrors = readProjectNameError(error, fallback);
+            setErrors(nextErrors);
+
+            if (nextErrors.name) {
+                nameInput.current?.focus();
+            }
+        } finally {
+            submitting.current = false;
+            setPending(false);
+        }
     }
 
     return (
-        <form className="create-project-form" noValidate onSubmit={submit}>
+        <form
+            className="project-name-form"
+            data-editing={editing || undefined}
+            noValidate
+            onSubmit={(event) => {
+                void submit(event);
+            }}
+        >
             {errors.form && (
-                <p className="create-project-form-alert" role="alert">
+                <p className="project-name-form-alert" role="alert">
                     <CircleAlert aria-hidden="true" />
                     {errors.form}
                 </p>
             )}
-            <div className="create-project-form-details">
+            <div className="project-name-form-details">
                 <h2>Project details</h2>
-                <div className="create-project-form-field">
+                <div className="project-name-form-field">
                     <Label htmlFor={inputId}>
                         Project name <span aria-hidden="true">*</span>
                     </Label>
@@ -95,37 +119,33 @@ export function CreateProjectForm({ listLocation, onCreated }: CreateProjectForm
                         }}
                     />
                     {errors.name && (
-                        <p
-                            id={`${inputId}-error`}
-                            className="create-project-form-error"
-                            role="alert"
-                        >
+                        <p id={`${inputId}-error`} className="project-name-form-error" role="alert">
                             <CircleAlert aria-hidden="true" />
                             {errors.name}
                         </p>
                     )}
                 </div>
             </div>
-            <div className="create-project-form-actions">
-                <Button className="create-project-form-cancel" variant="outline" asChild>
+            <div className="project-name-form-actions">
+                <Button className="project-name-form-cancel" variant="outline" asChild>
                     <Link to={listLocation} replace>
                         Cancel
                     </Link>
                 </Button>
                 <Button
-                    className="create-project-form-submit"
+                    className="project-name-form-submit"
                     type="submit"
-                    disabled={!name.trim() || isPending}
+                    disabled={!name.trim() || name.trim() === savedName || isPending}
                     data-submitting={isPending || undefined}
                 >
                     {isPending && (
                         <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
                     )}
-                    {isPending ? 'Creating project…' : 'Create project'}
+                    {isPending ? pendingAction : action}
                 </Button>
             </div>
             <span className="sr-only" role="status">
-                {isPending ? 'Creating project…' : null}
+                {isPending ? pendingAction : null}
             </span>
         </form>
     );

@@ -1,6 +1,8 @@
 import { Box, LoaderCircle, Plus } from 'lucide-react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { z } from 'zod';
 import { TablePagination } from '@/shared/pagination';
 import {
     Button,
@@ -12,12 +14,20 @@ import {
     TableHeader,
     TableRow,
 } from '@/shared/ui';
-import { ProjectCreatedToast, ProjectsSkeleton } from '../../components';
+import {
+    ArchiveProjectDialog,
+    ProjectActions,
+    ProjectsSkeleton,
+    ProjectToast,
+} from '../../components';
 import { useProjects } from '../../hooks';
 import { newProjectPath } from '../../routes';
 import './styles.css';
 
 const pageSizes = [10, 20, 25, 50, 100];
+const noticeState = z.object({
+    projectNotice: z.object({ kind: z.enum(['created', 'archived']), name: z.string() }),
+});
 
 interface ProjectsPageProps {
     renderWorkspace: (content: ReactNode) => ReactNode;
@@ -28,14 +38,15 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
     const { query, params, setPage, setPageSize, outOfRange } = useProjects();
     const location = useLocation();
     const navigate = useNavigate();
-    const navigationState: unknown = location.state;
-    const createdProjectName =
-        navigationState &&
-        typeof navigationState === 'object' &&
-        'createdProjectName' in navigationState &&
-        typeof navigationState.createdProjectName === 'string'
-            ? navigationState.createdProjectName
-            : undefined;
+    const [notice, setNotice] = useState(
+        () => noticeState.safeParse(location.state).data?.projectNotice,
+    );
+    const [archiveTarget, setArchiveTarget] = useState<{
+        id: string;
+        name: string;
+        trigger: HTMLButtonElement | null;
+    }>();
+    const heading = useRef<HTMLHeadingElement>(null);
     const data = outOfRange ? undefined : query.data;
     const loading = !data || query.isPlaceholderData;
 
@@ -52,7 +63,9 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
     return renderWorkspace(
         <section className="workspace-projects" aria-labelledby="projects-title">
             <header className="workspace-projects-heading">
-                <h1 id="projects-title">All projects</h1>
+                <h1 id="projects-title" ref={heading} tabIndex={-1}>
+                    All projects
+                </h1>
                 <Button className="workspace-projects-create" asChild>
                     <Link to={newProjectPath} state={{ projectsSearch: location.search }}>
                         <Plus aria-hidden="true" />
@@ -65,6 +78,9 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     <TableHeader>
                         <TableRow>
                             <TableHead scope="col">Project</TableHead>
+                            <TableHead scope="col" className="workspace-projects-actions">
+                                <span className="sr-only">Actions</span>
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -77,6 +93,17 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                                             <strong>{name}</strong>
                                         </div>
                                     </TableCell>
+                                    <TableCell className="workspace-projects-actions">
+                                        <ProjectActions
+                                            id={id}
+                                            name={name}
+                                            listSearch={location.search}
+                                            disabled={query.isPlaceholderData}
+                                            onArchive={(trigger) => {
+                                                setArchiveTarget({ id, name, trigger });
+                                            }}
+                                        />
+                                    </TableCell>
                                 </TableRow>
                             ))
                         ) : (
@@ -84,7 +111,7 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                         )}
                         {data?.items.length === 0 && (
                             <TableRow>
-                                <TableCell className="workspace-projects-state">
+                                <TableCell className="workspace-projects-state" colSpan={2}>
                                     No projects yet.
                                 </TableCell>
                             </TableRow>
@@ -107,12 +134,34 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     onPageSizeChange={setPageSize}
                 />
             </div>
-            {createdProjectName && (
-                <ProjectCreatedToast
-                    name={createdProjectName}
+            {archiveTarget && (
+                <ArchiveProjectDialog
+                    project={archiveTarget}
+                    onClose={() => setArchiveTarget(undefined)}
+                    onArchived={() => {
+                        setArchiveTarget(undefined);
+                        setNotice({ kind: 'archived', name: archiveTarget.name });
+                    }}
+                    onRestoreFocus={(archived) => {
+                        if (!archived && archiveTarget.trigger?.isConnected) {
+                            archiveTarget.trigger.focus();
+                        } else {
+                            heading.current?.focus();
+                        }
+                    }}
+                />
+            )}
+            {notice && (
+                <ProjectToast
+                    key={`${notice.kind}:${notice.name}`}
+                    {...notice}
                     onDismiss={() => {
-                        const { pathname, search, hash } = location;
-                        void navigate({ pathname, search, hash }, { replace: true });
+                        setNotice(undefined);
+
+                        if (noticeState.safeParse(location.state).success) {
+                            const { pathname, search, hash } = location;
+                            void navigate({ pathname, search, hash }, { replace: true });
+                        }
                     }}
                 />
             )}

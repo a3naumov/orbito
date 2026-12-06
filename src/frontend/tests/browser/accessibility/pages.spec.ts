@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { editAtlasUrl, mockEditableProjects } from '../workspace-project-editing';
 import { mockWorkspaceProjects } from '../workspace-projects';
 import { mockWorkspaceSession } from '../workspace-session';
 
@@ -7,7 +8,8 @@ for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
     ['/workspace/projects', '.workspace-projects table[aria-busy="false"]'],
-    ['/workspace/projects/new', '.create-project-form'],
+    ['/workspace/projects/new', '.project-name-form'],
+    [editAtlasUrl, '.project-name-form'],
     ['/workspace/unknown', '.workspace-error'],
     ['/workspace/sign-in', '.auth-form'],
     ['/workspace/sign-up', '.auth-form'],
@@ -21,11 +23,16 @@ for (const [path, readySelector] of [
                 path === '/workspace/' ||
                     path === '/workspace/projects' ||
                     path === '/workspace/projects/new' ||
+                    path === editAtlasUrl ||
                     path === '/workspace/unknown',
             );
 
             if (path === '/workspace/projects') {
                 await mockWorkspaceProjects(page);
+            }
+
+            if (path === editAtlasUrl) {
+                await mockEditableProjects(page);
             }
             await page.setViewportSize({ width, height: 900 });
             await page.goto(path);

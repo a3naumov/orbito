@@ -25,6 +25,9 @@ export function ProjectsSkeleton({ pageSize }: { pageSize: number }) {
                     </div>
                 </div>
             </TableCell>
+            <TableCell className="workspace-projects-actions">
+                <span className="workspace-projects-skeleton-action" />
+            </TableCell>
         </TableRow>
     ));
 }

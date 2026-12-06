@@ -1,4 +1,4 @@
-.workspace-new-project-breadcrumb {
+.project-editor-breadcrumb {
     display: flex;
     min-height: 57px;
     align-items: center;
@@ -11,37 +11,49 @@
     font-weight: 600;
 }
 
-.workspace-new-project-breadcrumb a {
+.project-editor-breadcrumb a {
     color: var(--muted-foreground);
     font-weight: 500;
 }
 
-.workspace-new-project-breadcrumb a:hover {
+.project-editor-breadcrumb a:hover {
     text-decoration: underline;
 }
 
-.workspace-new-project-breadcrumb svg {
+.project-editor-breadcrumb svg {
     width: 13px;
     height: 13px;
     color: var(--muted-foreground);
 }
 
-.workspace-new-project h1 {
-    margin: 0 0 22px;
+.project-editor-heading {
+    margin-bottom: 22px;
+    overflow-wrap: anywhere;
+}
+
+.project-editor-heading h1 {
     font-size: 38px;
     font-weight: 650;
     letter-spacing: -1.6px;
 }
 
+.project-editor-heading p {
+    color: var(--muted-foreground);
+    font-size: 13px;
+}
+
 @media (max-width: 640px) {
-    .workspace-new-project-breadcrumb {
+    .project-editor-breadcrumb {
         min-height: 45px;
         margin-block-start: -16px;
         margin-block-end: 15px;
     }
 
-    .workspace-new-project h1 {
+    .project-editor-heading {
         margin-bottom: 17px;
+    }
+
+    .project-editor-heading h1 {
         font-size: 30px;
         letter-spacing: -1.15px;
     }

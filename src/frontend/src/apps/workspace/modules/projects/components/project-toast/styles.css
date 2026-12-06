@@ -1,4 +1,4 @@
-.project-created-toast {
+.project-toast {
     --toast-inset: var(--workspace-gutter, 34px);
     position: fixed;
     z-index: 40;
@@ -16,7 +16,7 @@
     box-shadow: 0 5px 17px #18202f1c;
 }
 
-.project-created-toast-icon {
+.project-toast-icon {
     display: grid;
     width: 29px;
     height: 29px;
@@ -26,33 +26,33 @@
     color: #286348;
 }
 
-.project-created-toast-icon svg {
+.project-toast-icon svg {
     width: 16px;
     height: 16px;
 }
 
-.project-created-toast-content,
-.project-created-toast-message {
+.project-toast-content,
+.project-toast-message {
     display: grid;
     justify-items: start;
     gap: 5px;
     overflow-wrap: anywhere;
 }
 
-.project-created-toast-message strong {
+.project-toast-message strong {
     font-size: 14px;
     line-height: 19px;
     font-weight: 650;
 }
 
-.project-created-toast-message p {
+.project-toast-message p {
     color: var(--muted-foreground);
     font-size: 12px;
     line-height: 15px;
     font-weight: 450;
 }
 
-.project-created-toast .project-created-toast-action {
+.project-toast .project-toast-action {
     height: 22px;
     gap: 5px;
     padding: 0;
@@ -63,28 +63,28 @@
     opacity: 1;
 }
 
-.project-created-toast .project-created-toast-action svg {
+.project-toast .project-toast-action svg {
     width: 13px;
     height: 13px;
 }
 
-.project-created-toast .project-created-toast-dismiss {
+.project-toast .project-toast-dismiss {
     border-radius: 4px;
     color: var(--muted-foreground);
 }
 
-.project-created-toast .project-created-toast-dismiss svg {
+.project-toast .project-toast-dismiss svg {
     width: 14px;
     height: 14px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .project-created-toast[data-closing='true'] {
-        animation: project-created-toast-exit 180ms ease-out forwards;
+    .project-toast[data-closing='true'] {
+        animation: project-toast-exit 180ms ease-out forwards;
     }
 }
 
-@keyframes project-created-toast-exit {
+@keyframes project-toast-exit {
     to {
         opacity: 0;
         transform: translateY(6px);
@@ -92,7 +92,7 @@
 }
 
 @media (max-width: 640px) {
-    .project-created-toast {
+    .project-toast {
         inset-block-end: calc(16px + env(safe-area-inset-bottom));
     }
 }

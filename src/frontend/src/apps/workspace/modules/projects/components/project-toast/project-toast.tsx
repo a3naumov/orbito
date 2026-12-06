@@ -5,12 +5,28 @@ import './styles.css';
 
 const visibleDuration = 2_000;
 
-interface ProjectCreatedToastProps {
+interface ProjectToastProps {
+    kind: 'created' | 'updated' | 'archived';
     name: string;
     onDismiss: () => void;
 }
 
-export function ProjectCreatedToast({ name, onDismiss }: ProjectCreatedToastProps) {
+const toastCopy = {
+    created: {
+        title: 'Project created',
+        message: (name: string) => `${name} is ready for its first tasks.`,
+    },
+    updated: {
+        title: 'Project updated',
+        message: (name: string) => `Your changes to ${name} were saved.`,
+    },
+    archived: {
+        title: 'Project archived',
+        message: (name: string) => `${name} is now in the archive.`,
+    },
+};
+
+export function ProjectToast({ kind, name, onDismiss }: ProjectToastProps) {
     const toast = useRef<HTMLDivElement>(null);
     const [closing, setClosing] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -58,7 +74,7 @@ export function ProjectCreatedToast({ name, onDismiss }: ProjectCreatedToastProp
     return (
         <div
             ref={toast}
-            className="project-created-toast"
+            className="project-toast"
             data-closing={closing || undefined}
             onPointerEnter={(event) => {
                 if (event.pointerType !== 'touch') {
@@ -73,26 +89,23 @@ export function ProjectCreatedToast({ name, onDismiss }: ProjectCreatedToastProp
                 }
             }}
         >
-            <span className="project-created-toast-icon" aria-hidden="true">
+            <span className="project-toast-icon" aria-hidden="true">
                 <CircleCheck />
             </span>
-            <div className="project-created-toast-content">
-                <div className="project-created-toast-message" role="status">
-                    <strong>Project created</strong>
-                    <p>{name} is ready for its first tasks.</p>
+            <div className="project-toast-content">
+                <div className="project-toast-message" role="status">
+                    <strong>{toastCopy[kind].title}</strong>
+                    <p>{toastCopy[kind].message(name)}</p>
                 </div>
-                <Button
-                    className="project-created-toast-action"
-                    type="button"
-                    variant="link"
-                    disabled
-                >
-                    Open project
-                    <ArrowUpRight aria-hidden="true" />
-                </Button>
+                {kind === 'created' && (
+                    <Button className="project-toast-action" type="button" variant="link" disabled>
+                        Open project
+                        <ArrowUpRight aria-hidden="true" />
+                    </Button>
+                )}
             </div>
             <Button
-                className="project-created-toast-dismiss"
+                className="project-toast-dismiss"
                 type="button"
                 variant="ghost"
                 size="icon-xs"

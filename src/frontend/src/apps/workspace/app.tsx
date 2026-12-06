@@ -4,7 +4,14 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage, NotFoundPage } from './modules/home';
-import { NewProjectPage, newProjectPath, ProjectsPage, projectsPath } from './modules/projects';
+import {
+    EditProjectPage,
+    editProjectRoute,
+    NewProjectPage,
+    newProjectPath,
+    ProjectsPage,
+    projectsPath,
+} from './modules/projects';
 import { getErrorStatus, WorkspaceErrorScreen } from './shared/error-screen';
 
 const signInPath = '/sign-in';
@@ -29,6 +36,10 @@ function renderProjectsError(error: unknown, retry: () => void, retrying: boolea
 
 function retrySession() {
     void authSession.restore();
+}
+
+function renderMissingProject() {
+    return <WorkspaceErrorScreen {...recoveryLinks} status={404} />;
 }
 
 export default function App() {
@@ -80,6 +91,16 @@ export default function App() {
                             <Route
                                 path={newProjectPath}
                                 element={renderWorkspace(<NewProjectPage />)}
+                            />
+                            <Route
+                                path={editProjectRoute}
+                                element={
+                                    <EditProjectPage
+                                        renderWorkspace={renderWorkspace}
+                                        renderError={renderProjectsError}
+                                        renderNotFound={renderMissingProject}
+                                    />
+                                }
                             />
                             <Route path="*" element={<NotFoundPage {...recoveryLinks} />} />
                         </Route>

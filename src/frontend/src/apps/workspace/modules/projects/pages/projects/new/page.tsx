@@ -1,38 +1,26 @@
-import { ChevronRight } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router';
-import { CreateProjectForm } from '../../../components';
-import { projectsPath } from '../../../routes';
-import './styles.css';
+import { useMutation } from '@tanstack/react-query';
+import { useLocation, useNavigate } from 'react-router';
+import { ProjectEditor, ProjectNameForm } from '../../../components';
+import { createProjectMutation } from '../../../queries';
+import { projectListLocation } from '../../../routes';
 
 export function NewProjectPage() {
-    const state: unknown = useLocation().state;
+    const listLocation = projectListLocation(useLocation().state);
     const navigate = useNavigate();
-    const search =
-        state &&
-        typeof state === 'object' &&
-        'projectsSearch' in state &&
-        typeof state.projectsSearch === 'string' &&
-        state.projectsSearch.startsWith('?')
-            ? state.projectsSearch
-            : '';
-    const listLocation = { pathname: projectsPath, search };
+    const { mutateAsync } = useMutation(createProjectMutation);
 
     return (
-        <section className="workspace-new-project" aria-labelledby="new-project-title">
-            <nav className="workspace-new-project-breadcrumb" aria-label="Breadcrumb">
-                <Link to={listLocation} replace>
-                    All projects
-                </Link>
-                <ChevronRight aria-hidden="true" />
-                <span aria-current="page">New project</span>
-            </nav>
-            <h1 id="new-project-title">New project</h1>
-            <CreateProjectForm
+        <ProjectEditor title="New project" listLocation={listLocation}>
+            <ProjectNameForm
                 listLocation={listLocation}
-                onCreated={(createdProjectName) => {
-                    void navigate(listLocation, { replace: true, state: { createdProjectName } });
+                onSubmitName={async (name) => (await mutateAsync({ name })).name}
+                onSaved={(name) => {
+                    void navigate(listLocation, {
+                        replace: true,
+                        state: { projectNotice: { kind: 'created', name } },
+                    });
                 }}
             />
-        </section>
+        </ProjectEditor>
     );
 }

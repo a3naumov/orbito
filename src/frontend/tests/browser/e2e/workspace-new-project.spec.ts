@@ -171,7 +171,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         await page.getByRole('textbox', { name: 'Project name' }).fill(createdProject.name);
         await page.getByRole('button', { name: 'Create project' }).click();
 
-        const toast = page.locator('.project-created-toast');
+        const toast = page.locator('.project-toast');
         const dismiss = page.getByRole('button', { name: 'Dismiss notification' });
         await dismiss.focus();
         await toast.evaluate((element) => {
@@ -207,7 +207,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         } else {
             await expect(documentRoot).toHaveAttribute(
                 'data-toast-animation',
-                'project-created-toast-exit',
+                'project-toast-exit',
             );
         }
     });

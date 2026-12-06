@@ -51,6 +51,11 @@
 .workspace-projects-panel [data-slot='table-row'] {
     border-bottom-color: var(--border);
 }
+.workspace-projects-panel .workspace-projects-actions {
+    width: 47px;
+    padding-inline: 9px;
+    text-align: right;
+}
 .workspace-projects-panel[data-skeleton='true'] table {
     table-layout: fixed;
 }
