@@ -2,10 +2,10 @@
 // Pages
 // =============================================================================
 
-export { ProjectsPage } from './pages';
+export { NewProjectPage, ProjectsPage } from './pages';
 
 // =============================================================================
 // Routes
 // =============================================================================
 
-export { projectsPath } from './routes';
+export { newProjectPath, projectsPath } from './routes';

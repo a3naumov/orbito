@@ -1,15 +1,10 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { apiClient } from '@/shared/api';
 import { paginatedResponse } from '@/shared/pagination';
 import type { PaginationParams } from '@/shared/pagination';
+import { projectSchema } from './project-schema';
 
-const projectsResponse = paginatedResponse(
-    z.object({
-        id: z.string().min(1),
-        name: z.string().min(1),
-        user_id: z.string().min(1),
-    }),
-);
+const projectsResponse = paginatedResponse(projectSchema);
 type ProjectsResponse = z.input<typeof projectsResponse>;
 
 export async function listProjects({ page, pageSize }: PaginationParams, signal: AbortSignal) {

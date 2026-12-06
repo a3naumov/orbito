@@ -1,13 +1,45 @@
 .workspace-projects-heading {
     display: flex;
     min-height: 62px;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
     margin-bottom: 12px;
 }
 .workspace-projects-heading h1 {
     font-size: 34px;
     font-weight: 660;
     letter-spacing: -1.15px;
+}
+.workspace-projects-heading .workspace-projects-create {
+    height: 37px;
+    gap: 7px;
+    padding-inline: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 650;
+}
+.workspace-projects-heading .workspace-projects-create svg {
+    width: 15px;
+    height: 15px;
+}
+.workspace-projects-created {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.workspace-projects-created svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
 }
 .workspace-projects-page-loading {
     display: flex;

@@ -1,7 +1,9 @@
-import { Box, LoaderCircle } from 'lucide-react';
+import { Box, CircleCheck, LoaderCircle, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { TablePagination } from '@/shared/pagination';
 import {
+    Button,
     IconTile,
     Table,
     TableBody,
@@ -12,6 +14,7 @@ import {
 } from '@/shared/ui';
 import { ProjectsSkeleton } from '../../components';
 import { useProjects } from '../../hooks';
+import { newProjectPath } from '../../routes';
 import './styles.css';
 
 const pageSizes = [10, 20, 25, 50, 100];
@@ -23,6 +26,15 @@ interface ProjectsPageProps {
 
 export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps) {
     const { query, params, setPage, setPageSize, outOfRange } = useProjects();
+    const location = useLocation();
+    const navigationState: unknown = location.state;
+    const createdProjectName =
+        navigationState &&
+        typeof navigationState === 'object' &&
+        'createdProjectName' in navigationState &&
+        typeof navigationState.createdProjectName === 'string'
+            ? navigationState.createdProjectName
+            : undefined;
     const data = outOfRange ? undefined : query.data;
     const loading = !data || query.isPlaceholderData;
 
@@ -40,7 +52,19 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
         <section className="workspace-projects" aria-labelledby="projects-title">
             <header className="workspace-projects-heading">
                 <h1 id="projects-title">All projects</h1>
+                <Button className="workspace-projects-create" asChild>
+                    <Link to={newProjectPath} state={{ projectsSearch: location.search }}>
+                        <Plus aria-hidden="true" />
+                        New project
+                    </Link>
+                </Button>
             </header>
+            {createdProjectName && (
+                <p className="workspace-projects-created" role="status">
+                    <CircleCheck aria-hidden="true" />
+                    <span>Project “{createdProjectName}” created.</span>
+                </p>
+            )}
             <div className="workspace-projects-panel" data-skeleton={!data || undefined}>
                 <Table aria-label="Projects" aria-busy={loading}>
                     <TableHeader>

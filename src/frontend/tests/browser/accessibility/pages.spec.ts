@@ -7,6 +7,7 @@ for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
     ['/workspace/projects', '.workspace-projects table[aria-busy="false"]'],
+    ['/workspace/projects/new', '.create-project-form'],
     ['/workspace/unknown', '.workspace-error'],
     ['/workspace/sign-in', '.auth-form'],
     ['/workspace/sign-up', '.auth-form'],
@@ -19,6 +20,7 @@ for (const [path, readySelector] of [
                 page,
                 path === '/workspace/' ||
                     path === '/workspace/projects' ||
+                    path === '/workspace/projects/new' ||
                     path === '/workspace/unknown',
             );
 

@@ -10,6 +10,7 @@ for (const [name, path, readySelector] of [
         '/workspace/projects?per_page=5',
         '.workspace-projects table[aria-busy="false"]',
     ],
+    ['workspace-new-project', '/workspace/projects/new', '.create-project-form'],
     ['sign-in', '/workspace/sign-in', '.auth-form'],
     ['sign-up', '/workspace/sign-up', '.auth-form'],
 ] as const) {
@@ -18,7 +19,7 @@ for (const [name, path, readySelector] of [
         ['mobile', 390, 844],
     ] as const) {
         test(`${name} matches its ${size} baseline`, async ({ page }) => {
-            await mockWorkspaceSession(page, name === 'workspace' || name === 'workspace-projects');
+            await mockWorkspaceSession(page, name.startsWith('workspace'));
 
             if (name === 'workspace-projects') {
                 await mockWorkspaceProjects(page);

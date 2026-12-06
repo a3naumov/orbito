@@ -26,6 +26,7 @@ test('Projects shows a table skeleton while loading the first page', async ({ pa
     try {
         await page.goto('/workspace/projects');
         await expect(page.getByRole('heading', { name: 'All projects' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'New project' })).toBeVisible();
         await expect(table).toHaveAttribute('aria-busy', 'true');
         await expect(skeleton).toHaveCount(3);
         await expect(page.getByRole('status')).toHaveText('Loading projects…');

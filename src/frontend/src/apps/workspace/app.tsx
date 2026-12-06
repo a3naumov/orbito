@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage, NotFoundPage } from './modules/home';
-import { ProjectsPage, projectsPath } from './modules/projects';
+import { NewProjectPage, newProjectPath, ProjectsPage, projectsPath } from './modules/projects';
 import { getErrorStatus, WorkspaceErrorScreen } from './shared/error-screen';
 
 const signInPath = '/sign-in';
@@ -76,6 +76,10 @@ export default function App() {
                                         renderError={renderProjectsError}
                                     />
                                 }
+                            />
+                            <Route
+                                path={newProjectPath}
+                                element={renderWorkspace(<NewProjectPage />)}
                             />
                             <Route path="*" element={<NotFoundPage {...recoveryLinks} />} />
                         </Route>
