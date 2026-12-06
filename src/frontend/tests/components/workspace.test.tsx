@@ -11,11 +11,13 @@ import { AuthPage } from '@/apps/workspace/modules/auth/components';
 afterEach(cleanup);
 
 describe('Workspace components', () => {
-    it('renders the sidebar brand, current navigation item, and cached email', () => {
+    it('renders the sidebar brand, current navigation item, and cached identity', () => {
         const queryClient = new QueryClient();
         queryClient.setQueryData(['auth', 'current-user'], {
             id: 'user-id',
             email: 'user@example.com',
+            first_name: 'Sofia',
+            last_name: 'Chen',
         });
         render(
             <QueryClientProvider client={queryClient}>
@@ -31,7 +33,7 @@ describe('Workspace components', () => {
         const projects = sidebar.getByRole('link', { name: 'Projects' });
         expect(projects.getAttribute('href')).toBe('/workspace/projects');
         expect(projects.getAttribute('aria-current')).toBe('page');
-        expect(sidebar.getByRole('button', { name: 'user@example.com' })).toBeTruthy();
+        expect(sidebar.getByRole('button', { name: 'Sofia Chen user@example.com' })).toBeTruthy();
         expect(screen.getByRole('main').childElementCount).toBe(0);
     });
 

@@ -1,4 +1,7 @@
 import { ChevronRight, LoaderCircle } from 'lucide-react';
+import { Link } from 'react-router';
+import { userIdentity } from '@/apps/workspace/shared/current-user';
+import type { CurrentUser } from '@/apps/workspace/shared/current-user';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,48 +15,70 @@ import { accountMenuItems } from './account-menu-items';
 import './styles.css';
 
 interface AccountMenuProps {
-    email: string;
+    user: CurrentUser;
     signingOut: boolean;
     signOutFailed: boolean;
     onSignOut: () => void;
+    onNavigate?: (() => void) | undefined;
 }
 
-export function AccountMenu({ email, signingOut, signOutFailed, onSignOut }: AccountMenuProps) {
-    const actions = { 'sign-out': { pending: signingOut, run: onSignOut } };
+export function AccountMenu({
+    user,
+    signingOut,
+    signOutFailed,
+    onSignOut,
+    onNavigate,
+}: AccountMenuProps) {
+    const { name, initials, email } = userIdentity(user);
+    const identity = (
+        <>
+            <span className="workspace-account-avatar" aria-hidden="true">
+                <PersonAvatar name={initials} size="medium" tone="orange" />
+            </span>
+            <span className="workspace-account-identity">
+                <strong title={name}>{name}</strong> <span title={email}>{email}</span>
+            </span>
+        </>
+    );
 
     return (
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
                 <button className="workspace-account-trigger" type="button">
-                    <span aria-hidden="true">
-                        <PersonAvatar name={email} size="medium" />
-                    </span>
-                    <strong title={email}>{email}</strong>
+                    {identity}
                     <ChevronRight aria-hidden="true" />
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="workspace-account-menu">
                 <DropdownMenuLabel className="workspace-account-heading">
-                    <span aria-hidden="true">
-                        <PersonAvatar name={email} size="medium" />
-                    </span>
-                    <strong>{email}</strong>
+                    {identity}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {accountMenuItems.map(({ id, label, pendingLabel, icon: Icon }) => {
-                    const { pending, run } = actions[id];
+                {accountMenuItems.map((item) => {
+                    const { id, label, icon: Icon } = item;
+
+                    if (item.id === 'profile') {
+                        return (
+                            <DropdownMenuItem key={id} asChild>
+                                <Link to={item.to} onClick={onNavigate}>
+                                    <Icon aria-hidden="true" />
+                                    {label}
+                                </Link>
+                            </DropdownMenuItem>
+                        );
+                    }
 
                     return (
                         <DropdownMenuItem
                             key={id}
-                            disabled={pending}
-                            aria-busy={pending}
+                            disabled={signingOut}
+                            aria-busy={signingOut}
                             onSelect={(event) => {
                                 event.preventDefault();
-                                run();
+                                onSignOut();
                             }}
                         >
-                            {pending ? (
+                            {signingOut ? (
                                 <LoaderCircle
                                     className="motion-safe:animate-spin"
                                     aria-hidden="true"
@@ -61,7 +86,7 @@ export function AccountMenu({ email, signingOut, signOutFailed, onSignOut }: Acc
                             ) : (
                                 <Icon aria-hidden="true" />
                             )}
-                            {pending ? pendingLabel : label}
+                            {signingOut ? item.pendingLabel : label}
                         </DropdownMenuItem>
                     );
                 })}

@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage, NotFoundPage } from './modules/home';
+import { ProfilePage, profilePath } from './modules/profile';
 import {
     EditProjectPage,
     editProjectRoute,
@@ -12,6 +13,7 @@ import {
     ProjectsPage,
     projectsPath,
 } from './modules/projects';
+import { useCurrentUser } from './shared/current-user';
 import { getErrorStatus, WorkspaceErrorScreen } from './shared/error-screen';
 
 const signInPath = '/sign-in';
@@ -44,6 +46,7 @@ function renderMissingProject() {
 
 export default function App() {
     const session = useAuthSession();
+    const user = useCurrentUser();
 
     if (session.status === 'checking') {
         return <AppLoading />;
@@ -79,6 +82,12 @@ export default function App() {
                             element={signedIn ? <Outlet /> : <Navigate to={signInPath} replace />}
                         >
                             <Route index element={renderWorkspace(<HomePage />)} />
+                            {user && (
+                                <Route
+                                    path={profilePath}
+                                    element={renderWorkspace(<ProfilePage user={user} />)}
+                                />
+                            )}
                             <Route
                                 path={projectsPath}
                                 element={

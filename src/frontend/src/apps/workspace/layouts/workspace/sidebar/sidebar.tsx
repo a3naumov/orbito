@@ -1,18 +1,19 @@
 import { NavLink } from 'react-router';
+import type { CurrentUser } from '@/apps/workspace/shared/current-user';
 import { Brand } from '@/shared/ui';
 import { AccountMenu } from './account-menu';
 import { sidebarNavigation } from './navigation';
 import './styles.css';
 
 interface SidebarProps {
-    email: string | undefined;
+    user: CurrentUser | undefined;
     signingOut: boolean;
     signOutFailed: boolean;
     onSignOut: () => void;
     onNavigate?: () => void;
 }
 
-export function Sidebar({ email, signingOut, signOutFailed, onSignOut, onNavigate }: SidebarProps) {
+export function Sidebar({ user, signingOut, signOutFailed, onSignOut, onNavigate }: SidebarProps) {
     return (
         <div className="workspace-sidebar-content">
             <div className="workspace-sidebar-brand">
@@ -31,12 +32,13 @@ export function Sidebar({ email, signingOut, signOutFailed, onSignOut, onNavigat
                     </NavLink>
                 ))}
             </nav>
-            {email && (
+            {user && (
                 <AccountMenu
-                    email={email}
+                    user={user}
                     signingOut={signingOut}
                     signOutFailed={signOutFailed}
                     onSignOut={onSignOut}
+                    onNavigate={onNavigate}
                 />
             )}
         </div>

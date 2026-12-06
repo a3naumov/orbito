@@ -24,7 +24,7 @@ export function WorkspaceShell({ children }: PropsWithChildren) {
     }
 
     const sidebarProps = {
-        email: user?.email,
+        user,
         signingOut: signOutState === 'pending',
         signOutFailed: signOutState === 'failed',
         onSignOut: () => {

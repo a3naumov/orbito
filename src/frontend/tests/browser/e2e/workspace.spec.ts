@@ -112,11 +112,11 @@ test('the Workspace home restores the user and shows responsive navigation after
 
     const brand = page.getByRole('link', { name: 'Orbito home' });
     await expect(brand).toHaveAttribute('href', '/workspace/');
-    const account = page.getByRole('button', { name: 'example@example.com' });
+    const account = page.getByRole('button', { name: /Example User/ });
     await account.press('Enter');
     const menu = page.getByRole('menu');
     await expect(menu.getByText('example@example.com', { exact: true })).toBeVisible();
-    await expect(menu.getByRole('menuitem')).toHaveText('Sign out');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Profile', 'Sign out']);
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(account).toBeFocused();
@@ -139,7 +139,7 @@ test('Workspace signs out through the API and protects the URL after a reload', 
         await page.getByRole('button', { name: 'Open workspace navigation' }).click();
     }
 
-    await page.getByRole('button', { name: 'example@example.com' }).click();
+    await page.getByRole('button', { name: /Example User/ }).click();
     const logout = page.waitForRequest(
         (request) => new URL(request.url()).pathname === '/api/auth/logout',
     );
@@ -176,7 +176,7 @@ test('Workspace keeps the account open and retries a failed sign-out', async ({ 
         await page.getByRole('button', { name: 'Open workspace navigation' }).click();
     }
 
-    await page.getByRole('button', { name: 'example@example.com' }).click();
+    await page.getByRole('button', { name: /Example User/ }).click();
     const signOut = page.getByRole('menuitem', { name: 'Sign out', exact: true });
     await signOut.click();
     await expect(page.getByRole('alert')).toHaveText('We could not sign you out. Try again.');

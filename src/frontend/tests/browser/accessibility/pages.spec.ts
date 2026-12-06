@@ -7,6 +7,7 @@ import { mockWorkspaceSession } from '../workspace-session';
 for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
+    ['/workspace/profile', '.user-name-form'],
     ['/workspace/projects', '.workspace-projects table[aria-busy="false"]'],
     ['/workspace/projects/new', '.project-form'],
     [editAtlasUrl, '.project-form'],
@@ -21,6 +22,7 @@ for (const [path, readySelector] of [
             await mockWorkspaceSession(
                 page,
                 path === '/workspace/' ||
+                    path === '/workspace/profile' ||
                     path === '/workspace/projects' ||
                     path === '/workspace/projects/new' ||
                     path === editAtlasUrl ||
@@ -68,7 +70,7 @@ for (const width of [1440, 390]) {
             await page.getByRole('button', { name: 'Open workspace navigation' }).click();
         }
 
-        await page.getByRole('button', { name: 'example@example.com' }).click();
+        await page.getByRole('button', { name: /Example User/ }).click();
         await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
         const results = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
