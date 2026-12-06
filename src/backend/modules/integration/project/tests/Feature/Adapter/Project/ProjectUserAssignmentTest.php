@@ -64,12 +64,12 @@ final class ProjectUserAssignmentTest extends TestCase
             ->assertOk()
             ->assertExactJson(['data' => ['id' => $userId, 'email' => self::ALICE]]);
 
-        $response = $this->postJson(self::PROJECTS, ['name' => 'Project']);
+        $response = $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR']);
         $response->assertCreated();
 
         $projectId = $response->json('data.id');
         self::assertIsString($projectId);
-        $project = ['id' => $projectId, 'name' => 'Project', 'user_id' => $userId];
+        $project = ['id' => $projectId, 'name' => 'Project', 'key' => 'PR', 'description' => null, 'user_id' => $userId];
 
         $response->assertExactJson(['data' => $project]);
         $this->assertDatabaseHas('projects', $project);
@@ -86,26 +86,28 @@ final class ProjectUserAssignmentTest extends TestCase
         $bobId = $this->createUser(email: self::BOB);
         $this->withToken($this->login(email: self::ALICE));
 
-        $this->postJson(self::PROJECTS, ['name' => 'Project', 'user_id' => $bobId], ['X-User-Id' => $bobId])
+        $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR', 'user_id' => $bobId], ['X-User-Id' => $bobId])
             ->assertCreated()
             ->assertJsonPath('data.user_id', $aliceId);
         $this->assertDatabaseHas('projects', ['name' => 'Project', 'user_id' => $aliceId]);
     }
 
-    public function testListsProjectsForTheTokenIdentity(): void
+    public function testListsProjectsForTheTokenIdentityAndAllowsDifferentOwnersToReuseKeys(): void
     {
         $aliceId = $this->createUser(email: self::ALICE);
         $bobId = $this->createUser(email: self::BOB);
         $aliceToken = $this->login(email: self::ALICE);
         $bobToken = $this->login(email: self::BOB);
 
-        $this->withToken($aliceToken)->postJson(self::PROJECTS, ['name' => 'Alice project'])->assertCreated();
+        $this->withToken($aliceToken)->postJson(self::PROJECTS, ['name' => 'Alice project', 'key' => 'PR'])->assertCreated();
 
         $this->withToken($bobToken)->getJson(self::PROJECTS)->assertOk()->assertExactJson([
             'data' => [],
             'meta' => ['current_page' => 1, 'per_page' => 20, 'total' => 0, 'last_page' => 1],
         ]);
-        $this->postJson(self::PROJECTS, ['name' => 'Bob project'])->assertCreated();
+        $this->postJson(self::PROJECTS, ['name' => 'Bob project', 'key' => 'pr'])
+            ->assertCreated()
+            ->assertJsonPath('data.key', 'PR');
 
         $this->getJson(self::PROJECTS.'?user_id='.$aliceId, ['X-User-Id' => $aliceId])
             ->assertOk()
@@ -123,8 +125,8 @@ final class ProjectUserAssignmentTest extends TestCase
     {
         $userId = $this->createUser(email: self::ALICE);
 
-        $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => $userId])->assertUnauthorized();
-        $this->withToken('invalid.token.signature')->postJson(self::PROJECTS, ['name' => 'Project'])->assertUnauthorized();
+        $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR'], ['X-User-Id' => $userId])->assertUnauthorized();
+        $this->withToken('invalid.token.signature')->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR'])->assertUnauthorized();
         $this->assertDatabaseCount('projects', 0);
     }
 
@@ -136,7 +138,7 @@ final class ProjectUserAssignmentTest extends TestCase
         $bobToken = $this->login(email: self::BOB);
 
         $this->withToken($aliceToken);
-        $projectId = $this->postJson(self::PROJECTS, ['name' => 'Project'])
+        $projectId = $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR'])
             ->assertCreated()
             ->json('data.id');
         self::assertIsString($projectId);
@@ -144,11 +146,11 @@ final class ProjectUserAssignmentTest extends TestCase
 
         DB::table('users')->where('id', $userId)->delete();
 
-        $this->postJson(self::PROJECTS, ['name' => 'Another project'])->assertUnauthorized();
+        $this->postJson(self::PROJECTS, ['name' => 'Another project', 'key' => 'AP'])->assertUnauthorized();
 
         $this->withToken($bobToken);
         $this->getJson($url)->assertNotFound();
-        $this->putJson($url, ['name' => 'Renamed project'])->assertNotFound();
+        $this->putJson($url, ['name' => 'Renamed project', 'key' => 'PR'])->assertNotFound();
         $this->deleteJson($url)->assertNoContent();
 
         $this->assertDatabaseHas('projects', [
@@ -169,7 +171,7 @@ final class ProjectUserAssignmentTest extends TestCase
         $this->getJson(self::ME)
             ->assertInternalServerError()
             ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
-        $this->postJson(self::PROJECTS, ['name' => 'Project'])
+        $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR'])
             ->assertInternalServerError()
             ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
         $this->assertDatabaseCount('projects', 0);

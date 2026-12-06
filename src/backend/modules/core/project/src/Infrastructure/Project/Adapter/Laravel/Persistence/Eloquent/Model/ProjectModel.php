@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property string $id
- * @property string $name
- * @property string $user_id
+ * @property string      $id
+ * @property string      $name
+ * @property string      $key
+ * @property string|null $description
+ * @property string      $user_id
  */
 final class ProjectModel extends Model
 {
@@ -20,6 +22,8 @@ final class ProjectModel extends Model
 
     protected $fillable = [
         'name',
+        'key',
+        'description',
         'user_id',
     ];
 

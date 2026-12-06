@@ -9,8 +9,14 @@ use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\Exception\ProjectAuthenticationRequired;
 use Orbito\Core\Project\Application\User\Exception\ProjectUserLookupFailed;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Domain\Project\Exception\InvalidProjectDescription;
+use Orbito\Core\Project\Domain\Project\Exception\InvalidProjectKey;
 use Orbito\Core\Project\Domain\Project\Exception\InvalidProjectName;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectKeyAlreadyInUse;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectWriteFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
+use Orbito\Core\Project\Domain\Project\ValueObject\ProjectDescription;
+use Orbito\Core\Project\Domain\Project\ValueObject\ProjectKey;
 use Orbito\Core\Project\Domain\Project\ValueObject\ProjectName;
 use Orbito\Shared\Identity\Application\Identifier\Contract\UuidGenerator;
 use Orbito\Shared\Identity\Application\Identifier\Exception\UuidGenerationFailed;
@@ -25,7 +31,11 @@ final readonly class CreateProjectHandler
     }
 
     /**
+     * @throws InvalidProjectDescription
+     * @throws InvalidProjectKey
      * @throws InvalidProjectName
+     * @throws ProjectKeyAlreadyInUse
+     * @throws ProjectWriteFailed
      * @throws ProjectAuthenticationRequired
      * @throws ProjectIdGenerationFailed
      * @throws ProjectUserLookupFailed
@@ -34,6 +44,8 @@ final readonly class CreateProjectHandler
     {
         $userId = $this->userState->userId() ?? throw new ProjectAuthenticationRequired(message: 'Authentication is required.');
         $name = ProjectName::fromString(value: $command->name);
+        $key = ProjectKey::fromString(value: $command->key);
+        $description = ProjectDescription::fromNullableString(value: $command->description);
 
         try {
             $id = $this->uuidGenerator->generate();
@@ -44,6 +56,8 @@ final readonly class CreateProjectHandler
         $project = new Project(
             id: $id,
             name: $name,
+            key: $key,
+            description: $description,
             userId: $userId,
         );
 

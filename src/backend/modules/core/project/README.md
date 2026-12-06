@@ -9,7 +9,7 @@
 - List the authenticated user's projects with `GET /api/projects?page=1&per_page=20` and create projects with `POST /api/projects`. Pagination totals count only that user's active projects.
 - Read, update, and archive the authenticated user's own project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`. Archiving is an idempotent soft delete that hides the project from active lists.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
-- Include the saved `user_id` in project responses.
+- Store a short project key and an optional plain-text description. Responses include `id`, `name`, `key`, `description`, and the saved `user_id`.
 
 ## Setup
 
@@ -19,13 +19,13 @@
 
 ## Usage
 
-Obtain `ACCESS_TOKEN` through the [Auth API](../auth/README.md). Send the Bearer token and a required string `name` of up to 255 characters to create a project. User looks up the account associated with the authenticated identity and supplies its UUID.
+Obtain `ACCESS_TOKEN` through the [Auth API](../auth/README.md). Send the Bearer token, a `name` of up to 255 characters, and a `key` to create a project. User looks up the account associated with the authenticated identity and supplies its UUID.
 
 ```sh
 curl --request POST http://localhost/api/projects \
     --header "Authorization: Bearer $ACCESS_TOKEN" \
     --header 'Content-Type: application/json' \
-    --data '{"name":"Example project"}'
+    --data '{"name":"Example project","key":"EP","description":"Track the example release."}'
 ```
 
-The API returns HTTP `201` with `data.id`, `data.name`, and `data.user_id`. A request without a valid access token returns `401`. Updating a project changes its name and preserves the saved user assignment.
+The API returns HTTP `201` on creation. Use the same fields with `PUT /api/projects/{id}` to edit the project's details while keeping its owner. Keys use 2–5 ASCII letters and digits, start with a letter, and are stored in uppercase. A key already used by an active or archived project owned by the same user returns `422` with an error on `key`. Descriptions can contain up to 2,000 characters. Send `null` or omit the field to clear it. A request without a valid access token returns `401`.

@@ -36,6 +36,7 @@ final class TaskControllerTest extends TestCase
         DB::table('projects')->insert([
             'id' => self::PROJECT_ID,
             'name' => 'Project',
+            'key' => 'PR',
             'user_id' => '00000000-0000-4000-8000-000000000004',
         ]);
         $response = $this->postJson(self::ENDPOINT, ['title' => '  '.$title.'  '], ['X-Project-Id' => self::PROJECT_ID]);

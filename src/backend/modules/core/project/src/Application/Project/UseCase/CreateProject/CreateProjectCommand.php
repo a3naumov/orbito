@@ -8,6 +8,8 @@ final readonly class CreateProjectCommand
 {
     public function __construct(
         public string $name,
+        public string $key,
+        public ?string $description,
     ) {
     }
 }

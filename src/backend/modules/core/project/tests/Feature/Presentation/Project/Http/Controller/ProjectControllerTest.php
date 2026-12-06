@@ -34,14 +34,24 @@ final class ProjectControllerTest extends TestCase
         $timestamp = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
 
-        $response = $this->postJson(self::ENDPOINT, ['name' => '  New project  ']);
+        $response = $this->postJson(self::ENDPOINT, [
+            'name' => '  New project  ',
+            'key' => '  np1  ',
+            'description' => "  First line\nSecond line  ",
+        ]);
         $response->assertCreated();
 
         $id = $response->json('data.id');
         self::assertIsString($id);
         self::assertMatchesRegularExpression('/\A[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $id);
 
-        $project = ['id' => $id, 'name' => 'New project', 'user_id' => self::USER_ID];
+        $project = [
+            'id' => $id,
+            'name' => 'New project',
+            'key' => 'NP1',
+            'description' => "First line\nSecond line",
+            'user_id' => self::USER_ID,
+        ];
         $response->assertExactJson(['data' => $project]);
         $this->assertDatabaseHas('projects', [
             ...$project,
@@ -55,8 +65,8 @@ final class ProjectControllerTest extends TestCase
 
     public function testListsProjectsInIdentifierOrder(): void
     {
-        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'user_id' => self::USER_ID];
-        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project', 'user_id' => self::USER_ID];
+        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'key' => 'FP', 'description' => null, 'user_id' => self::USER_ID];
+        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project', 'key' => 'SP', 'description' => 'A project', 'user_id' => self::USER_ID];
         DB::table('projects')->insert([$second, $first]);
 
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson([
@@ -67,14 +77,16 @@ final class ProjectControllerTest extends TestCase
 
     public function testPaginatesOnlyActiveProjectsOwnedByTheCurrentUser(): void
     {
-        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'user_id' => self::USER_ID];
-        $deleted = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Deleted project', 'user_id' => self::USER_ID];
+        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'key' => 'FP', 'description' => null, 'user_id' => self::USER_ID];
+        $deleted = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Deleted project', 'key' => 'DP', 'description' => null, 'user_id' => self::USER_ID];
         $other = [
             'id' => '00000000-0000-4000-8000-000000000003',
             'name' => 'Another user project',
+            'key' => 'FP',
+            'description' => null,
             'user_id' => '00000000-0000-4000-8000-000000000004',
         ];
-        $last = ['id' => '00000000-0000-4000-8000-000000000004', 'name' => 'Last project', 'user_id' => self::USER_ID];
+        $last = ['id' => '00000000-0000-4000-8000-000000000004', 'name' => 'Last project', 'key' => 'LP', 'description' => null, 'user_id' => self::USER_ID];
         DB::table('projects')->insert([$last, $other, $deleted, $first]);
         $this->deleteJson(self::ENDPOINT.'/'.$deleted['id'])->assertNoContent();
 
@@ -98,13 +110,15 @@ final class ProjectControllerTest extends TestCase
         }
     }
 
-    public function testUpdatesNameAndUpdateTimestamp(): void
+    public function testUpdatesDetailsAndUpdateTimestamp(): void
     {
         $createdAt = '2026-01-01 10:00:00';
         $updatedAt = '2026-01-01 11:00:00';
         DB::table('projects')->insert([
             'id' => self::PROJECT_ID,
             'name' => 'Old name',
+            'key' => 'OLD',
+            'description' => 'An old description',
             'user_id' => self::USER_ID,
             'created_at' => $createdAt,
             'updated_at' => $createdAt,
@@ -112,13 +126,23 @@ final class ProjectControllerTest extends TestCase
 
         $this->travelTo(new DateTimeImmutable($updatedAt.' UTC'));
 
-        $this->putJson(self::ENDPOINT.'/'.self::PROJECT_ID, ['name' => '  Updated name  '])
-            ->assertOk()
-            ->assertExactJson(['data' => ['id' => self::PROJECT_ID, 'name' => 'Updated name', 'user_id' => self::USER_ID]]);
-        $this->assertDatabaseHas('projects', [
+        $project = [
             'id' => self::PROJECT_ID,
             'name' => 'Updated name',
+            'key' => 'NEW',
+            'description' => null,
             'user_id' => self::USER_ID,
+        ];
+
+        $this->putJson(self::ENDPOINT.'/'.self::PROJECT_ID, [
+            'name' => '  Updated name  ',
+            'key' => 'new',
+            'description' => " \n ",
+        ])
+            ->assertOk()
+            ->assertExactJson(['data' => $project]);
+        $this->assertDatabaseHas('projects', [
+            ...$project,
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
             'deleted_at' => null,
@@ -127,7 +151,7 @@ final class ProjectControllerTest extends TestCase
 
     public function testSoftDeletesProjectIdempotently(): void
     {
-        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => 'Project to delete', 'user_id' => self::USER_ID]);
+        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => 'Project to delete', 'key' => 'PD', 'user_id' => self::USER_ID]);
 
         $deletedAt = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($deletedAt.' UTC'));
@@ -156,13 +180,14 @@ final class ProjectControllerTest extends TestCase
         $project = [
             'id' => self::PROJECT_ID,
             'name' => 'Another user project',
+            'key' => 'AP',
             'user_id' => '00000000-0000-4000-8000-000000000004',
         ];
         DB::table('projects')->insert($project);
         $path = self::ENDPOINT.'/'.self::PROJECT_ID;
 
         $this->getJson($path)->assertNotFound()->assertJsonPath('error.code', 'project_not_found');
-        $this->putJson($path, ['name' => 'Renamed'])->assertNotFound()->assertJsonPath('error.code', 'project_not_found');
+        $this->putJson($path, ['name' => 'Renamed', 'key' => 'RP'])->assertNotFound()->assertJsonPath('error.code', 'project_not_found');
         $this->deleteJson($path)->assertNoContent();
 
         $this->assertDatabaseHas('projects', [...$project, 'deleted_at' => null]);
@@ -170,7 +195,7 @@ final class ProjectControllerTest extends TestCase
 
     public function testRejectsMissingName(): void
     {
-        $this->postJson(self::ENDPOINT)->assertUnprocessable()->assertExactJson([
+        $this->postJson(self::ENDPOINT, ['key' => 'NP'])->assertUnprocessable()->assertExactJson([
             'error' => [
                 'code' => 'validation_failed',
                 'message' => 'The name field is required.',
@@ -184,7 +209,7 @@ final class ProjectControllerTest extends TestCase
     {
         $message = 'Project name must contain 1 to 255 UTF-8 characters and no null bytes.';
 
-        $this->postJson(self::ENDPOINT, ['name' => str_repeat('я', 256)])
+        $this->postJson(self::ENDPOINT, ['name' => str_repeat('я', 256), 'key' => 'NP'])
             ->assertUnprocessable()
             ->assertExactJson([
                 'error' => [
@@ -194,6 +219,67 @@ final class ProjectControllerTest extends TestCase
                 ],
             ]);
         $this->assertDatabaseCount('projects', 0);
+    }
+
+    public function testRequiresAValidKeyAndLimitsDescriptionLength(): void
+    {
+        $this->postJson(self::ENDPOINT, ['name' => 'Project'])
+            ->assertUnprocessable()
+            ->assertJsonStructure(['error' => ['details' => ['key']]]);
+
+        foreach (['A', '1A', 'A-B', 'АБ', 'A12345'] as $key) {
+            $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => $key])
+                ->assertUnprocessable()
+                ->assertJsonPath('error.details.key.0', 'Project key must use 2 to 5 letters and digits and start with a letter.');
+        }
+
+        $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => 'NP', 'description' => str_repeat('я', 2001)])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.description.0', 'Project description must use 2000 characters or fewer.');
+        $this->assertDatabaseCount('projects', 0);
+
+        $description = str_repeat('я', 2000);
+        $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => 'A1234', 'description' => $description])
+            ->assertCreated()
+            ->assertJsonPath('data.key', 'A1234')
+            ->assertJsonPath('data.description', $description);
+    }
+
+    public function testRejectsDuplicateKeysOnCreateAndUpdateEvenAfterArchiving(): void
+    {
+        $this->postJson(self::ENDPOINT, ['name' => 'First project', 'key' => 'AT'])
+            ->assertCreated()
+            ->assertJsonPath('data.description', null);
+        $this->postJson(self::ENDPOINT, ['name' => 'Duplicate', 'key' => 'at'])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.key.0', 'This project key is already in use.');
+
+        DB::table('projects')->insert([
+            'id' => self::PROJECT_ID,
+            'name' => 'Archived project',
+            'key' => 'AP',
+            'user_id' => self::USER_ID,
+        ]);
+        $this->deleteJson(self::ENDPOINT.'/'.self::PROJECT_ID)->assertNoContent();
+        $this->postJson(self::ENDPOINT, ['name' => 'Duplicate', 'key' => 'ap'])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.key.0', 'This project key is already in use.');
+
+        $id = $this->postJson(self::ENDPOINT, ['name' => 'Second project', 'key' => 'SP'])
+            ->assertCreated()
+            ->json('data.id');
+        self::assertIsString($id);
+
+        $this->putJson(self::ENDPOINT.'/'.$id, ['name' => 'Renamed', 'key' => 'at'])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.key.0', 'This project key is already in use.');
+        $this->getJson(self::ENDPOINT.'/'.$id)
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Second project')
+            ->assertJsonPath('data.key', 'SP');
+        $this->putJson(self::ENDPOINT.'/'.$id, ['name' => 'Renamed', 'key' => 'sp'])
+            ->assertOk()
+            ->assertJsonPath('data.key', 'SP');
     }
 
     public function testReturnsNotFoundForUnknownProject(): void
@@ -210,19 +296,19 @@ final class ProjectControllerTest extends TestCase
         $this->getJson(self::ENDPOINT)
             ->assertUnauthorized()
             ->assertJsonPath('error.code', 'unauthenticated');
-        $this->postJson(self::ENDPOINT, ['name' => 'Project'])
+        $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => 'PR'])
             ->assertUnauthorized()
             ->assertJsonPath('error.code', 'unauthenticated');
         $path = self::ENDPOINT.'/'.self::PROJECT_ID;
         $this->getJson($path)->assertUnauthorized();
-        $this->putJson($path, ['name' => 'Project'])->assertUnauthorized();
+        $this->putJson($path, ['name' => 'Project', 'key' => 'PR'])->assertUnauthorized();
         $this->deleteJson($path)->assertUnauthorized();
         $this->assertDatabaseCount('projects', 0);
     }
 
     public function testReturnsInternalErrorForCorruptedProject(): void
     {
-        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => '  ', 'user_id' => self::USER_ID]);
+        DB::table('projects')->insert(['id' => self::PROJECT_ID, 'name' => '  ', 'key' => 'PR', 'user_id' => self::USER_ID]);
 
         $this->getJson(self::ENDPOINT.'/'.self::PROJECT_ID)
             ->assertInternalServerError()

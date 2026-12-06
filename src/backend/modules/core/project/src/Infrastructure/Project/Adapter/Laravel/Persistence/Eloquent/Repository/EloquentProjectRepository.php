@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Repository;
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectKeyAlreadyInUse;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectWriteFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Mapper\ProjectMapper;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Model\ProjectModel;
@@ -15,6 +18,8 @@ use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 final readonly class EloquentProjectRepository implements ProjectRepository
 {
+    private const string KEY_CONSTRAINT = 'projects_user_id_key_unique';
+
     public function __construct(
         private ProjectMapper $mapper,
     ) {
@@ -22,7 +27,8 @@ final readonly class EloquentProjectRepository implements ProjectRepository
 
     public function add(Project $project): void
     {
-        $this->mapper->fromDomain(project: $project)->save();
+        $model = $this->mapper->fromDomain(project: $project);
+        $this->write(model: $model, operation: static fn (): bool => $model->save());
     }
 
     public function find(Uuid $id): ?Project
@@ -61,11 +67,18 @@ final readonly class EloquentProjectRepository implements ProjectRepository
     public function update(Project $project): bool
     {
         $model = $this->mapper->fromDomain(project: $project);
-
-        return 1 === ProjectModel::query()
+        $query = $model->newQuery()
             ->whereKey($model->id)
-            ->where('user_id', $model->user_id)
-            ->update(['name' => $model->name]);
+            ->where('user_id', $model->user_id);
+
+        return 1 === $this->write(
+            model: $model,
+            operation: static fn (): int => $query->update([
+                'name' => $model->name,
+                'key' => $model->key,
+                'description' => $model->description,
+            ]),
+        );
     }
 
     public function deleteForUser(Uuid $id, Uuid $userId): bool
@@ -74,5 +87,31 @@ final readonly class EloquentProjectRepository implements ProjectRepository
             ->whereKey($id->toString())
             ->where('user_id', $userId->toString())
             ->delete();
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param \Closure(): TResult $operation
+     *
+     * @return TResult
+     *
+     * @throws ProjectKeyAlreadyInUse
+     * @throws ProjectWriteFailed
+     */
+    private function write(ProjectModel $model, \Closure $operation): mixed
+    {
+        try {
+            return $model->getConnection()->transaction($operation);
+        } catch (\Throwable $exception) {
+            if (
+                $exception instanceof UniqueConstraintViolationException
+                && str_contains($exception->getPrevious()?->getMessage() ?? '', '"'.self::KEY_CONSTRAINT.'"')
+            ) {
+                throw new ProjectKeyAlreadyInUse(message: 'This project key is already in use.', previous: $exception);
+            }
+
+            throw new ProjectWriteFailed(message: 'Could not persist project details.', previous: $exception);
+        }
     }
 }

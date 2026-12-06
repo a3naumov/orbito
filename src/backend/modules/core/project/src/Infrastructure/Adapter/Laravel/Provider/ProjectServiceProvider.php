@@ -7,7 +7,10 @@ namespace Orbito\Core\Project\Infrastructure\Adapter\Laravel\Provider;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\State\UnavailableUserState;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
+use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Exception\Mapper\InvalidProjectDescriptionMapper;
+use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Exception\Mapper\InvalidProjectKeyMapper;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Exception\Mapper\InvalidProjectNameMapper;
+use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Exception\Mapper\ProjectKeyAlreadyInUseMapper;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Exception\Mapper\ProjectNotFoundMapper;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentProjectRepository;
 use Orbito\Core\Project\Infrastructure\User\Adapter\Laravel\Exception\Mapper\ProjectAuthenticationRequiredMapper;
@@ -28,7 +31,10 @@ final class ProjectServiceProvider extends ModuleServiceProvider
      * @var list<class-string<ExceptionMapper<*>>>
      */
     protected array $exceptionMappers = [
+        InvalidProjectDescriptionMapper::class,
+        InvalidProjectKeyMapper::class,
         InvalidProjectNameMapper::class,
+        ProjectKeyAlreadyInUseMapper::class,
         ProjectNotFoundMapper::class,
         ProjectAuthenticationRequiredMapper::class,
     ];

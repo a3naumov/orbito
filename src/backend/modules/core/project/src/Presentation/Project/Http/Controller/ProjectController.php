@@ -16,7 +16,7 @@ use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsQue
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
-use Orbito\Core\Project\Presentation\Project\Http\Request\ProjectNameRequest;
+use Orbito\Core\Project\Presentation\Project\Http\Request\ProjectDetailsRequest;
 use Orbito\Core\Project\Presentation\Project\Http\Resource\ProjectResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
@@ -50,10 +50,10 @@ final readonly class ProjectController
         }
     }
 
-    public function store(ProjectNameRequest $request, CreateProjectHandler $handler): Response
+    public function store(ProjectDetailsRequest $request, CreateProjectHandler $handler): Response
     {
         try {
-            $project = $handler->handle(command: new CreateProjectCommand(name: $request->validatedName()));
+            $project = $handler->handle(command: new CreateProjectCommand(...$request->details()));
 
             return new ProjectResource($project)->response($request)->setStatusCode(Response::HTTP_CREATED);
         } catch (\Throwable $exception) {
@@ -72,12 +72,12 @@ final readonly class ProjectController
         }
     }
 
-    public function update(ProjectNameRequest $request, UpdateProjectHandler $handler, string $id): Response
+    public function update(ProjectDetailsRequest $request, UpdateProjectHandler $handler, string $id): Response
     {
         try {
             $command = new UpdateProjectCommand(
+                ...$request->details(),
                 id: Uuid::fromString(value: $id),
-                name: $request->validatedName(),
             );
             $project = $handler->handle(command: $command);
 

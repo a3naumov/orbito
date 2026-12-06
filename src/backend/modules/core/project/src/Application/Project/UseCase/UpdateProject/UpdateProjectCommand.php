@@ -11,6 +11,8 @@ final readonly class UpdateProjectCommand
     public function __construct(
         public Uuid $id,
         public string $name,
+        public string $key,
+        public ?string $description,
     ) {
     }
 }

@@ -51,8 +51,8 @@ final class TaskProjectAssignmentTest extends TestCase
         $header = 'X-Task-Project';
         config(['task.project_header' => $header]);
 
-        $firstProjectId = $this->createProject(name: 'First project');
-        $secondProjectId = $this->createProject(name: 'Second project');
+        $firstProjectId = $this->createProject(name: 'First project', key: 'FP');
+        $secondProjectId = $this->createProject(name: 'Second project', key: 'SP');
 
         $this->postJson(self::TASKS, ['title' => 'First task'], [$header => $firstProjectId])
             ->assertCreated()
@@ -83,8 +83,8 @@ final class TaskProjectAssignmentTest extends TestCase
 
     public function testUpdatesTitleAndReturnsTheSavedProjectAssignment(): void
     {
-        $firstProjectId = $this->createProject(name: 'First project');
-        $secondProjectId = $this->createProject(name: 'Second project');
+        $firstProjectId = $this->createProject(name: 'First project', key: 'FP');
+        $secondProjectId = $this->createProject(name: 'Second project', key: 'SP');
         DB::table('tasks')->insert(['id' => self::TASK_ID, 'title' => 'Task', 'project_id' => $firstProjectId]);
         $url = self::TASKS.'/'.self::TASK_ID;
 
@@ -144,7 +144,7 @@ final class TaskProjectAssignmentTest extends TestCase
 
     public function testReportsProjectLookupFailureAsAServerError(): void
     {
-        DB::table('projects')->insert(['id' => self::UNKNOWN_PROJECT_ID, 'name' => '  ', 'user_id' => self::USER_ID]);
+        DB::table('projects')->insert(['id' => self::UNKNOWN_PROJECT_ID, 'name' => '  ', 'key' => 'PR', 'user_id' => self::USER_ID]);
 
         $this->postJson(self::TASKS, ['title' => 'Task'], ['X-Project-Id' => self::UNKNOWN_PROJECT_ID])
             ->assertInternalServerError()
@@ -152,9 +152,9 @@ final class TaskProjectAssignmentTest extends TestCase
         $this->assertDatabaseCount('tasks', 0);
     }
 
-    private function createProject(string $name): string
+    private function createProject(string $name, string $key = 'PR'): string
     {
-        $projectId = $this->postJson(self::PROJECTS, ['name' => $name])
+        $projectId = $this->postJson(self::PROJECTS, ['name' => $name, 'key' => $key])
             ->assertCreated()
             ->json('data.id');
         self::assertIsString($projectId);
