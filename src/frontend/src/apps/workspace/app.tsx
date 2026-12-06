@@ -4,9 +4,17 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage, NotFoundPage } from './modules/home';
-import { ProfilePage, profilePath } from './modules/profile';
+import {
+    ProfilePage,
+    WelcomePage,
+    profilePath,
+    useWelcomeProgress,
+    welcomePath,
+} from './modules/profile';
 import {
     EditProjectPage,
+    FirstProjectForm,
+    editProjectPath,
     editProjectRoute,
     NewProjectPage,
     newProjectPath,
@@ -47,12 +55,13 @@ function renderMissingProject() {
 export default function App() {
     const session = useAuthSession();
     const user = useCurrentUser();
+    const signedIn = session.status === 'authenticated';
+    const { progress, setProgress } = useWelcomeProgress(signedIn ? user : undefined);
 
-    if (session.status === 'checking') {
+    if (session.status === 'checking' || (signedIn && !user)) {
         return <AppLoading />;
     }
 
-    const signedIn = session.status === 'authenticated';
     const sessionStatus =
         session.status === 'unavailable'
             ? getErrorStatus(session.error)
@@ -81,37 +90,62 @@ export default function App() {
                         <Route
                             element={signedIn ? <Outlet /> : <Navigate to={signInPath} replace />}
                         >
-                            <Route index element={renderWorkspace(<HomePage />)} />
-                            {user && (
+                            <Route
+                                path={welcomePath}
+                                element={
+                                    user && progress ? (
+                                        <WelcomePage
+                                            key={user.id}
+                                            user={user}
+                                            progress={progress}
+                                            onProgress={setProgress}
+                                            renderProjectForm={(props) => (
+                                                <FirstProjectForm {...props} />
+                                            )}
+                                            projectHref={editProjectPath}
+                                        />
+                                    ) : (
+                                        <Navigate to="/" replace />
+                                    )
+                                }
+                            />
+                            <Route
+                                element={
+                                    progress ? <Navigate to={welcomePath} replace /> : <Outlet />
+                                }
+                            >
+                                <Route index element={renderWorkspace(<HomePage />)} />
+                                {user && (
+                                    <Route
+                                        path={profilePath}
+                                        element={renderWorkspace(<ProfilePage user={user} />)}
+                                    />
+                                )}
                                 <Route
-                                    path={profilePath}
-                                    element={renderWorkspace(<ProfilePage user={user} />)}
+                                    path={projectsPath}
+                                    element={
+                                        <ProjectsPage
+                                            renderWorkspace={renderWorkspace}
+                                            renderError={renderProjectsError}
+                                        />
+                                    }
                                 />
-                            )}
-                            <Route
-                                path={projectsPath}
-                                element={
-                                    <ProjectsPage
-                                        renderWorkspace={renderWorkspace}
-                                        renderError={renderProjectsError}
-                                    />
-                                }
-                            />
-                            <Route
-                                path={newProjectPath}
-                                element={renderWorkspace(<NewProjectPage />)}
-                            />
-                            <Route
-                                path={editProjectRoute}
-                                element={
-                                    <EditProjectPage
-                                        renderWorkspace={renderWorkspace}
-                                        renderError={renderProjectsError}
-                                        renderNotFound={renderMissingProject}
-                                    />
-                                }
-                            />
-                            <Route path="*" element={<NotFoundPage {...recoveryLinks} />} />
+                                <Route
+                                    path={newProjectPath}
+                                    element={renderWorkspace(<NewProjectPage />)}
+                                />
+                                <Route
+                                    path={editProjectRoute}
+                                    element={
+                                        <EditProjectPage
+                                            renderWorkspace={renderWorkspace}
+                                            renderError={renderProjectsError}
+                                            renderNotFound={renderMissingProject}
+                                        />
+                                    }
+                                />
+                                <Route path="*" element={<NotFoundPage {...recoveryLinks} />} />
+                            </Route>
                         </Route>
                         <Route element={signedIn ? <Navigate to="/" replace /> : <Outlet />}>
                             <Route

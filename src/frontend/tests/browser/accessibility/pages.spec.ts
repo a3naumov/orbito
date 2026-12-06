@@ -8,6 +8,7 @@ for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
     ['/workspace/profile', '.user-name-form'],
+    ['/workspace/welcome', '.user-name-form'],
     ['/workspace/projects', '.workspace-projects table[aria-busy="false"]'],
     ['/workspace/projects/new', '.project-form'],
     [editAtlasUrl, '.project-form'],
@@ -23,10 +24,12 @@ for (const [path, readySelector] of [
                 page,
                 path === '/workspace/' ||
                     path === '/workspace/profile' ||
+                    path === '/workspace/welcome' ||
                     path === '/workspace/projects' ||
                     path === '/workspace/projects/new' ||
                     path === editAtlasUrl ||
                     path === '/workspace/unknown',
+                path === '/workspace/welcome' ? { first_name: null, last_name: null } : undefined,
             );
 
             if (path === '/workspace/projects') {
