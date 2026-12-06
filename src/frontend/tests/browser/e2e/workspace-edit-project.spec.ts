@@ -24,6 +24,21 @@ test('Edit project redirects guests before requesting the project', async ({ pag
     expect(reads).toBe(0);
 });
 
+test('Clicking a project opens its edit form and keeps the list page on return', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    await mockEditableProjects(page, [beaconProject, atlasProject]);
+    const listUrl = `${projectsUrl}?page=2&per_page=1`;
+    await page.goto(listUrl);
+    await page.getByRole('link', { name: 'Atlas', exact: true }).click();
+    await expect(page).toHaveURL(editAtlasUrl);
+    await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Atlas');
+    await page.getByRole('link', { name: 'Cancel' }).click();
+    await expect(page).toHaveURL(listUrl);
+    await expect(page.getByRole('link', { name: 'Atlas', exact: true })).toBeVisible();
+});
+
 test('Project actions open the edit form and saving refreshes the list', async ({ page }) => {
     await mockWorkspaceSession(page, true);
     await mockEditableProjects(page, [beaconProject, atlasProject]);

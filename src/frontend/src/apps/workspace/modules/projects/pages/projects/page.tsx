@@ -21,7 +21,7 @@ import {
     ProjectToast,
 } from '../../components';
 import { useProjects } from '../../hooks';
-import { newProjectPath } from '../../routes';
+import { editProjectPath, newProjectPath } from '../../routes';
 import './styles.css';
 
 const pageSizes = [10, 20, 25, 50, 100];
@@ -85,27 +85,45 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     </TableHeader>
                     <TableBody>
                         {data ? (
-                            data.items.map(({ id, name }) => (
-                                <TableRow key={id}>
-                                    <TableCell>
-                                        <div className="workspace-projects-item">
-                                            <IconTile icon={Box} />
-                                            <strong>{name}</strong>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="workspace-projects-actions">
-                                        <ProjectActions
-                                            id={id}
-                                            name={name}
-                                            listSearch={location.search}
-                                            disabled={query.isPlaceholderData}
-                                            onArchive={(trigger) => {
-                                                setArchiveTarget({ id, name, trigger });
-                                            }}
-                                        />
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                            data.items.map(({ id, name }) => {
+                                const project = (
+                                    <>
+                                        <IconTile icon={Box} />
+                                        <strong>{name}</strong>
+                                    </>
+                                );
+
+                                return (
+                                    <TableRow key={id}>
+                                        <TableCell>
+                                            {query.isPlaceholderData ? (
+                                                <div className="workspace-projects-item">
+                                                    {project}
+                                                </div>
+                                            ) : (
+                                                <Link
+                                                    className="workspace-projects-item"
+                                                    to={editProjectPath(id)}
+                                                    state={{ projectsSearch: location.search }}
+                                                >
+                                                    {project}
+                                                </Link>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="workspace-projects-actions">
+                                            <ProjectActions
+                                                id={id}
+                                                name={name}
+                                                listSearch={location.search}
+                                                disabled={query.isPlaceholderData}
+                                                onArchive={(trigger) => {
+                                                    setArchiveTarget({ id, name, trigger });
+                                                }}
+                                            />
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         ) : (
                             <ProjectsSkeleton pageSize={params.pageSize} />
                         )}
