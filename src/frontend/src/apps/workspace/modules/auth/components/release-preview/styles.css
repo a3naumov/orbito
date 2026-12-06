@@ -4,7 +4,7 @@
     min-width: 0;
     padding: 40px 40px 40px;
     background: var(--sidebar);
-    color: #f7f8fa;
+    color: var(--inverse-foreground);
 }
 .auth-preview > div {
     width: min(100%, 574px);
@@ -18,23 +18,23 @@
 }
 .auth-preview p {
     margin-top: 13px;
-    color: #bcc4d2;
+    color: var(--sidebar-foreground);
     font-size: 15px;
 }
 .auth-release {
     margin-top: 25px;
-    border: 1px solid #39404d;
+    border: 1px solid var(--inverse-release-border);
     border-radius: 9px;
     overflow: hidden;
-    background: #232732;
+    background: var(--inverse-surface);
 }
 .auth-release header {
     display: flex;
     align-items: center;
     gap: 11px;
     padding: 16px 14px;
-    background: #302923;
-    border-bottom: 1px solid #493328;
+    background: var(--sidebar-accent);
+    border-bottom: 1px solid var(--inverse-release-accent-border);
 }
 .auth-release header > div {
     flex: 1;
@@ -42,15 +42,15 @@
 .auth-release header .icon-tile {
     width: 35px;
     height: 35px;
-    color: #ffb89c;
-    background: #493328;
+    color: var(--inverse-release-accent-icon);
+    background: var(--inverse-release-accent-border);
 }
 .auth-release header small,
 .auth-release header strong {
     display: block;
 }
 .auth-release header small {
-    color: #edaf98;
+    color: var(--inverse-release-accent-foreground);
     font-family: var(--font-mono);
     font-size: 11px;
 }
@@ -59,10 +59,10 @@
     font-size: 15px;
 }
 .auth-release .meter {
-    color: #bcc4d2;
+    color: var(--sidebar-foreground);
 }
 .auth-release .meter [data-slot='progress'] {
-    background: #61514a;
+    background: var(--inverse-release-progress-track);
 }
 .auth-release ul li {
     min-height: 42px;
@@ -71,26 +71,26 @@
     align-items: center;
     gap: 8px;
     padding: 5px 12px;
-    color: #dce2ec;
+    color: var(--inverse-release-task-foreground);
     font-size: 13px;
 }
 .auth-release ul li + li {
-    border-top: 1px solid #343a47;
+    border-top: 1px solid var(--inverse-release-task-divider);
 }
 .auth-release .task-key {
-    color: #a6b3c7;
+    color: var(--inverse-muted-foreground);
 }
 .auth-release [data-tone='green'] {
-    --tone-bg: #2b4039;
-    --tone-fg: #acdcc9;
+    --tone-bg: var(--inverse-tone-green-background);
+    --tone-fg: var(--inverse-tone-green-foreground);
 }
 .auth-release [data-tone='blue'] {
-    --tone-bg: #303c54;
-    --tone-fg: #b9cdf6;
+    --tone-bg: var(--inverse-tone-blue-background);
+    --tone-fg: var(--inverse-tone-blue-foreground);
 }
 .auth-release [data-tone='purple'] {
-    --tone-bg: #40334f;
-    --tone-fg: #d9c9f0;
+    --tone-bg: var(--inverse-tone-purple-background);
+    --tone-fg: var(--inverse-tone-purple-foreground);
 }
 
 @media (max-width: 940px) {

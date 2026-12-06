@@ -29,7 +29,7 @@
 
 .project-name-form-field label {
     display: block;
-    color: #424956;
+    color: var(--secondary-foreground);
     font-size: 12px;
     font-weight: 650;
 }
@@ -62,7 +62,7 @@
 
 .project-name-form-actions .project-name-form-cancel {
     background: var(--card);
-    color: #424956;
+    color: var(--secondary-foreground);
 }
 
 .project-name-form-actions .project-name-form-cancel:hover {
@@ -70,18 +70,18 @@
 }
 
 .project-name-form-actions .project-name-form-submit:disabled {
-    background: #f6dfd7;
-    color: #755f58;
+    background: var(--project-create-disabled-background);
+    color: var(--project-create-disabled-foreground);
     opacity: 1;
 }
 
 .project-name-form[data-editing='true'] .project-name-form-submit:disabled {
-    background: #f2f4f7;
+    background: var(--project-edit-disabled-background);
     color: var(--muted-foreground);
 }
 
 .project-name-form-actions .project-name-form-submit[data-submitting='true'] {
-    background: #ffa68c;
+    background: var(--primary-pending-background);
     color: var(--primary-foreground);
 }
 
@@ -104,8 +104,8 @@
 
 .project-name-form-alert {
     padding: 10px 12px;
-    border: 1px solid #edc8bf;
+    border: 1px solid var(--project-error-border);
     border-radius: 6px;
-    background: #fff6f3;
+    background: var(--project-error-background);
     font-size: 13px;
 }

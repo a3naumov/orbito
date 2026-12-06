@@ -30,12 +30,12 @@
 .workspace-sidebar-link svg {
     width: 16px;
     height: 16px;
-    color: #a6b3c7;
+    color: var(--inverse-muted-foreground);
     stroke-width: 1.65;
 }
 .workspace-sidebar-link:hover {
-    background: #232732;
-    color: #f7f8fa;
+    background: var(--inverse-surface);
+    color: var(--inverse-foreground);
 }
 .workspace-sidebar-link[aria-current='page'] {
     background: var(--sidebar-accent);

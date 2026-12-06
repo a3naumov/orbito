@@ -1,5 +1,5 @@
 .archive-project-scrim[data-slot='dialog-overlay'] {
-    background: #10172570;
+    background: var(--archive-overlay-background);
     backdrop-filter: none;
 }
 
@@ -10,9 +10,9 @@
     gap: 0;
     overflow: auto;
     padding: 0;
-    border: 1px solid #e1e5ec;
+    border: 1px solid var(--panel-border);
     border-radius: 11px;
-    box-shadow: 0 10px 28px #18202f27;
+    box-shadow: var(--archive-dialog-shadow);
 }
 
 .archive-project-dialog-body {
@@ -41,8 +41,8 @@
     height: 33px;
     place-items: center;
     border-radius: 6px;
-    background: #fff0ec;
-    color: #a14132;
+    background: var(--danger-background);
+    color: var(--danger-foreground);
 }
 
 .archive-project-dialog-icon svg {
@@ -51,7 +51,7 @@
 }
 
 .archive-project-dialog [data-slot='dialog-description'] {
-    color: #424956;
+    color: var(--secondary-foreground);
     font-size: 13px;
     line-height: 1.4;
 }
@@ -71,8 +71,8 @@
     justify-content: flex-end;
     gap: 8px;
     padding: 8px 16px;
-    border-top: 1px solid #e1e5ec;
-    background: #fafbfc;
+    border-top: 1px solid var(--panel-border);
+    background: var(--toolbar-background);
 }
 
 .archive-project-dialog-actions [data-slot='button'] {
@@ -91,13 +91,13 @@
 }
 
 .archive-project-dialog-confirm[data-slot='button'] {
-    background: #a14132;
-    color: #fff;
+    background: var(--danger-foreground);
+    color: var(--danger-action-foreground);
     font-weight: 650;
 }
 
 .archive-project-dialog-confirm[data-slot='button']:hover {
-    background: #8b372c;
+    background: var(--danger-action-hover);
 }
 
 .archive-project-dialog-error {

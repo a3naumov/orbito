@@ -14,7 +14,7 @@
     height: 44px;
     flex: none;
     border-radius: 9px;
-    background: #e8ecf2;
+    background: var(--skeleton-fill);
 }
 .workspace-projects-skeleton-lines {
     display: grid;
@@ -29,18 +29,18 @@
 .workspace-projects-skeleton-title {
     height: 13px;
     border-radius: 4px;
-    background: #e8ecf2;
+    background: var(--skeleton-fill);
 }
 .workspace-projects-skeleton-description {
     height: 10px;
     border-radius: 3px;
-    background: #edf0f4;
+    background: var(--skeleton-fill-subtle);
 }
 .workspace-projects-skeleton-action {
     display: inline-block;
     width: 29px;
     height: 29px;
     border-radius: 5px;
-    background: #edf0f4;
+    background: var(--skeleton-fill-subtle);
     vertical-align: middle;
 }

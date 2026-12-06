@@ -14,7 +14,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #181b24;
+    color: var(--foreground);
     font-size: 34px;
     font-weight: 750;
     line-height: 44px;
@@ -27,7 +27,7 @@
     place-items: center;
     border-radius: 10px;
     background: var(--primary);
-    color: #181b23;
+    color: var(--brand-icon-foreground);
 }
 .app-loading-mark svg {
     width: 28px;
@@ -37,7 +37,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #616b7b;
+    color: var(--muted-foreground);
     font-size: 14px;
     font-weight: 550;
     line-height: 18px;
@@ -45,5 +45,5 @@
 .app-loading-status svg {
     width: 17px;
     height: 17px;
-    color: #b8431d;
+    color: var(--accent-emphasis);
 }

@@ -28,8 +28,8 @@
     flex: none;
     place-items: center;
     border-radius: 6px;
-    background: #fff0ec;
-    color: #a14132;
+    background: var(--danger-background);
+    color: var(--danger-foreground);
 }
 
 .edit-project-archive-icon svg {
@@ -53,12 +53,12 @@
     padding-inline: 12px;
     border-radius: 6px;
     background: var(--card);
-    color: #a14132;
+    color: var(--danger-foreground);
     font-size: 13px;
 }
 
 .edit-project-archive [data-slot='button']:hover {
-    background: #fff0ec;
+    background: var(--danger-background);
 }
 
 .edit-project-loading {
@@ -72,5 +72,5 @@
 .edit-project-loading svg {
     width: 15px;
     height: 15px;
-    color: #b8431d;
+    color: var(--accent-emphasis);
 }

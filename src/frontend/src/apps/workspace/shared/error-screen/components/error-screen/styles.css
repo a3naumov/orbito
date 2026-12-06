@@ -2,19 +2,19 @@
     display: grid;
     min-height: 100dvh;
     grid-template-rows: auto 1fr;
-    background: #f7f8fa;
+    background: var(--background);
 }
 .workspace-error-header {
     display: flex;
     min-height: 72px;
     align-items: center;
     padding-inline: 40px;
-    border-bottom: 1px solid #e1e5ec;
-    background: #fff;
+    border-bottom: 1px solid var(--panel-border);
+    background: var(--card);
 }
 .workspace-error-header .brand {
     gap: 8px;
-    color: #181b24;
+    color: var(--foreground);
     font-size: 25px;
     font-weight: 750;
     letter-spacing: -1px;
@@ -43,7 +43,7 @@
     gap: 10px;
     padding: 19px;
     border-radius: 10px;
-    background: #181b23;
+    background: var(--sidebar);
     font-family: var(--font-mono);
 }
 .workspace-error-icon {
@@ -52,8 +52,8 @@
     height: 36px;
     place-items: center;
     border-radius: 6px;
-    background: #352822;
-    color: #ff956b;
+    background: var(--inverse-error-icon-background);
+    color: var(--inverse-error-icon-foreground);
 }
 .workspace-error-icon svg {
     width: 19px;
@@ -64,7 +64,7 @@
     gap: 10px;
 }
 .workspace-error-identifier strong {
-    color: #f5f6f9;
+    color: var(--inverse-error-code);
     font-size: 77px;
     font-weight: 600;
     line-height: 0.94;
@@ -75,7 +75,7 @@
     letter-spacing: -1.4px;
 }
 .workspace-error-identifier span {
-    color: #b7bfcc;
+    color: var(--inverse-error-description);
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.65px;
@@ -85,7 +85,7 @@
     gap: 13px;
 }
 .workspace-error-content h1 {
-    color: #181b24;
+    color: var(--foreground);
     font-size: 48px;
     font-weight: 650;
     line-height: 1.05;
@@ -93,7 +93,7 @@
 }
 .workspace-error-content p {
     max-width: 495px;
-    color: #424956;
+    color: var(--secondary-foreground);
     font-size: 16px;
     font-weight: 450;
     line-height: 1.45;
@@ -109,25 +109,25 @@
     gap: 8px;
     padding-inline: 12px;
     border-radius: 6px;
-    color: #181b24;
+    color: var(--foreground);
     font-size: 13px;
     font-weight: 650;
 }
 .workspace-error-actions [data-variant='outline'] {
-    border-color: #e1e5ec;
-    background: #fff;
-    color: #424956;
+    border-color: var(--panel-border);
+    background: var(--card);
+    color: var(--secondary-foreground);
     font-weight: 550;
 }
 .workspace-error-actions [data-variant='outline']:hover {
-    background: #f5f7fa;
+    background: var(--surface-tint);
 }
 .workspace-error-actions [data-slot='button'] svg {
     width: 15px;
     height: 15px;
 }
 .workspace-error-actions [data-variant='outline'] svg {
-    color: #616b7b;
+    color: var(--muted-foreground);
 }
 .workspace-error-content .workspace-error-feedback {
     color: var(--destructive);

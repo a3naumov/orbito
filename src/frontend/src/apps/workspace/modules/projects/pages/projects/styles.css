@@ -30,15 +30,15 @@
     align-items: center;
     gap: 7px;
     padding-inline: 12px;
-    background: #f5f7fa;
-    color: #424956;
+    background: var(--surface-tint);
+    color: var(--secondary-foreground);
     font-size: 11px;
     font-weight: 550;
 }
 .workspace-projects-page-loading svg {
     width: 14px;
     height: 14px;
-    color: #b8431d;
+    color: var(--accent-emphasis);
 }
 .workspace-projects-panel {
     min-height: 100px;
@@ -61,7 +61,7 @@
 }
 .workspace-projects-panel[data-skeleton='true'] [data-slot='table-head'] {
     height: 40px;
-    background: #fafbfc;
+    background: var(--toolbar-background);
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 600;

@@ -4,7 +4,7 @@
     min-width: 0;
     align-items: center;
     gap: 9px;
-    color: #f7f8fa;
+    color: var(--inverse-foreground);
     font-size: 13px;
 }
 .workspace-account-trigger {
@@ -16,7 +16,7 @@
 }
 .workspace-account-trigger:hover,
 .workspace-account-trigger[data-state='open'] {
-    background: #232732;
+    background: var(--inverse-surface);
 }
 .workspace-account-trigger:focus-visible {
     outline: 2px solid var(--sidebar-ring);
@@ -32,14 +32,14 @@
     height: 14px;
     flex: none;
     margin-left: auto;
-    color: #a6b3c7;
+    color: var(--inverse-muted-foreground);
 }
 .workspace-account-menu[data-slot='dropdown-menu-content'] {
-    --popover: #232732;
-    --popover-foreground: #f3f5f8;
-    --border: #3b424f;
-    --accent: #303646;
-    --accent-foreground: #f3f5f8;
+    --popover: var(--inverse-surface);
+    --popover-foreground: var(--inverse-popover-foreground);
+    --border: var(--inverse-popover-border);
+    --accent: var(--inverse-popover-highlight);
+    --accent-foreground: var(--inverse-popover-foreground);
     width: max(196px, var(--radix-dropdown-menu-trigger-width));
     max-width: var(--radix-dropdown-menu-content-available-width);
     border: 1px solid var(--border);
@@ -58,13 +58,13 @@
 .workspace-account-menu [data-slot='dropdown-menu-item'] svg {
     width: 15px;
     height: 15px;
-    color: #a6b3c7;
+    color: var(--inverse-muted-foreground);
 }
 .workspace-account-menu [data-slot='dropdown-menu-item'][aria-busy='true'] {
     opacity: 1;
 }
 .workspace-account-error {
     padding: 5px 6px 7px;
-    color: #ffb4a6;
+    color: var(--inverse-error-foreground);
     font-size: 12px;
 }

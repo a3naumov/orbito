@@ -10,10 +10,10 @@
     align-items: start;
     gap: 9px;
     padding: 11px 10px 11px 11px;
-    border: 1px solid #dce8e1;
+    border: 1px solid var(--success-border);
     border-radius: 8px;
     background: var(--card);
-    box-shadow: 0 5px 17px #18202f1c;
+    box-shadow: var(--notification-shadow);
 }
 
 .project-toast-icon {
@@ -22,8 +22,8 @@
     height: 29px;
     place-items: center;
     border-radius: 6px;
-    background: #e8f5ee;
-    color: #286348;
+    background: var(--success-background);
+    color: var(--success-foreground);
 }
 
 .project-toast-icon svg {
@@ -57,7 +57,7 @@
     gap: 5px;
     padding: 0;
     border: 0;
-    color: #b8431d;
+    color: var(--accent-emphasis);
     font-size: 12px;
     font-weight: 650;
     opacity: 1;
