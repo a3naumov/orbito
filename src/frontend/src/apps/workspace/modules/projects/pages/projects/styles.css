@@ -56,7 +56,22 @@
     padding-inline: 9px;
     text-align: right;
 }
-.workspace-projects-panel[data-skeleton='true'] table {
+.workspace-projects-panel .workspace-projects-key {
+    width: 112px;
+    padding-inline: 9px;
+}
+.workspace-projects-key-badge {
+    display: inline-flex;
+    min-height: 22px;
+    align-items: center;
+    padding-inline: 6px;
+    border-radius: 4px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+.workspace-projects-panel table {
     table-layout: fixed;
 }
 .workspace-projects-panel[data-skeleton='true'] [data-slot='table-head'] {
@@ -69,16 +84,29 @@
 }
 .workspace-projects-item {
     display: flex;
-    min-height: 55px;
+    min-height: 77px;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     padding-block: 8px;
     white-space: normal;
     overflow-wrap: anywhere;
 }
+.workspace-projects-identity {
+    display: grid;
+    min-width: 0;
+    gap: 5px;
+}
 .workspace-projects-item strong {
     font-size: 13px;
     font-weight: 620;
+}
+.workspace-projects-identity p {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 .workspace-projects-item:is(:hover, :focus-visible)[href] strong {
     text-decoration: underline;
@@ -97,5 +125,12 @@
 @media (max-width: 640px) {
     .workspace-projects-heading h1 {
         font-size: 30px;
+    }
+    .workspace-projects-panel .workspace-projects-key {
+        width: 94px;
+        padding-inline: 6px;
+    }
+    .workspace-projects-item {
+        gap: 8px;
     }
 }

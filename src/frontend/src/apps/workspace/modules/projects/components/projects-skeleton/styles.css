@@ -36,6 +36,14 @@
     border-radius: 3px;
     background: var(--skeleton-fill-subtle);
 }
+.workspace-projects-skeleton-key {
+    display: inline-block;
+    width: 35px;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--skeleton-fill-subtle);
+    vertical-align: middle;
+}
 .workspace-projects-skeleton-action {
     display: inline-block;
     width: 29px;

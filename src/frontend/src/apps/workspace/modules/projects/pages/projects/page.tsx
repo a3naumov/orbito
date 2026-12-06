@@ -81,6 +81,9 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     <TableHeader>
                         <TableRow>
                             <TableHead scope="col">Project</TableHead>
+                            <TableHead scope="col" className="workspace-projects-key">
+                                Key
+                            </TableHead>
                             <TableHead scope="col" className="workspace-projects-actions">
                                 <span className="sr-only">Actions</span>
                             </TableHead>
@@ -88,11 +91,14 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     </TableHeader>
                     <TableBody>
                         {data ? (
-                            data.items.map(({ id, name }) => {
+                            data.items.map(({ id, name, key, description }) => {
                                 const project = (
                                     <>
                                         <IconTile icon={Box} />
-                                        <strong>{name}</strong>
+                                        <div className="workspace-projects-identity">
+                                            <strong>{name}</strong>
+                                            {description && <p>{description}</p>}
+                                        </div>
                                     </>
                                 );
 
@@ -113,6 +119,11 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                                                 </Link>
                                             )}
                                         </TableCell>
+                                        <TableCell className="workspace-projects-key">
+                                            <span className="workspace-projects-key-badge">
+                                                {key}
+                                            </span>
+                                        </TableCell>
                                         <TableCell className="workspace-projects-actions">
                                             <ProjectActions
                                                 id={id}
@@ -132,7 +143,7 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                         )}
                         {data?.items.length === 0 && (
                             <TableRow>
-                                <TableCell className="workspace-projects-state" colSpan={2}>
+                                <TableCell className="workspace-projects-state" colSpan={3}>
                                     No projects yet.
                                 </TableCell>
                             </TableRow>

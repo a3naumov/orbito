@@ -202,7 +202,9 @@ test('New project submits once and refreshes the list after success', async ({ p
         'href',
         `${projectsPath}/${createdProject.id}/edit`,
     );
-    await expect(page.getByRole('row', { name: 'Launch plan' })).toBeVisible();
+    const row = page.getByRole('row').filter({ hasText: createdProject.name });
+    await expect(row.getByRole('cell', { name: createdProject.key, exact: true })).toBeVisible();
+    await expect(row.getByText(createdProject.description)).toBeVisible();
     await expect(page.getByText('Showing 1–1 of 1 project')).toBeVisible();
     expect(requests).toBe(1);
 
@@ -211,7 +213,7 @@ test('New project submits once and refreshes the list after success', async ({ p
     await expect(title).toBeHidden();
     await expect(page).toHaveURL(listUrl);
     await page.reload();
-    await expect(page.getByRole('row', { name: 'Launch plan' })).toBeVisible();
+    await expect(row).toBeVisible();
     await expect(title).toBeHidden();
 });
 
