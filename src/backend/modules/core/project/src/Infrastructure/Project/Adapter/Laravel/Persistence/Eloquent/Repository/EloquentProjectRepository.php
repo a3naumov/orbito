@@ -32,6 +32,13 @@ final readonly class EloquentProjectRepository implements ProjectRepository
         return null === $model ? null : $this->mapper->toDomain(model: $model);
     }
 
+    public function findForUser(Uuid $id, Uuid $userId): ?Project
+    {
+        $model = ProjectModel::query()->where('user_id', $userId->toString())->find($id->toString());
+
+        return null === $model ? null : $this->mapper->toDomain(model: $model);
+    }
+
     public function paginateForUser(Uuid $userId, PageParameters $parameters): Page
     {
         try {
@@ -57,11 +64,15 @@ final readonly class EloquentProjectRepository implements ProjectRepository
 
         return 1 === ProjectModel::query()
             ->whereKey($model->id)
+            ->where('user_id', $model->user_id)
             ->update(['name' => $model->name]);
     }
 
-    public function delete(Uuid $id): bool
+    public function deleteForUser(Uuid $id, Uuid $userId): bool
     {
-        return 1 === ProjectModel::query()->whereKey($id->toString())->delete();
+        return 1 === ProjectModel::query()
+            ->whereKey($id->toString())
+            ->where('user_id', $userId->toString())
+            ->delete();
     }
 }

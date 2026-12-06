@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Application\Project\UseCase\UpdateProject;
 
+use Orbito\Core\Project\Application\User\Contract\UserState;
+use Orbito\Core\Project\Application\User\Exception\ProjectAuthenticationRequired;
+use Orbito\Core\Project\Application\User\Exception\ProjectUserLookupFailed;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Domain\Project\Exception\InvalidProjectName;
 use Orbito\Core\Project\Domain\Project\Exception\InvalidStoredProject;
@@ -15,6 +18,7 @@ final readonly class UpdateProjectHandler
 {
     public function __construct(
         private ProjectRepository $projects,
+        private UserState $userState,
     ) {
     }
 
@@ -22,11 +26,14 @@ final readonly class UpdateProjectHandler
      * @throws InvalidProjectName
      * @throws InvalidStoredProject
      * @throws ProjectNotFound
+     * @throws ProjectAuthenticationRequired
+     * @throws ProjectUserLookupFailed
      */
     public function handle(UpdateProjectCommand $command): Project
     {
+        $userId = $this->userState->userId() ?? throw new ProjectAuthenticationRequired(message: 'Authentication is required.');
         $name = ProjectName::fromString(value: $command->name);
-        $project = $this->projects->find(id: $command->id) ?? throw new ProjectNotFound();
+        $project = $this->projects->findForUser(id: $command->id, userId: $userId) ?? throw new ProjectNotFound();
 
         $updatedProject = new Project(
             id: $project->id,

@@ -21,6 +21,11 @@ interface ProjectRepository
     public function find(Uuid $id): ?Project;
 
     /**
+     * @throws InvalidStoredProject
+     */
+    public function findForUser(Uuid $id, Uuid $userId): ?Project;
+
+    /**
      * @return Page<Project>
      *
      * @throws InvalidStoredProject
@@ -30,5 +35,5 @@ interface ProjectRepository
 
     public function update(Project $project): bool;
 
-    public function delete(Uuid $id): bool;
+    public function deleteForUser(Uuid $id, Uuid $userId): bool;
 }

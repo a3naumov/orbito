@@ -131,7 +131,7 @@ final class ProjectUserAssignmentTest extends TestCase
     public function testPreservesAssignmentAfterUserIsDeleted(): void
     {
         $userId = $this->createUser(email: self::ALICE);
-        $otherUserId = $this->createUser(email: self::BOB);
+        $this->createUser(email: self::BOB);
         $aliceToken = $this->login(email: self::ALICE);
         $bobToken = $this->login(email: self::BOB);
 
@@ -147,12 +147,16 @@ final class ProjectUserAssignmentTest extends TestCase
         $this->postJson(self::PROJECTS, ['name' => 'Another project'])->assertUnauthorized();
 
         $this->withToken($bobToken);
-        $this->getJson($url)->assertOk()->assertJsonPath('data.user_id', $userId);
-        $this->putJson($url, ['name' => 'Renamed project', 'user_id' => $otherUserId])
-            ->assertOk()
-            ->assertExactJson(['data' => ['id' => $projectId, 'name' => 'Renamed project', 'user_id' => $userId]]);
+        $this->getJson($url)->assertNotFound();
+        $this->putJson($url, ['name' => 'Renamed project'])->assertNotFound();
+        $this->deleteJson($url)->assertNoContent();
 
-        $this->assertDatabaseHas('projects', ['id' => $projectId, 'name' => 'Renamed project', 'user_id' => $userId]);
+        $this->assertDatabaseHas('projects', [
+            'id' => $projectId,
+            'name' => 'Project',
+            'user_id' => $userId,
+            'deleted_at' => null,
+        ]);
         $this->assertDatabaseCount('projects', 1);
     }
 

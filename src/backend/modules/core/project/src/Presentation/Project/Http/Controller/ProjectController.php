@@ -9,8 +9,8 @@ use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectC
 use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectHandler;
 use Orbito\Core\Project\Application\Project\UseCase\DeleteProject\DeleteProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\DeleteProject\DeleteProjectHandler;
-use Orbito\Core\Project\Application\Project\UseCase\GetProject\GetProjectHandler;
-use Orbito\Core\Project\Application\Project\UseCase\GetProject\GetProjectQuery;
+use Orbito\Core\Project\Application\Project\UseCase\GetOwnedProject\GetOwnedProjectHandler;
+use Orbito\Core\Project\Application\Project\UseCase\GetOwnedProject\GetOwnedProjectQuery;
 use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsHandler;
 use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsQuery;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectCommand;
@@ -61,10 +61,10 @@ final readonly class ProjectController
         }
     }
 
-    public function show(Request $request, GetProjectHandler $handler, string $id): Response
+    public function show(Request $request, GetOwnedProjectHandler $handler, string $id): Response
     {
         try {
-            $project = $handler->handle(query: new GetProjectQuery(id: Uuid::fromString(value: $id)));
+            $project = $handler->handle(query: new GetOwnedProjectQuery(id: Uuid::fromString(value: $id)));
 
             return new ProjectResource($project)->response($request);
         } catch (\Throwable $exception) {

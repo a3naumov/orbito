@@ -151,6 +151,23 @@ final class ProjectControllerTest extends TestCase
         $this->assertDatabaseCount('projects', 0);
     }
 
+    public function testProtectsAnotherUsersProjectWhenAccessedById(): void
+    {
+        $project = [
+            'id' => self::PROJECT_ID,
+            'name' => 'Another user project',
+            'user_id' => '00000000-0000-4000-8000-000000000004',
+        ];
+        DB::table('projects')->insert($project);
+        $path = self::ENDPOINT.'/'.self::PROJECT_ID;
+
+        $this->getJson($path)->assertNotFound()->assertJsonPath('error.code', 'project_not_found');
+        $this->putJson($path, ['name' => 'Renamed'])->assertNotFound()->assertJsonPath('error.code', 'project_not_found');
+        $this->deleteJson($path)->assertNoContent();
+
+        $this->assertDatabaseHas('projects', [...$project, 'deleted_at' => null]);
+    }
+
     public function testRejectsMissingName(): void
     {
         $this->postJson(self::ENDPOINT)->assertUnprocessable()->assertExactJson([
@@ -186,7 +203,7 @@ final class ProjectControllerTest extends TestCase
             ->assertExactJson(['error' => ['code' => 'project_not_found', 'message' => 'Project not found.']]);
     }
 
-    public function testRejectsListingAndCreationWithoutAnAuthenticatedUser(): void
+    public function testRejectsProjectRequestsWithoutAnAuthenticatedUser(): void
     {
         $this->app->bind(UserState::class, UnavailableUserState::class);
 
@@ -196,6 +213,10 @@ final class ProjectControllerTest extends TestCase
         $this->postJson(self::ENDPOINT, ['name' => 'Project'])
             ->assertUnauthorized()
             ->assertJsonPath('error.code', 'unauthenticated');
+        $path = self::ENDPOINT.'/'.self::PROJECT_ID;
+        $this->getJson($path)->assertUnauthorized();
+        $this->putJson($path, ['name' => 'Project'])->assertUnauthorized();
+        $this->deleteJson($path)->assertUnauthorized();
         $this->assertDatabaseCount('projects', 0);
     }
 

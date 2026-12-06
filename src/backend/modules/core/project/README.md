@@ -7,7 +7,7 @@
 ## Capabilities
 
 - List the authenticated user's projects with `GET /api/projects?page=1&per_page=20` and create projects with `POST /api/projects`. Pagination totals count only that user's active projects.
-- Read, update, and soft-delete a project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`.
+- Read, update, and archive the authenticated user's own project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`. Archiving is an idempotent soft delete that hides the project from active lists.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
 - Include the saved `user_id` in project responses.
 
