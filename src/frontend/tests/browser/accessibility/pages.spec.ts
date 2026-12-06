@@ -6,7 +6,7 @@ import { mockWorkspaceSession } from '../workspace-session';
 for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
-    ['/workspace/projects', '.workspace-projects .table-pagination'],
+    ['/workspace/projects', '.workspace-projects table[aria-busy="false"]'],
     ['/workspace/unknown', '.workspace-error'],
     ['/workspace/sign-in', '.auth-form'],
     ['/workspace/sign-up', '.auth-form'],

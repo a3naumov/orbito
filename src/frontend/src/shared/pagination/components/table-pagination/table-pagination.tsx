@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react';
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui';
 import { pageItems } from './page-items';
 import './styles.css';
@@ -11,6 +11,7 @@ interface TablePaginationProps {
     pageSizes: readonly number[];
     labels: { singular: string; plural: string };
     disabled?: boolean;
+    loadingLabel?: string | undefined;
     onPageChange: (page: number) => void;
     onPageSizeChange: (pageSize: number) => void;
 }
@@ -23,12 +24,16 @@ export function TablePagination({
     pageSizes,
     labels,
     disabled = false,
+    loadingLabel,
     onPageChange,
     onPageSizeChange,
 }: TablePaginationProps) {
     const firstItem = (page - 1) * pageSize + 1;
     const lastItem = Math.min(page * pageSize, total);
     const items = total === 1 ? labels.singular : labels.plural;
+    const loading = loadingLabel !== undefined;
+    const controlsDisabled = disabled || loading;
+    const pages = loading || total === 0 ? [] : pageItems(page, pageCount);
     const sizes = pageSizes.includes(pageSize)
         ? pageSizes
         : [
@@ -38,15 +43,22 @@ export function TablePagination({
           ];
 
     return (
-        <div className="table-pagination">
-            <span aria-live="polite">
-                {total ? `Showing ${firstItem}–${lastItem} of ${total} ${items}` : `0 ${items}`}
-            </span>
+        <div className="table-pagination" data-loading={loading || undefined}>
+            {loading ? (
+                <span className="table-pagination-loading" role="status">
+                    <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
+                    {loadingLabel}
+                </span>
+            ) : (
+                <span aria-live="polite">
+                    {total ? `Showing ${firstItem}–${lastItem} of ${total} ${items}` : `0 ${items}`}
+                </span>
+            )}
             <div className="table-pagination-controls">
                 <div className="table-pagination-size">
                     <span aria-hidden="true">Rows per page</span>
                     <Select
-                        disabled={disabled}
+                        disabled={controlsDisabled}
                         value={String(pageSize)}
                         onValueChange={(value) => onPageSizeChange(Number(value))}
                     >
@@ -81,12 +93,15 @@ export function TablePagination({
                         variant="outline"
                         size="icon-sm"
                         aria-label="Previous page"
-                        disabled={disabled || page <= 1}
+                        disabled={controlsDisabled || page <= 1}
                         onClick={() => onPageChange(page - 1)}
                     >
                         <ChevronLeft aria-hidden="true" />
                     </Button>
-                    {pageItems(page, total === 0 ? 0 : pageCount).map((item) =>
+                    {loading && (
+                        <span className="table-pagination-placeholder" aria-hidden="true" />
+                    )}
+                    {pages.map((item) =>
                         typeof item === 'number' ? (
                             <Button
                                 className="table-pagination-button"
@@ -96,7 +111,7 @@ export function TablePagination({
                                 size="icon-sm"
                                 aria-label={`Page ${item}`}
                                 aria-current={item === page ? 'page' : undefined}
-                                disabled={disabled}
+                                disabled={controlsDisabled}
                                 onClick={() => onPageChange(item)}
                             >
                                 {item}
@@ -113,7 +128,7 @@ export function TablePagination({
                         variant="outline"
                         size="icon-sm"
                         aria-label="Next page"
-                        disabled={disabled || total === 0 || page >= pageCount}
+                        disabled={controlsDisabled || total === 0 || page >= pageCount}
                         onClick={() => onPageChange(page + 1)}
                     >
                         <ChevronRight aria-hidden="true" />

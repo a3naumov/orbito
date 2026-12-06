@@ -8,7 +8,7 @@ for (const [name, path, readySelector] of [
     [
         'workspace-projects',
         '/workspace/projects?per_page=5',
-        '.workspace-projects .table-pagination',
+        '.workspace-projects table[aria-busy="false"]',
     ],
     ['sign-in', '/workspace/sign-in', '.auth-form'],
     ['sign-up', '/workspace/sign-up', '.auth-form'],

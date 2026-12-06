@@ -19,5 +19,5 @@ export function useProjects() {
         }
     }, [correctPage, setPage]);
 
-    return { query, setPage, setPageSize, outOfRange };
+    return { query, params, setPage, setPageSize, outOfRange };
 }

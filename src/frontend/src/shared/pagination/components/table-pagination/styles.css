@@ -14,9 +14,37 @@
 }
 .table-pagination-controls,
 .table-pagination-size,
-.table-pagination-pages {
+.table-pagination-pages,
+.table-pagination-loading {
     display: flex;
     align-items: center;
+}
+.table-pagination[data-loading='true'] {
+    background: #fafbfc;
+}
+.table-pagination-loading {
+    gap: 7px;
+}
+.table-pagination-loading svg {
+    width: 15px;
+    height: 15px;
+    color: #b8431d;
+}
+.table-pagination-placeholder {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    border: 1px solid #e1e5ec;
+    border-radius: 5px;
+    background: #f5f7fa;
+}
+.table-pagination-placeholder::before {
+    width: 7px;
+    height: 9px;
+    border-radius: 2px;
+    background: #dde3ec;
+    content: '';
 }
 .table-pagination-controls {
     min-width: 0;
@@ -58,6 +86,7 @@
 .table-pagination .table-pagination-select:hover {
     background: #f5f7fa;
 }
+.table-pagination .table-pagination-select:disabled,
 .table-pagination .table-pagination-button:disabled {
     background: #f5f7fa;
     color: #9ca5b3;

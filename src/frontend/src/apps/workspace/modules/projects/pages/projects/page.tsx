@@ -10,6 +10,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/shared/ui';
+import { ProjectsSkeleton } from '../../components';
 import { useProjects } from '../../hooks';
 import './styles.css';
 
@@ -21,9 +22,9 @@ interface ProjectsPageProps {
 }
 
 export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps) {
-    const { query, setPage, setPageSize, outOfRange } = useProjects();
-    const { data } = query;
-    const loading = query.isPending || query.isPlaceholderData || outOfRange;
+    const { query, params, setPage, setPageSize, outOfRange } = useProjects();
+    const data = outOfRange ? undefined : query.data;
+    const loading = !data || query.isPlaceholderData;
 
     if (query.isError) {
         return renderError(
@@ -39,52 +40,53 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
         <section className="workspace-projects" aria-labelledby="projects-title">
             <header className="workspace-projects-heading">
                 <h1 id="projects-title">All projects</h1>
-                {loading && (
-                    <p className="workspace-projects-loading" role="status">
+            </header>
+            <div className="workspace-projects-panel" data-skeleton={!data || undefined}>
+                <Table aria-label="Projects" aria-busy={loading}>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead scope="col">Project</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {data ? (
+                            data.items.map(({ id, name }) => (
+                                <TableRow key={id}>
+                                    <TableCell>
+                                        <div className="workspace-projects-item">
+                                            <IconTile icon={Box} />
+                                            <strong>{name}</strong>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <ProjectsSkeleton pageSize={params.pageSize} />
+                        )}
+                        {data?.items.length === 0 && (
+                            <TableRow>
+                                <TableCell className="workspace-projects-state">
+                                    No projects yet.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+                {data && query.isPlaceholderData && (
+                    <p className="workspace-projects-page-loading" role="status">
                         <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
-                        Loading projects…
+                        Loading page {params.page}…
                     </p>
                 )}
-            </header>
-            <div className="workspace-projects-panel" aria-busy={loading}>
-                {data && !outOfRange && (
-                    <>
-                        <Table aria-label="Projects">
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead scope="col">Project</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {data.items.map(({ id, name }) => (
-                                    <TableRow key={id}>
-                                        <TableCell>
-                                            <div className="workspace-projects-item">
-                                                <IconTile icon={Box} />
-                                                <strong>{name}</strong>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                                {data.items.length === 0 && (
-                                    <TableRow>
-                                        <TableCell className="workspace-projects-state">
-                                            No projects yet.
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                        <TablePagination
-                            {...data.meta}
-                            pageSizes={pageSizes}
-                            labels={{ singular: 'project', plural: 'projects' }}
-                            disabled={query.isPlaceholderData}
-                            onPageChange={setPage}
-                            onPageSizeChange={setPageSize}
-                        />
-                    </>
-                )}
+                <TablePagination
+                    {...(data?.meta ?? { ...params, total: 0, pageCount: 0 })}
+                    pageSizes={pageSizes}
+                    labels={{ singular: 'project', plural: 'projects' }}
+                    disabled={query.isPlaceholderData}
+                    loadingLabel={data ? undefined : 'Loading projects…'}
+                    onPageChange={setPage}
+                    onPageSizeChange={setPageSize}
+                />
             </div>
         </section>,
     );

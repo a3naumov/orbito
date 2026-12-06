@@ -16,6 +16,31 @@ test('Projects redirects guests before requesting the list', async ({ page }) =>
     expect(projectRequests).toBe(0);
 });
 
+test('Projects shows a table skeleton while loading the first page', async ({ page }) => {
+    await mockWorkspaceSession(page, true);
+    await mockWorkspaceProjects(page);
+    const release = await holdWorkspaceRequest(page, '/api/projects?*');
+    const table = page.getByRole('table', { name: 'Projects', exact: true });
+    const skeleton = table.locator('.workspace-projects-skeleton-row');
+
+    try {
+        await page.goto('/workspace/projects');
+        await expect(page.getByRole('heading', { name: 'All projects' })).toBeVisible();
+        await expect(table).toHaveAttribute('aria-busy', 'true');
+        await expect(skeleton).toHaveCount(3);
+        await expect(page.getByRole('status')).toHaveText('Loading projects…');
+        await expect(page.getByRole('combobox', { name: 'Rows per page' })).toBeDisabled();
+        await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
+        await expect(page.getByText('0 projects', { exact: true })).toHaveCount(0);
+    } finally {
+        release();
+    }
+
+    await expect(table).toHaveAttribute('aria-busy', 'false');
+    await expect(skeleton).toHaveCount(0);
+    await expect(table.getByText('Atlas', { exact: true })).toBeVisible();
+});
+
 test('Projects changes server pages and keeps navigation in the URL', async ({ page }) => {
     await mockWorkspaceSession(page, true);
     await mockWorkspaceProjects(page);
@@ -39,8 +64,9 @@ test('Projects changes server pages and keeps navigation in the URL', async ({ p
     try {
         await next.press('Enter');
         await expect(page).toHaveURL('/workspace/projects?page=2');
-        await expect(page.getByRole('status')).toHaveText('Loading projects…');
+        await expect(page.getByRole('status')).toHaveText('Loading page 2…');
         await expect(table.getByText('Atlas', { exact: true })).toBeVisible();
+        await expect(table.locator('.workspace-projects-skeleton-row')).toHaveCount(0);
         await expect(next).toBeDisabled();
     } finally {
         release();
@@ -77,9 +103,8 @@ test('Projects replaces an out-of-range page and preserves a valid custom size',
         await expect(page).toHaveURL('/workspace/projects?page=3&per_page=17&ref=qa');
         await expect(page.getByRole('status')).toHaveText('Loading projects…');
         await expect(page.getByText('No projects yet.')).toHaveCount(0);
-        await expect(page.getByRole('navigation', { name: 'Pagination for projects' })).toHaveCount(
-            0,
-        );
+        await expect(page.getByRole('combobox', { name: 'Rows per page' })).toBeDisabled();
+        await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
     } finally {
         release();
     }

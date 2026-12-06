@@ -1,0 +1,38 @@
+.workspace-projects-skeleton-row:hover {
+    background: transparent;
+}
+.workspace-projects-skeleton-row [data-slot='table-cell'] {
+    height: 94px;
+}
+.workspace-projects-skeleton-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.workspace-projects-skeleton-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 9px;
+    background: #e8ecf2;
+}
+.workspace-projects-skeleton-lines {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 7px;
+}
+.workspace-projects-skeleton-title,
+.workspace-projects-skeleton-description {
+    max-width: 100%;
+}
+.workspace-projects-skeleton-title {
+    height: 13px;
+    border-radius: 4px;
+    background: #e8ecf2;
+}
+.workspace-projects-skeleton-description {
+    height: 10px;
+    border-radius: 3px;
+    background: #edf0f4;
+}
