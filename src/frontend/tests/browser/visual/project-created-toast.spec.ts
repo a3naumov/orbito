@@ -15,7 +15,7 @@ for (const [size, width, height] of [
                 status: 201,
                 json: {
                     data: {
-                        id: 'project-1',
+                        id: '01992380-54a3-7b10-ab3b-a27be1054cf5',
                         name: 'Atlas',
                         user_id: '01992380-54a3-7b10-ab3b-a27be1054cf4',
                     },

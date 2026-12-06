@@ -59,8 +59,8 @@ export function EditProjectPage({
                         key={id}
                         initialName={project.name}
                         listLocation={listLocation}
-                        onSubmitName={async (name) => (await update.mutateAsync({ id, name })).name}
-                        onSaved={(name) => {
+                        onSubmitName={(name) => update.mutateAsync({ id, name })}
+                        onSaved={({ name }) => {
                             setSaved((previous) => ({
                                 name,
                                 version: (previous?.version ?? 0) + 1,

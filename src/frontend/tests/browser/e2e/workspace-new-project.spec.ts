@@ -142,7 +142,10 @@ test('New project submits once and refreshes the list after success', async ({ p
     await expect(title).toBeVisible();
     await dismiss.focus();
     await expect(page.getByText('Launch plan is ready for its first tasks.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Open project' })).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Open project' })).toHaveAttribute(
+        'href',
+        `${projectsPath}/${createdProject.id}/edit`,
+    );
     await expect(page.getByRole('row', { name: 'Launch plan' })).toBeVisible();
     await expect(page.getByText('Showing 1–1 of 1 project')).toBeVisible();
     expect(requests).toBe(1);
@@ -154,6 +157,33 @@ test('New project submits once and refreshes the list after success', async ({ p
     await page.reload();
     await expect(page.getByRole('row', { name: 'Launch plan' })).toBeVisible();
     await expect(title).toBeHidden();
+});
+
+test('Open project in the creation toast goes to edit and keeps the list page', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    await mockWorkspaceProjects(page);
+    await page.route(`**${projectsApi}`, (route) =>
+        route.fulfill({ status: 201, json: { data: createdProject } }),
+    );
+    await page.route(`**${projectsApi}/${createdProject.id}`, (route) =>
+        route.fulfill({ json: { data: createdProject } }),
+    );
+    const listUrl = `${projectsPath}?page=2&per_page=10`;
+    await page.goto(listUrl);
+    await page.getByRole('link', { name: 'New project' }).click();
+    await page.getByRole('textbox', { name: 'Project name' }).fill(createdProject.name);
+    await page.getByRole('button', { name: 'Create project' }).click();
+    await page.getByRole('link', { name: 'Open project' }).click();
+    await expect(page).toHaveURL(`${projectsPath}/${createdProject.id}/edit`);
+    await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue(
+        createdProject.name,
+    );
+    await page.getByRole('link', { name: 'Cancel' }).click();
+    await expect(page).toHaveURL(listUrl);
+    await expect(page.getByText('Showing 11–20 of 47 projects')).toBeVisible();
+    await expect(page.getByText('Project created', { exact: true })).toBeHidden();
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {

@@ -26,7 +26,10 @@ import './styles.css';
 
 const pageSizes = [10, 20, 25, 50, 100];
 const noticeState = z.object({
-    projectNotice: z.object({ kind: z.enum(['created', 'archived']), name: z.string() }),
+    projectNotice: z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('created'), name: z.string(), projectId: z.guid().optional() }),
+        z.object({ kind: z.literal('archived'), name: z.string() }),
+    ]),
 });
 
 interface ProjectsPageProps {
@@ -172,7 +175,15 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
             {notice && (
                 <ProjectToast
                     key={`${notice.kind}:${notice.name}`}
-                    {...notice}
+                    kind={notice.kind}
+                    name={notice.name}
+                    {...(notice.kind === 'created' &&
+                        notice.projectId && {
+                            editLink: {
+                                to: editProjectPath(notice.projectId),
+                                listSearch: location.search,
+                            },
+                        })}
                     onDismiss={() => {
                         setNotice(undefined);
 

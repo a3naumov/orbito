@@ -1,5 +1,6 @@
 import { ArrowUpRight, CircleCheck, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/shared/ui';
 import './styles.css';
 
@@ -8,6 +9,7 @@ const visibleDuration = 2_000;
 interface ProjectToastProps {
     kind: 'created' | 'updated' | 'archived';
     name: string;
+    editLink?: { to: string; listSearch: string };
     onDismiss: () => void;
 }
 
@@ -26,7 +28,7 @@ const toastCopy = {
     },
 };
 
-export function ProjectToast({ kind, name, onDismiss }: ProjectToastProps) {
+export function ProjectToast({ kind, name, editLink, onDismiss }: ProjectToastProps) {
     const toast = useRef<HTMLDivElement>(null);
     const [closing, setClosing] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -97,10 +99,16 @@ export function ProjectToast({ kind, name, onDismiss }: ProjectToastProps) {
                     <strong>{toastCopy[kind].title}</strong>
                     <p>{toastCopy[kind].message(name)}</p>
                 </div>
-                {kind === 'created' && (
-                    <Button className="project-toast-action" type="button" variant="link" disabled>
-                        Open project
-                        <ArrowUpRight aria-hidden="true" />
+                {editLink && (
+                    <Button className="project-toast-action" variant="link" asChild>
+                        <Link
+                            to={editLink.to}
+                            state={{ projectsSearch: editLink.listSearch }}
+                            replace
+                        >
+                            Open project
+                            <ArrowUpRight aria-hidden="true" />
+                        </Link>
                     </Button>
                 )}
             </div>

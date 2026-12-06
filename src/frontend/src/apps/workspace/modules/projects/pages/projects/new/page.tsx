@@ -13,11 +13,11 @@ export function NewProjectPage() {
         <ProjectEditor title="New project" listLocation={listLocation}>
             <ProjectNameForm
                 listLocation={listLocation}
-                onSubmitName={async (name) => (await mutateAsync({ name })).name}
-                onSaved={(name) => {
+                onSubmitName={(name) => mutateAsync({ name })}
+                onSaved={({ id, name }) => {
                     void navigate(listLocation, {
                         replace: true,
-                        state: { projectNotice: { kind: 'created', name } },
+                        state: { projectNotice: { kind: 'created', name, projectId: id } },
                     });
                 }}
             />

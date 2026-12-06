@@ -8,11 +8,16 @@ import { readProjectNameError } from '../../api';
 import { projectNameSchema } from './project-name-schema';
 import './styles.css';
 
+interface SavedProject {
+    id: string;
+    name: string;
+}
+
 interface ProjectNameFormProps {
     listLocation: To;
     initialName?: string;
-    onSubmitName: (name: string) => Promise<string>;
-    onSaved: (name: string) => void;
+    onSubmitName: (name: string) => Promise<SavedProject>;
+    onSaved: (project: SavedProject) => void;
 }
 
 export function ProjectNameForm({
@@ -57,8 +62,8 @@ export function ProjectNameForm({
             const saved = await onSubmitName(result.data);
 
             if (form.isConnected) {
-                setName(saved);
-                setSavedName(saved);
+                setName(saved.name);
+                setSavedName(saved.name);
                 onSaved(saved);
             }
         } catch (error) {
