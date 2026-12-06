@@ -1,0 +1,32 @@
+:root {
+    --sidebar: #181b23;
+    --sidebar-foreground: #bcc4d2;
+    --sidebar-primary: #ff7548;
+    --sidebar-primary-foreground: #211b19;
+    --sidebar-accent: #302923;
+    --sidebar-accent-foreground: #ffc1a9;
+    --sidebar-border: #2d323e;
+    --sidebar-ring: #f38059;
+
+    --inverse-foreground: #f7f8fa;
+    --inverse-link-hover: #fff;
+    --inverse-surface: #232732;
+    --inverse-muted-foreground: #a6b3c7;
+    --inverse-popover-foreground: #f3f5f8;
+    --inverse-popover-border: #3b424f;
+    --inverse-popover-highlight: #303646;
+    --marketing-nav-border: #30343f;
+    --preview-frame-border: #525968;
+    --inverse-preview-label: #9299a7;
+    --inverse-preview-project-background: #292e3a;
+
+    --inverse-release-border: #39404d;
+    --inverse-release-accent-border: #493328;
+    --inverse-release-accent-icon: #ffb89c;
+    --inverse-release-accent-foreground: #edaf98;
+    --inverse-release-progress-track: #61514a;
+    --inverse-release-task-foreground: #dce2ec;
+    --inverse-release-task-divider: #343a47;
+    --inverse-error-code: #f5f6f9;
+    --inverse-error-description: #b7bfcc;
+}

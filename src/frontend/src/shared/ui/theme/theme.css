@@ -3,7 +3,12 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
-@import './components.css';
+@import './styles/surfaces.css';
+@import './styles/interactive.css';
+@import './styles/dark-surfaces.css';
+@import './styles/statuses.css';
+@import './styles/effects.css';
+@import './styles/components.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -52,40 +57,7 @@
 }
 
 :root {
-    --background: #f7f8fa;
-    --foreground: #181b24;
-    --card: #fff;
-    --card-foreground: var(--foreground);
-    --popover: #fff;
-    --popover-foreground: var(--foreground);
-    --primary: #ff7548;
-    --primary-foreground: #211b19;
-    --secondary: #edf0f5;
-    --secondary-foreground: #424956;
-    --muted: #f5f6f9;
-    --muted-foreground: #616b7b;
-    --accent: #fff0e9;
-    --accent-foreground: #a13d20;
-    --destructive: #aa452f;
-    --border: #e5e8ee;
-    --input: #dce1e9;
-    --ring: #f38059;
     --radius: 7px;
-    --sidebar: #181b23;
-    --sidebar-foreground: #bcc4d2;
-    --sidebar-primary: #ff7548;
-    --sidebar-primary-foreground: #211b19;
-    --sidebar-accent: #302923;
-    --sidebar-accent-foreground: #ffc1a9;
-    --sidebar-border: #2d323e;
-    --sidebar-ring: #f38059;
-    --chart-1: #ff7548;
-    --chart-2: #5478ba;
-    --chart-3: #3c8a69;
-    --chart-4: #896bb2;
-    --chart-5: #ab7943;
-    --panel-shadow: 0 1px 2px #18233604;
-    --menu-shadow: 0 5px 20px #181b2314, 0 1px 3px #181b230d;
 }
 @layer base {
     * {

@@ -1,0 +1,56 @@
+:root {
+    --destructive: #aa452f;
+    --danger-background: #fff0ec;
+    --danger-foreground: #a14132;
+    --danger-action-foreground: #fff;
+    --danger-action-hover: #8b372c;
+    --danger-menu-foreground: #a24237;
+    --validation-error-foreground: #ad372b;
+    --invalid-input-border: #d5685c;
+    --auth-error-background: #fff5f3;
+    --auth-error-border: #f1c9c2;
+    --project-error-background: #fff6f3;
+    --project-error-border: #edc8bf;
+    --inverse-error-foreground: #ffb4a6;
+    --inverse-error-icon-background: #352822;
+    --inverse-error-icon-foreground: #ff956b;
+    --success-background: #e8f5ee;
+    --success-foreground: #286348;
+    --success-border: #dce8e1;
+
+    --tone-slate-background: #edf0f5;
+    --tone-slate-foreground: #57667e;
+    --tone-slate-dot: #8795aa;
+    --tone-orange-background: #fce5da;
+    --tone-orange-foreground: #a13d20;
+    --tone-orange-dot: #ee754d;
+    --tone-blue-background: #eaf1ff;
+    --tone-blue-foreground: #2b56aa;
+    --tone-blue-dot: #5d82c8;
+    --tone-purple-background: #f2ebfa;
+    --tone-purple-foreground: #624592;
+    --tone-purple-dot: #9977c5;
+    --tone-green-background: #e5f4eb;
+    --tone-green-foreground: #286348;
+    --tone-green-dot: #529573;
+    --tone-amber-background: #f7eddc;
+    --tone-amber-foreground: #775831;
+    --tone-amber-dot: #b99156;
+    --avatar-orange-background: #f5cdbd;
+    --avatar-orange-foreground: #743c2f;
+    --inverse-tone-green-background: #2b4039;
+    --inverse-tone-green-foreground: #acdcc9;
+    --inverse-tone-blue-background: #303c54;
+    --inverse-tone-blue-foreground: #b9cdf6;
+    --inverse-tone-purple-background: #40334f;
+    --inverse-tone-purple-foreground: #d9c9f0;
+
+    --priority-default: #8793a5;
+    --priority-high: #c4654c;
+    --priority-medium: #ad854a;
+    --chart-1: #ff7548;
+    --chart-2: #5478ba;
+    --chart-3: #3c8a69;
+    --chart-4: #896bb2;
+    --chart-5: #ab7943;
+}

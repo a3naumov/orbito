@@ -15,7 +15,7 @@ One Vite package serves three React applications. Landing at `/`, Workspace unde
 
 A module exposes its public API through its root `index.ts`. Inside a module, use the destination directory's `index.ts` for cross-directory imports. Keep one React component per file, use kebab-case, and place routed pages at their router-relative paths. For example, the task view is in `pages/projects/atlas/tasks/[task-key]/` and its index owns the lazy page import. The architecture policy enforces module ownership and declares shared-to-shared dependencies.
 
-The shared Tailwind and shadcn theme is `src/shared/ui/theme/theme.css`. Each app stylesheet scopes scanning to its own source and global shared code. Move generated shadcn components into the appropriate component family and expose them through the family and UI module entry points.
+The shared Tailwind and shadcn theme is `src/shared/ui/theme/theme.css`. It imports color tokens by role and shared component styles from `src/shared/ui/theme/styles/`. Landing, Workspace, and shared component styles use those tokens. Each app stylesheet scopes scanning to its own source and global shared code. Move generated shadcn components into the appropriate component family and expose them through the family and UI module entry points.
 
 ## URLs and serving
 
