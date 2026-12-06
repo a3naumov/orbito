@@ -1,0 +1,98 @@
+.project-created-toast {
+    --toast-inset: var(--workspace-gutter, 34px);
+    position: fixed;
+    z-index: 40;
+    inset-inline-end: var(--toast-inset);
+    inset-block-end: max(53px, env(safe-area-inset-bottom));
+    display: grid;
+    width: min(354px, calc(100% - 2 * var(--toast-inset)));
+    grid-template-columns: 29px minmax(0, 1fr) 24px;
+    align-items: start;
+    gap: 9px;
+    padding: 11px 10px 11px 11px;
+    border: 1px solid #dce8e1;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 5px 17px #18202f1c;
+}
+
+.project-created-toast-icon {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    border-radius: 6px;
+    background: #e8f5ee;
+    color: #286348;
+}
+
+.project-created-toast-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.project-created-toast-content,
+.project-created-toast-message {
+    display: grid;
+    justify-items: start;
+    gap: 5px;
+    overflow-wrap: anywhere;
+}
+
+.project-created-toast-message strong {
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 650;
+}
+
+.project-created-toast-message p {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 450;
+}
+
+.project-created-toast .project-created-toast-action {
+    height: 22px;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    color: #b8431d;
+    font-size: 12px;
+    font-weight: 650;
+    opacity: 1;
+}
+
+.project-created-toast .project-created-toast-action svg {
+    width: 13px;
+    height: 13px;
+}
+
+.project-created-toast .project-created-toast-dismiss {
+    border-radius: 4px;
+    color: var(--muted-foreground);
+}
+
+.project-created-toast .project-created-toast-dismiss svg {
+    width: 14px;
+    height: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .project-created-toast[data-closing='true'] {
+        animation: project-created-toast-exit 180ms ease-out forwards;
+    }
+}
+
+@keyframes project-created-toast-exit {
+    to {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (max-width: 640px) {
+    .project-created-toast {
+        inset-block-end: calc(16px + env(safe-area-inset-bottom));
+    }
+}

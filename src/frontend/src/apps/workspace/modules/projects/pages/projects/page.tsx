@@ -1,6 +1,6 @@
-import { Box, CircleCheck, LoaderCircle, Plus } from 'lucide-react';
+import { Box, LoaderCircle, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { TablePagination } from '@/shared/pagination';
 import {
     Button,
@@ -12,7 +12,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/shared/ui';
-import { ProjectsSkeleton } from '../../components';
+import { ProjectCreatedToast, ProjectsSkeleton } from '../../components';
 import { useProjects } from '../../hooks';
 import { newProjectPath } from '../../routes';
 import './styles.css';
@@ -27,6 +27,7 @@ interface ProjectsPageProps {
 export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps) {
     const { query, params, setPage, setPageSize, outOfRange } = useProjects();
     const location = useLocation();
+    const navigate = useNavigate();
     const navigationState: unknown = location.state;
     const createdProjectName =
         navigationState &&
@@ -59,12 +60,6 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     </Link>
                 </Button>
             </header>
-            {createdProjectName && (
-                <p className="workspace-projects-created" role="status">
-                    <CircleCheck aria-hidden="true" />
-                    <span>Project “{createdProjectName}” created.</span>
-                </p>
-            )}
             <div className="workspace-projects-panel" data-skeleton={!data || undefined}>
                 <Table aria-label="Projects" aria-busy={loading}>
                     <TableHeader>
@@ -112,6 +107,15 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     onPageSizeChange={setPageSize}
                 />
             </div>
+            {createdProjectName && (
+                <ProjectCreatedToast
+                    name={createdProjectName}
+                    onDismiss={() => {
+                        const { pathname, search, hash } = location;
+                        void navigate({ pathname, search, hash }, { replace: true });
+                    }}
+                />
+            )}
         </section>,
     );
 }

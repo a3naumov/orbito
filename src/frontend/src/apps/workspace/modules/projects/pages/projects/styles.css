@@ -24,23 +24,6 @@
     width: 15px;
     height: 15px;
 }
-.workspace-projects-created {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--card);
-    font-size: 13px;
-    overflow-wrap: anywhere;
-}
-.workspace-projects-created svg {
-    width: 15px;
-    height: 15px;
-    flex: none;
-}
 .workspace-projects-page-loading {
     display: flex;
     min-height: 33px;

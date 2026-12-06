@@ -95,7 +95,7 @@ test('New project keeps the name after a failed request and allows a retry', asy
     await expect(name).toHaveValue(createdProject.name);
     await submit.click();
     await expect(page).toHaveURL(projectsPath);
-    await expect(page.getByText('Project “Launch plan” created.')).toBeVisible();
+    await expect(page.getByText('Launch plan is ready for its first tasks.')).toBeVisible();
     expect(requests).toBe(2);
 });
 
@@ -119,7 +119,8 @@ test('New project submits once and refreshes the list after success', async ({ p
         projects = [createdProject];
         await route.fulfill({ status: 201, json: { data: createdProject } });
     });
-    await page.goto(projectsPath);
+    const listUrl = `${projectsPath}?per_page=20`;
+    await page.goto(listUrl);
     await expect(page.getByText('No projects yet.')).toBeVisible();
     await page.getByRole('link', { name: 'New project' }).click();
     const name = page.getByRole('textbox', { name: 'Project name' });
@@ -135,9 +136,79 @@ test('New project submits once and refreshes the list after success', async ({ p
         release();
     }
 
-    await expect(page).toHaveURL(projectsPath);
-    await expect(page.getByText('Project “Launch plan” created.')).toBeVisible();
+    await expect(page).toHaveURL(listUrl);
+    const title = page.getByText('Project created', { exact: true });
+    const dismiss = page.getByRole('button', { name: 'Dismiss notification' });
+    await expect(title).toBeVisible();
+    await dismiss.focus();
+    await expect(page.getByText('Launch plan is ready for its first tasks.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open project' })).toBeDisabled();
     await expect(page.getByRole('row', { name: 'Launch plan' })).toBeVisible();
     await expect(page.getByText('Showing 1–1 of 1 project')).toBeVisible();
     expect(requests).toBe(1);
+
+    await dismiss.hover();
+    await dismiss.press('Enter');
+    await expect(title).toBeHidden();
+    await expect(page).toHaveURL(listUrl);
+    await page.reload();
+    await expect(page.getByRole('row', { name: 'Launch plan' })).toBeVisible();
+    await expect(title).toBeHidden();
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`Project created toast dismisses automatically with reduced motion set to ${reducedMotion}`, async ({
+        page,
+    }) => {
+        await page.emulateMedia({ reducedMotion });
+        await page.clock.install();
+        await mockWorkspaceSession(page, true);
+        await mockWorkspaceProjects(page);
+        await page.route(`**${projectsApi}`, (route) =>
+            route.fulfill({ status: 201, json: { data: createdProject } }),
+        );
+        await page.goto(newProjectPath);
+        await page.getByRole('textbox', { name: 'Project name' }).fill(createdProject.name);
+        await page.getByRole('button', { name: 'Create project' }).click();
+
+        const toast = page.locator('.project-created-toast');
+        const dismiss = page.getByRole('button', { name: 'Dismiss notification' });
+        await dismiss.focus();
+        await toast.evaluate((element) => {
+            element.addEventListener(
+                'animationstart',
+                (event) => {
+                    if (event instanceof AnimationEvent) {
+                        document.documentElement.dataset['toastAnimation'] = event.animationName;
+                    }
+                },
+                { once: true },
+            );
+        });
+        await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+        await page.clock.runFor(3_000);
+        await expect(toast).toBeVisible();
+
+        await toast.getByText('Project created', { exact: true }).hover();
+        await dismiss.blur();
+        await page.clock.runFor(3_000);
+        await expect(toast).toBeVisible();
+
+        await page.mouse.move(0, 0);
+        await page.clock.runFor(1_999);
+        await expect(toast).toBeVisible();
+        await page.clock.runFor(1);
+        await expect(toast).toHaveCount(0);
+        await expect(page).toHaveURL(projectsPath);
+        const documentRoot = page.locator('html');
+
+        if (reducedMotion === 'reduce') {
+            await expect(documentRoot).not.toHaveAttribute('data-toast-animation');
+        } else {
+            await expect(documentRoot).toHaveAttribute(
+                'data-toast-animation',
+                'project-created-toast-exit',
+            );
+        }
+    });
+}
