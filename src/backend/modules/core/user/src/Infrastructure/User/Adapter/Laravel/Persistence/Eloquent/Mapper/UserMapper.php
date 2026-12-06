@@ -7,8 +7,10 @@ namespace Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloqu
 use Orbito\Core\User\Domain\User\Entity\User;
 use Orbito\Core\User\Domain\User\Exception\InvalidStoredUser;
 use Orbito\Core\User\Domain\User\Exception\InvalidUserEmail;
+use Orbito\Core\User\Domain\User\Exception\InvalidUserName;
 use Orbito\Core\User\Domain\User\ValueObject\UserCredentials;
 use Orbito\Core\User\Domain\User\ValueObject\UserEmail;
+use Orbito\Core\User\Domain\User\ValueObject\UserName;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Model\UserModel;
 use Orbito\Shared\Identity\Domain\Identifier\Exception\InvalidUuid;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
@@ -20,6 +22,8 @@ final readonly class UserMapper
         $model = new UserModel();
         $model->id = $user->id->toString();
         $model->email = $user->email->toString();
+        $model->first_name = $user->firstName?->toString();
+        $model->last_name = $user->lastName?->toString();
 
         return $model;
     }
@@ -33,8 +37,10 @@ final readonly class UserMapper
             return new User(
                 id: Uuid::fromString(value: $model->id),
                 email: UserEmail::fromString(value: $model->email),
+                firstName: null === $model->first_name ? null : UserName::fromString(value: $model->first_name),
+                lastName: null === $model->last_name ? null : UserName::fromString(value: $model->last_name),
             );
-        } catch (InvalidUuid|InvalidUserEmail $exception) {
+        } catch (InvalidUuid|InvalidUserEmail|InvalidUserName $exception) {
             throw new InvalidStoredUser(message: 'Stored user data is invalid.', previous: $exception);
         }
     }

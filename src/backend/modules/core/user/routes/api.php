@@ -10,5 +10,6 @@ Route::group(['prefix' => '/api', 'as' => 'api.', 'middleware' => 'api'], static
         Route::post('/register', 'register')->withoutMiddleware('auth:jwt')->name('register');
 
         Route::get('/me', 'me')->name('me');
+        Route::patch('/me', 'updateMe')->name('me.update');
     });
 });

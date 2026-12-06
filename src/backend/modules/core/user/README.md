@@ -8,6 +8,7 @@
 
 - Register a user with a UUIDv7, a unique lowercase email, and a password at `POST /api/users/register`.
 - Read the current user's information at `GET /api/users/me` with a valid access token. User looks up the account using the identity supplied by [Auth Integration](../../integration/auth/README.md).
+- Set the current user's first and last names at `PATCH /api/users/me` with the same access token.
 - Look up users and verify passwords through the application use cases. Integration packages access these capabilities through [`orbito/integration-user`](../../integration/user/README.md).
 
 ## Setup
@@ -25,7 +26,9 @@ curl http://localhost/api/users/register \
     --json '{"email":"alice@example.com","password":"amber lanterns along the harbour"}'
 ```
 
-The API returns `201 Created` with `data.id` and `data.email`. Invalid input returns `422 Unprocessable Entity`, and a duplicate normalized email returns `409 Conflict`. After registration, use the [Auth API](../auth/README.md) to sign in and get a token for `GET /api/users/me`.
+The API returns `201 Created` with `data.id`, `data.email`, `data.first_name`, and `data.last_name`. Both names start as `null`. Invalid input returns `422 Unprocessable Entity`, and a duplicate normalized email returns `409 Conflict`. After registration, use the [Auth API](../auth/README.md) to sign in and get a token for `GET /api/users/me`.
+
+Send both `first_name` and `last_name` to `PATCH /api/users/me`. Each name must contain 1 to 100 characters after trimming. The API returns the saved user in the same format as `GET /api/users/me`.
 
 The registration use case enforces the password policy before hashing and saving the password. Change the policy in [config/user.php](config/user.php) under `user.password`. To add a strength rule, implement `PasswordRule` and register it with the container tag `user.password.rules.strength`. `PasswordRulesBuilder` assembles the tagged rules into groups. The policy reports all failures in the first group that fails.
 

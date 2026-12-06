@@ -50,7 +50,7 @@ final readonly class RegisterUserHandler
             throw new UserIdGenerationFailed(message: 'Could not generate a user identifier.', previous: $exception);
         }
 
-        $user = new User(id: $id, email: $email);
+        $user = new User(id: $id, email: $email, firstName: null, lastName: null);
         $passwordHash = $this->passwords->hash(password: $command->password);
 
         if (!$this->users->add(user: $user, password: $passwordHash)) {

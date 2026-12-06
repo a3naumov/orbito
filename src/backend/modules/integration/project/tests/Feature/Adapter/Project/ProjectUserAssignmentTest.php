@@ -62,7 +62,7 @@ final class ProjectUserAssignmentTest extends TestCase
 
         $this->getJson(self::ME)
             ->assertOk()
-            ->assertExactJson(['data' => ['id' => $userId, 'email' => self::ALICE]]);
+            ->assertExactJson(['data' => ['id' => $userId, 'email' => self::ALICE, 'first_name' => null, 'last_name' => null]]);
 
         $response = $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR']);
         $response->assertCreated();

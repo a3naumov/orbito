@@ -7,9 +7,11 @@ namespace Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloqu
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property string $id
- * @property string $email
- * @property string $password
+ * @property string      $id
+ * @property string      $email
+ * @property string|null $first_name
+ * @property string|null $last_name
+ * @property string      $password
  */
 final class UserModel extends Model
 {
@@ -17,6 +19,8 @@ final class UserModel extends Model
 
     protected $fillable = [
         'email',
+        'first_name',
+        'last_name',
     ];
 
     protected $hidden = [

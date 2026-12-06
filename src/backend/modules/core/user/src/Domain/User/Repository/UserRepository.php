@@ -24,6 +24,8 @@ interface UserRepository
      */
     public function find(Uuid $id): ?User;
 
+    public function updateNames(User $user): bool;
+
     /**
      * @throws InvalidStoredUser
      */

@@ -50,4 +50,12 @@ final readonly class EloquentUserRepository implements UserRepository
 
         return null === $model ? null : $this->mapper->toCredentials(model: $model);
     }
+
+    public function updateNames(User $user): bool
+    {
+        return 1 === UserModel::query()->whereKey($user->id->toString())->update([
+            'first_name' => $user->firstName?->toString(),
+            'last_name' => $user->lastName?->toString(),
+        ]);
+    }
 }

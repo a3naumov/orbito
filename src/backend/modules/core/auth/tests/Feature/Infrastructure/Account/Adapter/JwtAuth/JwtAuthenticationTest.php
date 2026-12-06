@@ -99,6 +99,45 @@ final class JwtAuthenticationTest extends TestCase
             ->assertCookieMissing(self::COOKIE);
     }
 
+    public function testUpdatesOnlyTheAuthenticatedUsersNames(): void
+    {
+        $account = $this->registerAccount();
+        $alternate = $this->postJson(self::REGISTER, ['email' => 'other@example.com', 'password' => self::PASSWORD])
+            ->assertCreated()
+            ->json('data.id');
+        self::assertIsString($alternate);
+
+        $names = ['first_name' => '  Sofia  ', 'last_name' => '  Érard  '];
+        $this->patchJson(self::ME, $names)->assertUnauthorized();
+
+        $token = $this->login()->json('access_token');
+        self::assertIsString($token);
+        $saved = [...$account, 'first_name' => 'Sofia', 'last_name' => 'Érard'];
+        $this->withToken($token)->patchJson(
+            self::ME,
+            [...$names, 'id' => $alternate, 'email' => 'changed@example.com', 'password' => 'ignored'],
+            ['X-User-Id' => $alternate],
+        )->assertOk()->assertExactJson(['data' => $saved]);
+        $this->getJson(self::ME)->assertOk()->assertExactJson(['data' => $saved]);
+        $this->assertDatabaseHas('users', ['id' => $alternate, 'first_name' => null, 'last_name' => null]);
+    }
+
+    public function testValidatesBothProfileNamesBeforeWriting(): void
+    {
+        $account = $this->registerAccount();
+        $token = $this->login()->json('access_token');
+        self::assertIsString($token);
+
+        $this->withToken($token)->patchJson(self::ME, ['first_name' => '  ', 'last_name' => str_repeat('é', 101)])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonStructure(['error' => ['details' => ['first_name', 'last_name']]]);
+        $this->patchJson(self::ME, ['first_name' => "Sof\0ia", 'last_name' => 'Chen'])
+            ->assertUnprocessable()
+            ->assertJsonStructure(['error' => ['details' => ['first_name']]]);
+        $this->getJson(self::ME)->assertOk()->assertExactJson(['data' => $account]);
+    }
+
     public function testAcceptsAnExistingPasswordShorterThanTheRegistrationMinimum(): void
     {
         $password = 'oldpass';
@@ -204,7 +243,7 @@ final class JwtAuthenticationTest extends TestCase
     }
 
     /**
-     * @return array{id: string, email: string}
+     * @return array{id: string, email: string, first_name: null, last_name: null}
      */
     private function registerAccount(): array
     {
@@ -213,7 +252,7 @@ final class JwtAuthenticationTest extends TestCase
         $id = $response->json('data.id');
         self::assertIsString($id);
 
-        return ['id' => $id, 'email' => self::EMAIL];
+        return ['id' => $id, 'email' => self::EMAIL, 'first_name' => null, 'last_name' => null];
     }
 
     private function login(): TestResponse

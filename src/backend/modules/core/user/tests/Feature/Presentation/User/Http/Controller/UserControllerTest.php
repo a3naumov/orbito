@@ -45,7 +45,7 @@ final class UserControllerTest extends TestCase
         self::assertIsString($id);
         self::assertMatchesRegularExpression('/\A[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $id);
 
-        $user = ['id' => $id, 'email' => 'alice@example.com'];
+        $user = ['id' => $id, 'email' => 'alice@example.com', 'first_name' => null, 'last_name' => null];
         $response->assertExactJson(['data' => $user]);
         $this->assertDatabaseHas('users', [
             ...$user,
