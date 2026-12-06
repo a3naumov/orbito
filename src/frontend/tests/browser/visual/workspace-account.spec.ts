@@ -14,7 +14,7 @@ for (const [size, width, height] of [
             await page.getByRole('button', { name: 'Open workspace navigation' }).click();
         }
 
-        await page.getByRole('button', { name: 'example@example.com' }).click();
+        await page.getByRole('button', { name: /Example User/ }).click();
         await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await expect(page).toHaveScreenshot(`workspace-account-${size}.png`, {
