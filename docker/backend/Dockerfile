@@ -62,6 +62,7 @@ CMD ["php", "bin/artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.
 
 FROM production-runtime AS ci
 
-RUN composer install --no-interaction --no-progress --no-scripts --prefer-dist --optimize-autoloader
+# Refresh Laravel's package manifest after adding development dependencies.
+RUN composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
 FROM production-runtime AS production
