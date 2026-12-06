@@ -31,6 +31,7 @@ export const projectFormSchema = z.object({
     key: z
         .string()
         .trim()
+        .min(1, 'Enter a key.')
         .transform(uppercaseProjectKey)
         .refine(
             (key) => /^[A-Z][A-Z0-9]{1,4}$/.test(key),

@@ -12,12 +12,13 @@ import { projectFormSchema, suggestProjectKey, uppercaseProjectKey } from './pro
 import type { ProjectDraft } from './project-form-schema';
 import './styles.css';
 
-interface ProjectFormProps {
-    listLocation: To;
-    initialDetails?: ProjectDetails;
+type ProjectFormProps = {
     onSubmit: (details: ProjectDetails) => Promise<Project>;
     onSaved: (project: Project) => void;
-}
+} & (
+    | { listLocation: To; initialDetails?: ProjectDetails; onBack?: never }
+    | { listLocation?: never; initialDetails?: never; onBack: () => void }
+);
 
 type ProjectErrors = ReturnType<typeof readProjectErrors>;
 
@@ -29,7 +30,13 @@ function toDraft(details?: ProjectDetails): ProjectDraft {
     };
 }
 
-export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }: ProjectFormProps) {
+export function ProjectForm({
+    listLocation,
+    initialDetails,
+    onBack,
+    onSubmit,
+    onSaved,
+}: ProjectFormProps) {
     const [draft, setDraft] = useState(() => toDraft(initialDetails));
     const [savedDetails, setSavedDetails] = useState(initialDetails);
     const [errors, setErrors] = useState<ProjectErrors>({});
@@ -38,6 +45,7 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
     const submitting = useRef(false);
     const manualKey = useRef(false);
     const editing = initialDetails !== undefined;
+    const welcoming = onBack !== undefined;
     const action = editing ? 'Save changes' : 'Create project';
     const pendingAction = editing ? 'Saving changes…' : 'Creating project…';
     const unchanged =
@@ -125,28 +133,39 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
         }
     }
 
+    const alert = errors.form && (
+        <FormErrorAlert
+            title={editing ? 'Couldn’t save changes' : 'Couldn’t create project'}
+            description={errors.form}
+        />
+    );
+
     return (
         <form
             className="project-form"
             data-editing={editing || undefined}
+            data-welcome={welcoming || undefined}
             noValidate
             onSubmit={(event) => {
                 void submit(event);
             }}
         >
-            {errors.form && (
-                <FormErrorAlert
-                    title={editing ? 'Couldn’t save changes' : 'Couldn’t create project'}
-                    description={errors.form}
-                />
-            )}
+            {!welcoming && alert}
             <div className="project-form-details">
-                <h2>Project details</h2>
+                {welcoming ? (
+                    <div className="first-project-heading">
+                        <h1>Create your first project</h1>
+                        <p>You can change these details later in project settings.</p>
+                    </div>
+                ) : (
+                    <h2>Project details</h2>
+                )}
+                {welcoming && alert && <div className="first-project-alert">{alert}</div>}
                 <div className="project-form-fields">
                     <div className="project-form-identity">
                         <div className="project-form-field">
                             <Label htmlFor={`${formId}-name`}>
-                                Project name <span aria-hidden="true">*</span>
+                                Project name {!welcoming && <span aria-hidden="true">*</span>}
                             </Label>
                             <Input
                                 id={`${formId}-name`}
@@ -169,7 +188,7 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
                         </div>
                         <div className="project-form-field">
                             <Label htmlFor={`${formId}-key`}>
-                                Project key <span aria-hidden="true">*</span>
+                                Project key {!welcoming && <span aria-hidden="true">*</span>}
                             </Label>
                             <Input
                                 id={`${formId}-key`}
@@ -203,7 +222,9 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
                         </div>
                     </div>
                     <div className="project-form-field">
-                        <Label htmlFor={`${formId}-description`}>Description</Label>
+                        <Label htmlFor={`${formId}-description`}>
+                            {welcoming ? 'Description (optional)' : 'Description'}
+                        </Label>
                         <Textarea
                             id={`${formId}-description`}
                             name="description"
@@ -229,15 +250,31 @@ export function ProjectForm({ listLocation, initialDetails, onSubmit, onSaved }:
                 </div>
             </div>
             <div className="project-form-actions">
-                <Button className="project-form-cancel" variant="outline" asChild>
-                    <Link to={listLocation} replace>
-                        Cancel
-                    </Link>
-                </Button>
+                {onBack ? (
+                    <Button
+                        type="button"
+                        className="project-form-cancel"
+                        variant="outline"
+                        disabled={isPending}
+                        onClick={onBack}
+                    >
+                        Back
+                    </Button>
+                ) : (
+                    <Button className="project-form-cancel" variant="outline" asChild>
+                        <Link to={listLocation} replace>
+                            Cancel
+                        </Link>
+                    </Button>
+                )}
                 <Button
                     className="project-form-submit"
                     type="submit"
-                    disabled={!draft.name.trim() || !draft.key.trim() || unchanged || isPending}
+                    disabled={
+                        (!welcoming && (!draft.name.trim() || !draft.key.trim())) ||
+                        unchanged ||
+                        isPending
+                    }
                     data-submitting={isPending || undefined}
                 >
                     {isPending && (
