@@ -1,4 +1,4 @@
-import { TablePagination } from '../../../../components';
+import { TablePagination } from '@/shared/pagination';
 import type { ReleaseSummary } from '../../../../contracts';
 import { additionalReleases } from '../../../../demo';
 import { useTablePagination } from '../../../../hooks';
@@ -168,8 +168,10 @@ export function ReleasesPage({
                 <TablePagination
                     page={pagination.page}
                     pageSize={pagination.pageSize}
-                    totalItems={filtered.length}
-                    itemLabel="release"
+                    total={filtered.length}
+                    pageCount={pagination.pageCount}
+                    pageSizes={[10, 25, 50, 100]}
+                    labels={{ singular: 'release', plural: 'releases' }}
                     onPageChange={pagination.setPage}
                     onPageSizeChange={pagination.changePageSize}
                 />

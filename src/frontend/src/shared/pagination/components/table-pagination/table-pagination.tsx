@@ -3,13 +3,14 @@ import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
 import { pageItems } from './page-items';
 import './styles.css';
 
-const pageSizes = [10, 25, 50, 100];
-
 interface TablePaginationProps {
     page: number;
     pageSize: number;
-    totalItems: number;
-    itemLabel: 'project' | 'release';
+    total: number;
+    pageCount: number;
+    pageSizes: readonly number[];
+    labels: { singular: string; plural: string };
+    disabled?: boolean;
     onPageChange: (page: number) => void;
     onPageSizeChange: (pageSize: number) => void;
 }
@@ -17,27 +18,35 @@ interface TablePaginationProps {
 export function TablePagination({
     page,
     pageSize,
-    totalItems,
-    itemLabel,
+    total,
+    pageCount,
+    pageSizes,
+    labels,
+    disabled = false,
     onPageChange,
     onPageSizeChange,
 }: TablePaginationProps) {
-    const pageCount = Math.ceil(totalItems / pageSize);
     const firstItem = (page - 1) * pageSize + 1;
-    const lastItem = Math.min(page * pageSize, totalItems);
-    const items = totalItems === 1 ? itemLabel : `${itemLabel}s`;
+    const lastItem = Math.min(page * pageSize, total);
+    const items = total === 1 ? labels.singular : labels.plural;
+    const sizes = pageSizes.includes(pageSize)
+        ? pageSizes
+        : [
+              ...pageSizes.filter((size) => size < pageSize),
+              pageSize,
+              ...pageSizes.filter((size) => size > pageSize),
+          ];
 
     return (
         <div className="table-pagination">
             <span aria-live="polite">
-                {totalItems
-                    ? `Showing ${firstItem}–${lastItem} of ${totalItems} ${items}`
-                    : `0 ${items}`}
+                {total ? `Showing ${firstItem}–${lastItem} of ${total} ${items}` : `0 ${items}`}
             </span>
             <div className="table-pagination-controls">
                 <div className="table-pagination-size">
                     <span aria-hidden="true">Rows per page</span>
                     <Select
+                        disabled={disabled}
                         value={String(pageSize)}
                         onValueChange={(value) => onPageSizeChange(Number(value))}
                     >
@@ -53,7 +62,7 @@ export function TablePagination({
                             position="popper"
                             align="start"
                         >
-                            {pageSizes.map((size) => (
+                            {sizes.map((size) => (
                                 <SelectItem key={size} value={String(size)}>
                                     {size}
                                 </SelectItem>
@@ -62,19 +71,22 @@ export function TablePagination({
                     </Select>
                 </div>
                 <span className="table-pagination-separator" aria-hidden="true" />
-                <nav className="table-pagination-pages" aria-label={`Pagination for ${itemLabel}s`}>
+                <nav
+                    className="table-pagination-pages"
+                    aria-label={`Pagination for ${labels.plural}`}
+                >
                     <Button
                         className="table-pagination-button"
                         type="button"
                         variant="outline"
                         size="icon-sm"
                         aria-label="Previous page"
-                        disabled={page <= 1}
+                        disabled={disabled || page <= 1}
                         onClick={() => onPageChange(page - 1)}
                     >
                         <ChevronLeft aria-hidden="true" />
                     </Button>
-                    {pageItems(page, pageCount).map((item) =>
+                    {pageItems(page, total === 0 ? 0 : pageCount).map((item) =>
                         typeof item === 'number' ? (
                             <Button
                                 className="table-pagination-button"
@@ -84,6 +96,7 @@ export function TablePagination({
                                 size="icon-sm"
                                 aria-label={`Page ${item}`}
                                 aria-current={item === page ? 'page' : undefined}
+                                disabled={disabled}
                                 onClick={() => onPageChange(item)}
                             >
                                 {item}
@@ -100,7 +113,7 @@ export function TablePagination({
                         variant="outline"
                         size="icon-sm"
                         aria-label="Next page"
-                        disabled={page >= pageCount}
+                        disabled={disabled || total === 0 || page >= pageCount}
                         onClick={() => onPageChange(page + 1)}
                     >
                         <ChevronRight aria-hidden="true" />

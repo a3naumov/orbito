@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TablePagination } from '../../components';
+import { TablePagination } from '@/shared/pagination';
 import { projectList } from '../../demo';
 import { useTablePagination } from '../../hooks';
 import {
@@ -195,8 +195,10 @@ export function AllProjectsPage({ projectHref }: { projectHref: string }) {
                         <TablePagination
                             page={pagination.page}
                             pageSize={pagination.pageSize}
-                            totalItems={filtered.length}
-                            itemLabel="project"
+                            total={filtered.length}
+                            pageCount={pagination.pageCount}
+                            pageSizes={[10, 25, 50, 100]}
+                            labels={{ singular: 'project', plural: 'projects' }}
                             onPageChange={pagination.setPage}
                             onPageSizeChange={pagination.changePageSize}
                         />

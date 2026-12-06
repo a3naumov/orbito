@@ -22,6 +22,7 @@ const exportSections = [
 const dividers = '// ' + '='.repeat(77);
 const sharedDependencies = new Map([
     ['src/shared/ui', new Set(['src/shared/lib'])],
+    ['src/shared/pagination', new Set(['src/shared/ui'])],
     ['src/apps/demo/shared/workspace-ui', new Set(['src/shared/ui'])],
 ]);
 
