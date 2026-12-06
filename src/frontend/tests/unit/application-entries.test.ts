@@ -25,6 +25,7 @@ describe('application entry routing', () => {
         ['/workspace/sign-up/', '/workspace/index.html'],
         ['/workspace/projects?page=2&per_page=20', '/workspace/index.html?page=2&per_page=20'],
         ['/workspace/projects/', '/workspace/index.html'],
+        ['/workspace/projects/atlas/settings?tab=general', '/workspace/index.html?tab=general'],
     ])('routes %s to its HTML entry', (url, entry) => {
         const { request, response, next } = route(url);
         expect(request.url).toBe(entry);
@@ -45,7 +46,9 @@ describe('application entry routing', () => {
         ['/api/auth', {}],
         ['/assets/main.js', {}],
         ['/workspace/main.tsx', {}],
-        ['/workspace/unknown', {}],
+        ['/workspace/assets/missing.js/', {}],
+        ['/workspace/.missing', {}],
+        ['/workspace-other/file.txt', {}],
         ['/workspace/sign-in', { method: 'POST' }],
         ['/workspace/sign-in', { accept: 'application/json' }],
     ])('passes through %s when it is outside HTML routing', (url, options) => {

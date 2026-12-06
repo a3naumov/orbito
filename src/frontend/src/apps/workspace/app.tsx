@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
 import { authSession, SessionStatus, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
-import { HomePage } from './modules/home';
+import { HomePage, NotFoundPage } from './modules/home';
 import { ProjectsPage, projectsPath } from './modules/projects';
 
 const signInPath = '/sign-in';
@@ -42,6 +42,7 @@ export default function App() {
                     >
                         <Route index element={<HomePage />} />
                         <Route path={projectsPath} element={<ProjectsPage />} />
+                        <Route path="*" element={<NotFoundPage />} />
                     </Route>
                     <Route element={signedIn ? <Navigate to="/" replace /> : <Outlet />}>
                         <Route

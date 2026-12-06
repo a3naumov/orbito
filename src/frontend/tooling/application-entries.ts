@@ -4,7 +4,7 @@ import type { Connect, Plugin } from 'vite';
 
 const demoRoot = '/demo/';
 const workspaceRoot = '/workspace/';
-const workspacePagePath = /^\/workspace\/(?:sign-in|sign-up|projects)\/?$/;
+const workspaceFilePath = /\.[^/]*\/?$/;
 const legacyWorkspacePath =
     /^\/(?:projects(?:\/|$)|my-tasks\/?$|profile\/?$|sign-in\/?$|sign-up\/?$)/;
 const passthroughPath = /^\/(?:api|assets)(?:\/|$)/;
@@ -41,11 +41,12 @@ export function routeApplicationEntries(
     }
 
     const accept = request.headers.accept;
+    const isWorkspacePath = pathname.startsWith(workspaceRoot);
 
     if (
         (accept && !accept.includes('text/html') && !accept.includes('*/*')) ||
         passthroughPath.test(pathname) ||
-        extname(pathname)
+        (isWorkspacePath ? workspaceFilePath.test(pathname) : extname(pathname))
     ) {
         next();
 
@@ -56,13 +57,9 @@ export function routeApplicationEntries(
         request.url = `/landing/index.html${search}`;
     } else if (pathname.startsWith(demoRoot)) {
         request.url = `/demo/index.html${search}`;
-    } else if (pathname === workspaceRoot || workspacePagePath.test(pathname)) {
+    } else if (isWorkspacePath) {
         request.url = `/workspace/index.html${search}`;
-    } else if (
-        !pathname.startsWith(workspaceRoot) &&
-        !pathname.startsWith('/@') &&
-        !pathname.startsWith('/node_modules/')
-    ) {
+    } else if (!pathname.startsWith('/@') && !pathname.startsWith('/node_modules/')) {
         response.writeHead(308, { Location: `${demoRoot}${search}` });
         response.end();
 

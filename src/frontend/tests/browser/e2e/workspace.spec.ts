@@ -61,6 +61,21 @@ test('guests are redirected to sign-in from the Workspace home', async ({ page }
     await expect(page.locator('.workspace-shell')).toHaveCount(0);
 });
 
+test('direct Workspace URLs use the router fallback and missing files return 404', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    const missingFile = await page.request.get('/workspace/assets/missing.js', {
+        headers: { Accept: 'text/html' },
+    });
+    expect(missingFile.status()).toBe(404);
+
+    await page.goto('/workspace/projects/unknown/settings');
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await page.getByRole('link', { name: 'Back to Workspace' }).click();
+    await expect(page).toHaveURL('/workspace/');
+});
+
 test('the Workspace home restores the user and shows responsive navigation after a reload', async ({
     page,
 }) => {

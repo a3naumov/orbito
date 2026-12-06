@@ -2,4 +2,4 @@
 // Pages
 // =============================================================================
 
-export { HomePage } from './pages';
+export { HomePage, NotFoundPage } from './pages';

@@ -18,7 +18,7 @@ The shared Tailwind and shadcn theme is `src/shared/ui/theme/theme.css`. Each ap
 
 ## URLs and serving
 
-Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. The home page and `/workspace/projects` require an authenticated session. The Projects URL accepts `page` and `per_page`. Authenticated users opening either form go to `/workspace/`, where the layout renders the sidebar and account menu. `/workspace` redirects to `/workspace/` and preserves query strings. Unknown Workspace pages return `404`.
+Landing's sign-in and sign-up links open `/workspace/sign-in` and `/workspace/sign-up` as separate documents. Workspace uses React Router with the basename `/workspace`. The home page and `/workspace/projects` require an authenticated session. The Projects URL accepts `page` and `per_page`. Authenticated users opening either form go to `/workspace/`, where the layout renders the sidebar and account menu. `/workspace` redirects to `/workspace/` and preserves query strings. Caddy and Vite serve the Workspace HTML entry for page URLs under `/workspace/`. React Router shows `Page not found` for unmatched routes in an authenticated session.
 
 Demo uses React Router with the basename `/demo`. Its authentication screens are at `/demo/sign-in` and `/demo/sign-up`, and the Demo sign-in flow opens `/demo/projects/atlas/structure`. Legacy URLs remain mapped to Demo.
 
