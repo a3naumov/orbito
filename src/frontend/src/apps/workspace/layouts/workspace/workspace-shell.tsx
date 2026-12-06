@@ -6,10 +6,7 @@ import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/
 import { Sidebar } from './sidebar';
 import './styles.css';
 
-export function WorkspaceShell({
-    projectsHref,
-    children,
-}: PropsWithChildren<{ projectsHref: string }>) {
+export function WorkspaceShell({ children }: PropsWithChildren) {
     const user = useCurrentUser();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [signOutState, setSignOutState] = useState<'idle' | 'pending' | 'failed'>('idle');
@@ -26,7 +23,6 @@ export function WorkspaceShell({
     }
 
     const sidebarProps = {
-        projectsHref,
         email: user?.email,
         signingOut: signOutState === 'pending',
         signOutFailed: signOutState === 'failed',

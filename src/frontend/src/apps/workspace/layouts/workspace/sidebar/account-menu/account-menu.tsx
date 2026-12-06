@@ -1,4 +1,4 @@
-import { ChevronRight, LoaderCircle, LogOut } from 'lucide-react';
+import { ChevronRight, LoaderCircle } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -8,6 +8,7 @@ import {
     DropdownMenuTrigger,
     PersonAvatar,
 } from '@/shared/ui';
+import { accountMenuItems } from './account-menu-items';
 import './styles.css';
 
 interface AccountMenuProps {
@@ -18,6 +19,8 @@ interface AccountMenuProps {
 }
 
 export function AccountMenu({ email, signingOut, signOutFailed, onSignOut }: AccountMenuProps) {
+    const actions = { 'sign-out': { pending: signingOut, run: onSignOut } };
+
     return (
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
@@ -37,21 +40,31 @@ export function AccountMenu({ email, signingOut, signOutFailed, onSignOut }: Acc
                     <strong>{email}</strong>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                    disabled={signingOut}
-                    aria-busy={signingOut}
-                    onSelect={(event) => {
-                        event.preventDefault();
-                        onSignOut();
-                    }}
-                >
-                    {signingOut ? (
-                        <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
-                    ) : (
-                        <LogOut aria-hidden="true" />
-                    )}
-                    {signingOut ? 'Signing out…' : 'Sign out'}
-                </DropdownMenuItem>
+                {accountMenuItems.map(({ id, label, pendingLabel, icon: Icon }) => {
+                    const { pending, run } = actions[id];
+
+                    return (
+                        <DropdownMenuItem
+                            key={id}
+                            disabled={pending}
+                            aria-busy={pending}
+                            onSelect={(event) => {
+                                event.preventDefault();
+                                run();
+                            }}
+                        >
+                            {pending ? (
+                                <LoaderCircle
+                                    className="motion-safe:animate-spin"
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <Icon aria-hidden="true" />
+                            )}
+                            {pending ? pendingLabel : label}
+                        </DropdownMenuItem>
+                    );
+                })}
                 {signOutFailed && (
                     <p className="workspace-account-error" role="alert">
                         We could not sign you out. Try again.

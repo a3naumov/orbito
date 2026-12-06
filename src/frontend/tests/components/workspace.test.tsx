@@ -11,7 +11,7 @@ import { AuthPage } from '@/apps/workspace/modules/auth/components';
 afterEach(cleanup);
 
 describe('Workspace components', () => {
-    it('renders the sidebar brand and cached email alongside the empty main area', () => {
+    it('renders the sidebar brand, current navigation item, and cached email', () => {
         const queryClient = new QueryClient();
         queryClient.setQueryData(['auth', 'current-user'], {
             id: 'user-id',
@@ -19,8 +19,8 @@ describe('Workspace components', () => {
         });
         render(
             <QueryClientProvider client={queryClient}>
-                <MemoryRouter basename="/workspace/" initialEntries={['/workspace/']}>
-                    <WorkspaceShell projectsHref="/projects" />
+                <MemoryRouter basename="/workspace/" initialEntries={['/workspace/projects']}>
+                    <WorkspaceShell />
                 </MemoryRouter>
             </QueryClientProvider>,
         );
@@ -28,9 +28,9 @@ describe('Workspace components', () => {
         expect(sidebar.getByRole('link', { name: 'Orbito home' }).getAttribute('href')).toBe(
             '/workspace/',
         );
-        expect(sidebar.getByRole('link', { name: 'Projects' }).getAttribute('href')).toBe(
-            '/workspace/projects',
-        );
+        const projects = sidebar.getByRole('link', { name: 'Projects' });
+        expect(projects.getAttribute('href')).toBe('/workspace/projects');
+        expect(projects.getAttribute('aria-current')).toBe('page');
         expect(sidebar.getByRole('button', { name: 'user@example.com' })).toBeTruthy();
         expect(screen.getByRole('main').childElementCount).toBe(0);
     });

@@ -12,7 +12,7 @@ const signUpPath = '/sign-up';
 const recoveryLinks = { projectsHref: projectsPath, signInHref: signInPath };
 
 function renderWorkspace(content: ReactNode) {
-    return <WorkspaceShell projectsHref={projectsPath}>{content}</WorkspaceShell>;
+    return <WorkspaceShell>{content}</WorkspaceShell>;
 }
 
 function renderProjectsError(error: unknown, retry: () => void, retrying: boolean) {
