@@ -6,9 +6,9 @@ import { authApi, isUnauthorized } from '../../api';
 import type { Credentials } from '../../contracts';
 import { currentUserQuery } from '../../queries';
 
-interface SessionState {
-    status: 'checking' | 'guest' | 'authenticated' | 'unavailable';
-}
+type SessionState =
+    | { status: 'checking' | 'guest' | 'authenticated' | 'expired' }
+    | { status: 'unavailable'; error: unknown };
 
 async function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
     const locks = globalThis.navigator?.locks;
@@ -47,9 +47,14 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
         queryClient.clear();
     }
 
-    function loseSession(error: unknown) {
+    function loseSession(error: unknown, wasAuthenticated = false) {
         clearSession();
-        store.setState({ status: isUnauthorized(error) ? 'guest' : 'unavailable' });
+        store.setState(
+            isUnauthorized(error)
+                ? { status: wasAuthenticated ? 'expired' : 'guest' }
+                : { status: 'unavailable', error },
+            true,
+        );
     }
 
     function restore() {
@@ -59,18 +64,18 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
 
         const { status } = store.getState();
 
-        if (status === 'guest' || status === 'authenticated') {
+        if (status !== 'checking' && status !== 'unavailable') {
             return Promise.resolve();
         }
 
         restoration = Promise.resolve()
             .then(async () => {
-                store.setState({ status: 'checking' });
+                store.setState({ status: 'checking' }, true);
 
                 try {
                     await refreshToken();
                     await queryClient.fetchQuery(userQuery);
-                    store.setState({ status: 'authenticated' });
+                    store.setState({ status: 'authenticated' }, true);
                 } catch (error) {
                     loseSession(error);
                 }
@@ -87,7 +92,7 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
         const revision = ++sessionRevision;
 
         if (store.getState().status === 'authenticated') {
-            store.setState({ status: 'checking' });
+            store.setState({ status: 'checking' }, true);
         }
 
         queryClient.clear();
@@ -96,7 +101,7 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
             await queryClient.fetchQuery(userQuery);
 
             if (revision === sessionRevision) {
-                store.setState({ status: 'authenticated' });
+                store.setState({ status: 'authenticated' }, true);
             }
         } catch (error) {
             if (revision === sessionRevision) {
@@ -115,7 +120,9 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
             return signOutRequest;
         }
 
-        if (store.getState().status !== 'authenticated') {
+        const { status } = store.getState();
+
+        if (status !== 'authenticated' && status !== 'unavailable') {
             return Promise.resolve();
         }
 
@@ -126,7 +133,7 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
                 await withRefreshCookieLock(async () => {
                     await api.logout();
                     clearSession();
-                    store.setState({ status: 'guest' });
+                    store.setState({ status: 'guest' }, true);
                 });
             })
             .finally(() => {
@@ -134,6 +141,12 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
             });
 
         return signOutRequest;
+    }
+
+    function acknowledgeExpiration() {
+        if (store.getState().status === 'expired') {
+            store.setState({ status: 'guest' }, true);
+        }
     }
 
     return {
@@ -145,12 +158,13 @@ export function createAuthSession(api: typeof authApi, queryClient: QueryClient)
         restore,
         signIn,
         signOut,
+        acknowledgeExpiration,
         apiAuthorization: {
             getAccessToken: () => accessToken,
             refreshAccessToken: refreshToken,
             onAuthorizationFailure: (error) => {
                 if (!signOutRequest && store.getState().status === 'authenticated') {
-                    loseSession(error);
+                    loseSession(error, true);
                 }
             },
         } satisfies ApiAuthorization,

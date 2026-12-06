@@ -1,13 +1,13 @@
-import { Link } from 'react-router';
-import { Button } from '@/shared/ui';
+import { WorkspaceErrorScreen } from '@/apps/workspace/shared/error-screen';
 
-export function NotFoundPage() {
+export function NotFoundPage({
+    projectsHref,
+    signInHref,
+}: {
+    projectsHref: string;
+    signInHref: string;
+}) {
     return (
-        <section className="grid justify-items-start gap-4">
-            <h1 className="text-2xl font-semibold">Page not found</h1>
-            <Button asChild variant="outline">
-                <Link to="/">Back to Workspace</Link>
-            </Button>
-        </section>
+        <WorkspaceErrorScreen status={404} projectsHref={projectsHref} signInHref={signInHref} />
     );
 }

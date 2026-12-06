@@ -7,6 +7,7 @@ for (const [path, readySelector] of [
     ['/', '.marketing-page'],
     ['/workspace/', '.workspace-shell'],
     ['/workspace/projects', '.workspace-projects .table-pagination'],
+    ['/workspace/unknown', '.workspace-error'],
     ['/workspace/sign-in', '.auth-form'],
     ['/workspace/sign-up', '.auth-form'],
 ] as const) {
@@ -16,7 +17,9 @@ for (const [path, readySelector] of [
         }, testInfo) => {
             await mockWorkspaceSession(
                 page,
-                path === '/workspace/' || path === '/workspace/projects',
+                path === '/workspace/' ||
+                    path === '/workspace/projects' ||
+                    path === '/workspace/unknown',
             );
 
             if (path === '/workspace/projects') {

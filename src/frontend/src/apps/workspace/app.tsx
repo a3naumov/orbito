@@ -1,12 +1,35 @@
 import { Suspense } from 'react';
+import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppLoading, WorkspaceShell } from './layouts';
-import { authSession, SessionStatus, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
+import { authSession, SignInPage, SignUpPage, useAuthSession } from './modules/auth';
 import { HomePage, NotFoundPage } from './modules/home';
 import { ProjectsPage, projectsPath } from './modules/projects';
+import { getErrorStatus, WorkspaceErrorScreen } from './shared/error-screen';
 
 const signInPath = '/sign-in';
 const signUpPath = '/sign-up';
+const recoveryLinks = { projectsHref: projectsPath, signInHref: signInPath };
+
+function renderWorkspace(content: ReactNode) {
+    return <WorkspaceShell projectsHref={projectsPath}>{content}</WorkspaceShell>;
+}
+
+function renderProjectsError(error: unknown, retry: () => void, retrying: boolean) {
+    return (
+        <WorkspaceErrorScreen
+            {...recoveryLinks}
+            status={getErrorStatus(error)}
+            onRetry={retry}
+            retrying={retrying}
+            onSwitchAccount={authSession.signOut}
+        />
+    );
+}
+
+function retrySession() {
+    void authSession.restore();
+}
 
 export default function App() {
     const session = useAuthSession();
@@ -15,47 +38,60 @@ export default function App() {
         return <AppLoading />;
     }
 
-    if (session.status === 'unavailable') {
-        return (
-            <SessionStatus
-                onRetry={() => {
-                    void authSession.restore();
-                }}
-            />
-        );
-    }
-
     const signedIn = session.status === 'authenticated';
+    const sessionStatus =
+        session.status === 'unavailable'
+            ? getErrorStatus(session.error)
+            : session.status === 'expired'
+              ? 401
+              : undefined;
 
     return (
         <BrowserRouter basename="/workspace/">
-            <Suspense fallback={<AppLoading />}>
-                <Routes>
-                    <Route
-                        element={
-                            signedIn ? (
-                                <WorkspaceShell projectsHref={projectsPath} />
-                            ) : (
-                                <Navigate to={signInPath} replace />
-                            )
-                        }
-                    >
-                        <Route index element={<HomePage />} />
-                        <Route path={projectsPath} element={<ProjectsPage />} />
-                        <Route path="*" element={<NotFoundPage />} />
-                    </Route>
-                    <Route element={signedIn ? <Navigate to="/" replace /> : <Outlet />}>
+            {sessionStatus !== undefined ? (
+                <WorkspaceErrorScreen
+                    {...recoveryLinks}
+                    status={sessionStatus}
+                    onRetry={retrySession}
+                    onNavigate={
+                        session.status === 'expired'
+                            ? authSession.acknowledgeExpiration
+                            : retrySession
+                    }
+                    onSignIn={authSession.acknowledgeExpiration}
+                    onSwitchAccount={authSession.signOut}
+                />
+            ) : (
+                <Suspense fallback={<AppLoading />}>
+                    <Routes>
                         <Route
-                            path={signInPath}
-                            element={<SignInPage homeHref="/" alternateHref={signUpPath} />}
-                        />
-                        <Route
-                            path={signUpPath}
-                            element={<SignUpPage homeHref="/" alternateHref={signInPath} />}
-                        />
-                    </Route>
-                </Routes>
-            </Suspense>
+                            element={signedIn ? <Outlet /> : <Navigate to={signInPath} replace />}
+                        >
+                            <Route index element={renderWorkspace(<HomePage />)} />
+                            <Route
+                                path={projectsPath}
+                                element={
+                                    <ProjectsPage
+                                        renderWorkspace={renderWorkspace}
+                                        renderError={renderProjectsError}
+                                    />
+                                }
+                            />
+                            <Route path="*" element={<NotFoundPage {...recoveryLinks} />} />
+                        </Route>
+                        <Route element={signedIn ? <Navigate to="/" replace /> : <Outlet />}>
+                            <Route
+                                path={signInPath}
+                                element={<SignInPage homeHref="/" alternateHref={signUpPath} />}
+                            />
+                            <Route
+                                path={signUpPath}
+                                element={<SignUpPage homeHref="/" alternateHref={signInPath} />}
+                            />
+                        </Route>
+                    </Routes>
+                </Suspense>
+            )}
         </BrowserRouter>
     );
 }

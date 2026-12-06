@@ -8,5 +8,6 @@ export function projectsQuery(params: PaginationParams) {
         queryFn: ({ signal }) => listProjects(params, signal),
         placeholderData: keepPreviousData,
         retry: false,
+        networkMode: 'always',
     });
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockWorkspaceProjects } from '../workspace-projects';
+import { mockWorkspaceProjectFailure, mockWorkspaceProjects } from '../workspace-projects';
 import { holdWorkspaceRequest, mockWorkspaceSession } from '../workspace-session';
 
 test('Projects redirects guests before requesting the list', async ({ page }) => {
@@ -101,7 +101,7 @@ test('Projects can retry a failed request and show the empty list', async ({ pag
     );
     await page.goto('/workspace/projects');
 
-    await expect(page.getByRole('alert')).toHaveText('We could not load your projects.');
+    await expect(page.getByRole('heading', { name: 'Service unavailable' })).toBeVisible();
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByText('No projects yet.')).toBeVisible();
     await expect(page.getByText('0 projects', { exact: true })).toBeVisible();
@@ -110,3 +110,44 @@ test('Projects can retry a failed request and show the empty list', async ({ pag
     await expect(pager.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     await expect(pager.getByRole('button', { name: 'Next page' })).toBeDisabled();
 });
+
+test('Projects prompts the user to sign in after the protected request rejects the refreshed session', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    await mockWorkspaceProjectFailure(page, 401);
+    await page.goto('/workspace/projects');
+
+    await expect(page.getByRole('heading', { name: 'Your session expired' })).toBeVisible();
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL('/workspace/sign-in');
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});
+
+test('Projects lets a user with restricted access sign in with another account', async ({
+    page,
+}) => {
+    await mockWorkspaceSession(page, true);
+    await mockWorkspaceProjectFailure(page, 403);
+    await page.goto('/workspace/projects');
+
+    await expect(page.getByRole('heading', { name: 'Access restricted' })).toBeVisible();
+    await expect(page.getByRole('complementary')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Sign in with another account' }).click();
+    await expect(page).toHaveURL('/workspace/sign-in');
+});
+
+for (const [failure, title] of [
+    [429, 'Too many requests'],
+    [500, 'Something went wrong'],
+    ['offline', 'You’re offline'],
+] as const) {
+    test(`Projects renders the recovery screen for ${failure}`, async ({ page }) => {
+        await mockWorkspaceSession(page, true);
+        await mockWorkspaceProjectFailure(page, failure);
+        await page.goto('/workspace/projects');
+
+        await expect(page.getByRole('heading', { name: title })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+    });
+}

@@ -72,7 +72,11 @@ test('direct Workspace URLs use the router fallback and missing files return 404
 
     await page.goto('/workspace/projects/unknown/settings');
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-    await page.getByRole('link', { name: 'Back to Workspace' }).click();
+    await expect(page.getByRole('link', { name: 'Go to projects' })).toHaveAttribute(
+        'href',
+        '/workspace/projects',
+    );
+    await page.getByRole('button', { name: 'Go back' }).click();
     await expect(page).toHaveURL('/workspace/');
 });
 
@@ -359,9 +363,7 @@ test('keeps protected content hidden during a refresh outage and allows retry', 
         times: 1,
     });
     await page.goto('/workspace/');
-    await expect(page.getByRole('alert')).toHaveText(
-        'We could not check your session. Try again to continue.',
-    );
+    await expect(page.getByRole('heading', { name: 'Service unavailable' })).toBeVisible();
     await expect(page.locator('.workspace-shell')).toHaveCount(0);
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.locator('.workspace-shell')).toBeVisible();

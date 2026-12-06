@@ -2,8 +2,18 @@ import type { Page } from '@playwright/test';
 
 const names = ['Atlas', 'Beacon', 'Studio', 'Customer research', 'Product launches'];
 
+const projectsUrl = /\/api\/projects(?:\?|$)/;
+
+export async function mockWorkspaceProjectFailure(page: Page, failure: number | 'offline') {
+    await page.route(projectsUrl, (route) =>
+        failure === 'offline'
+            ? route.abort('internetdisconnected')
+            : route.fulfill({ status: failure, json: {} }),
+    );
+}
+
 export async function mockWorkspaceProjects(page: Page, total = 47) {
-    await page.route(/\/api\/projects(?:\?|$)/, async (route) => {
+    await page.route(projectsUrl, async (route) => {
         const url = new URL(route.request().url());
         const pageNumber = Number(url.searchParams.get('page') ?? 1);
         const pageSize = Number(url.searchParams.get('per_page') ?? 20);

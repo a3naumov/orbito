@@ -1,7 +1,7 @@
 import { Box, LoaderCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { TablePagination } from '@/shared/pagination';
 import {
-    Button,
     IconTile,
     Table,
     TableBody,
@@ -15,12 +15,27 @@ import './styles.css';
 
 const pageSizes = [10, 20, 25, 50, 100];
 
-export function ProjectsPage() {
+interface ProjectsPageProps {
+    renderWorkspace: (content: ReactNode) => ReactNode;
+    renderError: (error: unknown, retry: () => void, retrying: boolean) => ReactNode;
+}
+
+export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps) {
     const { query, setPage, setPageSize, outOfRange } = useProjects();
     const { data } = query;
-    const loading = !query.isError && (query.isPending || query.isPlaceholderData || outOfRange);
+    const loading = query.isPending || query.isPlaceholderData || outOfRange;
 
-    return (
+    if (query.isError) {
+        return renderError(
+            query.error,
+            () => {
+                void query.refetch();
+            },
+            query.isFetching,
+        );
+    }
+
+    return renderWorkspace(
         <section className="workspace-projects" aria-labelledby="projects-title">
             <header className="workspace-projects-heading">
                 <h1 id="projects-title">All projects</h1>
@@ -32,20 +47,7 @@ export function ProjectsPage() {
                 )}
             </header>
             <div className="workspace-projects-panel" aria-busy={loading}>
-                {query.isError ? (
-                    <div className="workspace-projects-state">
-                        <p role="alert">We could not load your projects.</p>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
-                                void query.refetch();
-                            }}
-                        >
-                            Try again
-                        </Button>
-                    </div>
-                ) : data && !outOfRange ? (
+                {data && !outOfRange && (
                     <>
                         <Table aria-label="Projects">
                             <TableHeader>
@@ -82,8 +84,8 @@ export function ProjectsPage() {
                             onPageSizeChange={setPageSize}
                         />
                     </>
-                ) : null}
+                )}
             </div>
-        </section>
+        </section>,
     );
 }

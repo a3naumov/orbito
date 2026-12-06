@@ -96,13 +96,14 @@ describe('Workspace session', () => {
         const api = mockApi();
         const { queryClient, session } = mockSession(api);
         await session.signIn({ email: user.email, password: 'example-password' });
-        api.getUser.mockRejectedValueOnce(apiError(503));
+        const error = apiError(503);
+        api.getUser.mockRejectedValueOnce(error);
 
         await expect(
             session.signIn({ email: 'another@example.com', password: 'example-password' }),
         ).rejects.toThrow('Unsuccessful request');
 
-        expect(session.store.getState()).toEqual({ status: 'unavailable' });
+        expect(session.store.getState()).toEqual({ status: 'unavailable', error });
         expect(session.apiAuthorization.getAccessToken()).toBeUndefined();
         expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toBeUndefined();
     });
@@ -240,8 +241,12 @@ describe('Shared API authorization', () => {
         await expect(apiClient.get('/tasks', { adapter })).rejects.toThrow('Unauthorized request');
         expect(api.refresh).toHaveBeenCalledTimes(1);
         expect(adapter).toHaveBeenCalledTimes(2);
-        expect(session.store.getState()).toEqual({ status: 'guest' });
+        expect(session.store.getState()).toEqual({ status: 'expired' });
         expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toBeUndefined();
+        await session.restore();
+        expect(api.refresh).toHaveBeenCalledTimes(1);
+        session.acknowledgeExpiration();
+        expect(session.store.getState()).toEqual({ status: 'guest' });
     });
 
     it('keeps public requests outside the Bearer and refresh flow', async () => {

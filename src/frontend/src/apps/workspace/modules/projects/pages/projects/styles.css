@@ -53,9 +53,6 @@
     color: var(--muted-foreground);
     font-size: 13px;
 }
-.workspace-projects-state button {
-    margin-top: 10px;
-}
 
 @media (max-width: 640px) {
     .workspace-projects-heading h1 {

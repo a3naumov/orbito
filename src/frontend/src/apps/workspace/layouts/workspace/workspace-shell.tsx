@@ -1,12 +1,15 @@
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import type { PropsWithChildren } from 'react';
 import { authSession, useCurrentUser } from '@/apps/workspace/modules/auth';
 import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui';
 import { Sidebar } from './sidebar';
 import './styles.css';
 
-export function WorkspaceShell({ projectsHref }: { projectsHref: string }) {
+export function WorkspaceShell({
+    projectsHref,
+    children,
+}: PropsWithChildren<{ projectsHref: string }>) {
     const user = useCurrentUser();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [signOutState, setSignOutState] = useState<'idle' | 'pending' | 'failed'>('idle');
@@ -59,7 +62,7 @@ export function WorkspaceShell({ projectsHref }: { projectsHref: string }) {
                 </Sheet>
             </header>
             <main id="workspace-content" className="workspace-content">
-                <Outlet />
+                {children}
             </main>
         </div>
     );
