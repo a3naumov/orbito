@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\User\Application\User\UseCase\GetCurrentUser;
 
 use Orbito\Core\User\Application\User\Contract\UserState;
-use Orbito\Core\User\Application\User\Exception\InvalidUserIdentifier;
+use Orbito\Core\User\Application\User\Exception\CurrentUserIdentityLookupFailed;
 use Orbito\Core\User\Application\User\Exception\UserIdentificationRequired;
 use Orbito\Core\User\Application\User\UseCase\GetUser\GetUserHandler;
 use Orbito\Core\User\Application\User\UseCase\GetUser\GetUserQuery;
@@ -23,7 +23,7 @@ final readonly class GetCurrentUserHandler
 
     /**
      * @throws InvalidStoredUser
-     * @throws InvalidUserIdentifier
+     * @throws CurrentUserIdentityLookupFailed
      * @throws UserIdentificationRequired
      * @throws UserNotFound
      */

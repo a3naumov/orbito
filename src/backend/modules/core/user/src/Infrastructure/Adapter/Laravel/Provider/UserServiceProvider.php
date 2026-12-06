@@ -10,6 +10,7 @@ use Orbito\Core\User\Application\User\Contract\CompromisedPasswordChecker;
 use Orbito\Core\User\Application\User\Contract\PasswordHasher;
 use Orbito\Core\User\Application\User\Contract\UserState;
 use Orbito\Core\User\Application\User\Password\Rule\NotCompromisedPassword;
+use Orbito\Core\User\Application\User\State\UnavailableUserState;
 use Orbito\Core\User\Domain\User\Password\PasswordPolicy;
 use Orbito\Core\User\Domain\User\Password\Rule\ContainsMixedCase;
 use Orbito\Core\User\Domain\User\Password\Rule\ContainsNumber;
@@ -21,14 +22,12 @@ use Orbito\Core\User\Infrastructure\User\Adapter\HaveIBeenPwned\HaveIBeenPwnedPa
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\DuplicateUserEmailMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\InvalidPasswordMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\InvalidUserEmailMapper;
-use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\InvalidUserIdentifierMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\UserIdentificationRequiredMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Exception\Mapper\UserNotFoundMapper;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Hashing\BcryptPasswordCompatibility;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Hashing\LaravelPasswordHasher;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Password\PasswordRulesBuilder;
 use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Repository\EloquentUserRepository;
-use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\State\RequestUserState;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
@@ -43,8 +42,8 @@ final class UserServiceProvider extends ModuleServiceProvider
 
     protected ?array $configs = ['config/user.php'];
 
-    protected array $scopedBindings = [
-        UserState::class => RequestUserState::class,
+    protected array $fallbackBindings = [
+        UserState::class => UnavailableUserState::class,
     ];
 
     /**
@@ -54,7 +53,6 @@ final class UserServiceProvider extends ModuleServiceProvider
         DuplicateUserEmailMapper::class,
         InvalidPasswordMapper::class,
         InvalidUserEmailMapper::class,
-        InvalidUserIdentifierMapper::class,
         UserIdentificationRequiredMapper::class,
         UserNotFoundMapper::class,
     ];
