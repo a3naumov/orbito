@@ -4,11 +4,11 @@ import type { AxiosAdapter } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readAuthErrors } from '@/apps/workspace/modules/auth/api';
 import { signInSchema } from '@/apps/workspace/modules/auth/components/auth-page/credentials-schema';
-import { currentUserQuery } from '@/apps/workspace/modules/auth/queries';
+import { currentUserQuery } from '@/apps/workspace/shared/current-user';
 import { createAuthSession } from '@/apps/workspace/modules/auth/session/store';
 import { apiClient, configureApiAuthorization, publicApiClient } from '@/shared/api';
 
-const user = { id: '1234', email: 'example@example.com' };
+const user = { id: '1234', email: 'example@example.com', first_name: 'Example', last_name: 'User' };
 
 function apiError(status: number, data?: unknown) {
     return Object.assign(new Error('Unsuccessful request'), {
@@ -63,7 +63,7 @@ describe('Workspace session', () => {
         expect(api.refresh).toHaveBeenCalledTimes(1);
         expect(api.getUser).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
         expect(session.store.getState()).toEqual({ status: 'authenticated' });
-        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(user);
+        expect(queryClient.getQueryData(currentUserQuery(api.getUser).queryKey)).toEqual(user);
     });
 
     it('marks a rejected refresh as guest and does not retry it', async () => {
@@ -79,8 +79,8 @@ describe('Workspace session', () => {
     it('clears the previous account cache and verifies the new user on sign-in', async () => {
         const api = mockApi();
         const { queryClient, session } = mockSession(api);
-        const nextUser = { id: '5678', email: 'another@example.com' };
-        const userKey = currentUserQuery(api).queryKey;
+        const nextUser = { ...user, id: '5678', email: 'another@example.com' };
+        const userKey = currentUserQuery(api.getUser).queryKey;
         await session.signIn({ email: user.email, password: 'example-password' });
         queryClient.setQueryData(['projects'], [{ id: 'previous-account-project' }]);
 
@@ -105,13 +105,13 @@ describe('Workspace session', () => {
 
         expect(session.store.getState()).toEqual({ status: 'unavailable', error });
         expect(session.apiAuthorization.getAccessToken()).toBeUndefined();
-        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toBeUndefined();
+        expect(queryClient.getQueryData(currentUserQuery(api.getUser).queryKey)).toBeUndefined();
     });
 
     it('keeps the new session when its sign-in supersedes a pending user request', async () => {
         const api = mockApi();
         const { queryClient, session } = mockSession(api);
-        const nextUser = { id: '5678', email: 'another@example.com' };
+        const nextUser = { ...user, id: '5678', email: 'another@example.com' };
         api.login.mockResolvedValueOnce('first-token').mockResolvedValueOnce('second-token');
         api.getUser
             .mockImplementationOnce(
@@ -135,7 +135,7 @@ describe('Workspace session', () => {
 
         expect(session.store.getState()).toEqual({ status: 'authenticated' });
         expect(session.apiAuthorization.getAccessToken()).toBe('second-token');
-        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(nextUser);
+        expect(queryClient.getQueryData(currentUserQuery(api.getUser).queryKey)).toEqual(nextUser);
     });
 
     it('shares sign-out across repeated calls and clears all session data on success', async () => {
@@ -165,7 +165,7 @@ describe('Workspace session', () => {
         await expect(session.signOut()).rejects.toThrow('Unsuccessful request');
         expect(session.store.getState()).toEqual({ status: 'authenticated' });
         expect(session.apiAuthorization.getAccessToken()).toBe('initial-token');
-        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toEqual(user);
+        expect(queryClient.getQueryData(currentUserQuery(api.getUser).queryKey)).toEqual(user);
 
         await session.signOut();
         expect(api.logout).toHaveBeenCalledTimes(2);
@@ -242,7 +242,7 @@ describe('Shared API authorization', () => {
         expect(api.refresh).toHaveBeenCalledTimes(1);
         expect(adapter).toHaveBeenCalledTimes(2);
         expect(session.store.getState()).toEqual({ status: 'expired' });
-        expect(queryClient.getQueryData(currentUserQuery(api).queryKey)).toBeUndefined();
+        expect(queryClient.getQueryData(currentUserQuery(api.getUser).queryKey)).toBeUndefined();
         await session.restore();
         expect(api.refresh).toHaveBeenCalledTimes(1);
         session.acknowledgeExpiration();

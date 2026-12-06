@@ -24,6 +24,7 @@ const sharedDependencies = new Map([
     ['src/shared/ui', new Set(['src/shared/lib'])],
     ['src/shared/pagination', new Set(['src/shared/ui'])],
     ['src/apps/workspace/shared/error-screen', new Set(['src/shared/ui'])],
+    ['src/apps/workspace/shared/current-user', new Set(['src/shared/api'])],
     ['src/apps/demo/shared/workspace-ui', new Set(['src/shared/ui'])],
 ]);
 

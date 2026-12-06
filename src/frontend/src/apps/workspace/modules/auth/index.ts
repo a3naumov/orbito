@@ -8,7 +8,7 @@ export { SignInPage, SignUpPage } from './pages';
 // Hooks
 // =============================================================================
 
-export { useAuthSession, useCurrentUser } from './session';
+export { useAuthSession } from './session';
 
 // =============================================================================
 // Runtime

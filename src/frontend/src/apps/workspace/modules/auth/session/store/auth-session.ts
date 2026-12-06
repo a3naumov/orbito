@@ -1,10 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createStore } from 'zustand/vanilla';
+import { currentUserQuery } from '@/apps/workspace/shared/current-user';
 import { workspaceQueryClient } from '@/apps/workspace/shared/query';
 import type { ApiAuthorization } from '@/shared/api';
 import { authApi, isUnauthorized } from '../../api';
 import type { Credentials } from '../../contracts';
-import { currentUserQuery } from '../../queries';
 
 type SessionState =
     | { status: 'checking' | 'guest' | 'authenticated' | 'expired' }
@@ -18,7 +18,7 @@ async function withRefreshCookieLock<T>(request: () => Promise<T>): Promise<T> {
 
 export function createAuthSession(api: typeof authApi, queryClient: QueryClient) {
     const store = createStore<SessionState>(() => ({ status: 'checking' }));
-    const userQuery = currentUserQuery(api);
+    const userQuery = currentUserQuery(api.getUser);
     let accessToken: string | undefined;
     let refresh: Promise<string> | undefined;
     let restoration: Promise<void> | undefined;

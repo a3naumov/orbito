@@ -1,2 +1,2 @@
-export { useAuthSession, useCurrentUser } from './hooks';
+export { useAuthSession } from './hooks';
 export { authSession } from './store';

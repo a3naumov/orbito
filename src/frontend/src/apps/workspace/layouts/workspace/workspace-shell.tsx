@@ -1,7 +1,8 @@
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import type { PropsWithChildren } from 'react';
-import { authSession, useCurrentUser } from '@/apps/workspace/modules/auth';
+import { authSession } from '@/apps/workspace/modules/auth';
+import { useCurrentUser } from '@/apps/workspace/shared/current-user';
 import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui';
 import { Sidebar } from './sidebar';
 import './styles.css';

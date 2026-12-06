@@ -1,6 +1,9 @@
 import type { Page, Route } from '@playwright/test';
+import { z } from 'zod';
+import type { CurrentUser } from '@/apps/workspace/shared/current-user';
 
-const user = { id: '01992380-54a3-7b10-ab3b-a27be1054cf4', email: 'example@example.com' };
+const userIdentity = { id: '01992380-54a3-7b10-ab3b-a27be1054cf4', email: 'example@example.com' };
+const profileNames = z.object({ first_name: z.string(), last_name: z.string() });
 const refreshCookie = 'jwt_refresh';
 
 export async function holdWorkspaceRequest(page: Page, path: string) {
@@ -20,9 +23,17 @@ export async function holdWorkspaceRequest(page: Page, path: string) {
     return () => release?.();
 }
 
-export async function mockWorkspaceSession(page: Page, authenticated = false) {
+export async function mockWorkspaceSession(
+    page: Page,
+    authenticated = false,
+    names: Pick<CurrentUser, 'first_name' | 'last_name'> = {
+        first_name: 'Example',
+        last_name: 'User',
+    },
+) {
     let session = 0;
     let token: string | undefined;
+    let user = { ...userIdentity, ...names };
 
     async function issueTokens(route: Route) {
         session++;
@@ -66,6 +77,11 @@ export async function mockWorkspaceSession(page: Page, authenticated = false) {
         const authorization = await route.request().headerValue('authorization');
 
         if (token && authorization === `Bearer ${token}`) {
+            if (route.request().method() === 'PATCH') {
+                const updatedNames = profileNames.parse(route.request().postDataJSON());
+                user = { ...user, ...updatedNames };
+            }
+
             await route.fulfill({ json: { data: user } });
         } else {
             await route.fulfill({ status: 401, json: { error: { code: 'unauthenticated' } } });

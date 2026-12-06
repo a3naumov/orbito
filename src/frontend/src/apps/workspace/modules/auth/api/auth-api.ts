@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { z } from 'zod';
-import { apiClient, publicApiClient } from '@/shared/api';
+import { getCurrentUser } from '@/apps/workspace/shared/current-user';
+import { publicApiClient } from '@/shared/api';
 import type { Credentials } from '../contracts';
 
 const tokenResponse = z.object({
@@ -8,12 +9,7 @@ const tokenResponse = z.object({
     token_type: z.literal('Bearer'),
 });
 
-const userResponse = z.object({
-    data: z.object({ id: z.string().min(1), email: z.string().min(1) }),
-});
-
 type TokenResponse = z.input<typeof tokenResponse>;
-type UserResponse = z.input<typeof userResponse>;
 
 export const authApi = {
     async register(credentials: Credentials) {
@@ -36,11 +32,7 @@ export const authApi = {
         await publicApiClient.post('/auth/logout');
     },
 
-    async getUser(signal: AbortSignal) {
-        const { data } = await apiClient.get<UserResponse>('/users/me', { signal });
-
-        return userResponse.parse(data).data;
-    },
+    getUser: getCurrentUser,
 };
 
 export function isUnauthorized(error: unknown) {
