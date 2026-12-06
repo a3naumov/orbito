@@ -9,9 +9,9 @@ use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Orbito\Core\Project\Application\User\Contract\ProjectUserValidator;
-use Orbito\Core\Project\Application\User\Validator\UnavailableProjectUserValidator;
+use Orbito\Core\Project\Application\User\Contract\UserState;
+use Orbito\Core\Project\Application\User\State\UnavailableUserState;
+use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 final class ProjectControllerTest extends TestCase
 {
@@ -26,6 +26,7 @@ final class ProjectControllerTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware(Authenticate::class);
+        $this->mock(UserState::class)->shouldReceive('userId')->andReturn(Uuid::fromString(value: self::USER_ID));
     }
 
     public function testCreatesAndReadsProject(): void
@@ -33,12 +34,7 @@ final class ProjectControllerTest extends TestCase
         $timestamp = '2026-01-01 10:00:00';
         $this->travelTo(new DateTimeImmutable($timestamp.' UTC'));
 
-        DB::table('users')->insert([
-            'id' => self::USER_ID,
-            'email' => 'alice@example.com',
-            'password' => Hash::make('fixture password', ['rounds' => 4]),
-        ]);
-        $response = $this->postJson(self::ENDPOINT, ['name' => '  New project  '], ['X-User-Id' => self::USER_ID]);
+        $response = $this->postJson(self::ENDPOINT, ['name' => '  New project  ']);
         $response->assertCreated();
 
         $id = $response->json('data.id');
@@ -185,13 +181,13 @@ final class ProjectControllerTest extends TestCase
             ->assertExactJson(['error' => ['code' => 'project_not_found', 'message' => 'Project not found.']]);
     }
 
-    public function testRejectsCreationWithoutUserIntegration(): void
+    public function testRejectsCreationWithoutAnAuthenticatedUser(): void
     {
-        $this->app->bind(ProjectUserValidator::class, UnavailableProjectUserValidator::class);
+        $this->app->bind(UserState::class, UnavailableUserState::class);
 
-        $this->postJson(self::ENDPOINT, ['name' => 'Project'], ['X-User-Id' => self::USER_ID])
-            ->assertUnprocessable()
-            ->assertJsonPath('error.details.user_id.0', 'User assignment is unavailable. Install the orbito/integration-project Composer package.');
+        $this->postJson(self::ENDPOINT, ['name' => 'Project'])
+            ->assertUnauthorized()
+            ->assertJsonPath('error.code', 'unauthenticated');
         $this->assertDatabaseCount('projects', 0);
     }
 

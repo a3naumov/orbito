@@ -37,7 +37,7 @@
 
 | Module | Version | When to use |
 | --- | --- | --- |
-| [orbito/integration-auth](modules/integration/auth/README.md) | 0.1.0 | Resolve active user identities and verify credentials for Auth. |
-| [orbito/integration-project](modules/integration/project/README.md) | 0.1.0 | Look up active projects and assign projects to active users. |
+| [orbito/integration-auth](modules/integration/auth/README.md) | 0.1.0 | Verify credentials and supply User with the authenticated JWT identity. |
+| [orbito/integration-project](modules/integration/project/README.md) | 0.1.0 | Look up active projects and assign new projects to the authenticated user. |
 | [orbito/integration-task](modules/integration/task/README.md) | 0.1.0 | Assign tasks to active projects through the Task API. |
-| [orbito/integration-user](modules/integration/user/README.md) | 0.1.0 | Look up active users and verify credentials from integration packages. |
+| [orbito/integration-user](modules/integration/user/README.md) | 0.1.0 | Look up active users and the current user, and verify credentials. |

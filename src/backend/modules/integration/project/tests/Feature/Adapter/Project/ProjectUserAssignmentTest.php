@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Orbito\Integration\Project\Tests\Feature\Adapter\Project;
 
-use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use LogicException;
+use Orbito\Integration\User\Port\Auth\AuthenticatedUser;
+use Orbito\Integration\User\Port\Auth\Exception\AuthenticatedUserLookupFailed;
 
 final class ProjectUserAssignmentTest extends TestCase
 {
@@ -18,20 +18,53 @@ final class ProjectUserAssignmentTest extends TestCase
 
     private const string PROJECTS = '/api/projects';
     private const string REGISTER = '/api/users/register';
-    private const string UNKNOWN_USER_ID = '00000000-0000-4000-8000-000000000001';
+    private const string ME = '/api/users/me';
+    private const string LOGIN = '/api/auth/login';
+    private const string ORIGIN = 'https://orbito.test';
+    private const string PASSWORD = 'fixture password';
+    private const string ALICE = 'alice@example.com';
+    private const string BOB = 'bob@example.com';
+
+    private string $keyDirectory;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         Http::preventStrayRequests()->fake(['https://api.pwnedpasswords.com/range/*' => Http::response()]);
-        $this->withoutMiddleware(Authenticate::class);
+        $this->keyDirectory = sys_get_temp_dir().'/orbito-project-auth-'.bin2hex(random_bytes(8));
+
+        config([
+            'app.url' => self::ORIGIN,
+            'jwt-auth.access.algorithm' => 'RS256',
+            'jwt-auth.access.private_key' => $this->keyDirectory.'/private.pem',
+            'jwt-auth.access.public_key' => $this->keyDirectory.'/public.pem',
+            'jwt-auth.access.passphrase' => null,
+        ]);
+        $this->artisan('jwt-auth:generate-keypair')->assertSuccessful();
     }
 
-    public function testCreatesAndReadsProjectAssignedToAnActiveUser(): void
+    protected function tearDown(): void
     {
-        $userId = $this->createUser(email: 'alice@example.com');
-        $response = $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => $userId]);
+        try {
+            parent::tearDown();
+        } finally {
+            if (isset($this->keyDirectory)) {
+                new Filesystem()->deleteDirectory($this->keyDirectory);
+            }
+        }
+    }
+
+    public function testCreatesAndReadsProjectAssignedToTheAuthenticatedUser(): void
+    {
+        $userId = $this->createUser(email: self::ALICE);
+        $this->withToken($this->login(email: self::ALICE));
+
+        $this->getJson(self::ME)
+            ->assertOk()
+            ->assertExactJson(['data' => ['id' => $userId, 'email' => self::ALICE]]);
+
+        $response = $this->postJson(self::PROJECTS, ['name' => 'Project']);
         $response->assertCreated();
 
         $projectId = $response->json('data.id');
@@ -47,53 +80,36 @@ final class ProjectUserAssignmentTest extends TestCase
         ]);
     }
 
-    public function testReadsConfiguredUserHeaderAndIgnoresUserIdInBody(): void
+    public function testUsesTheTokenIdentityDespiteAnInjectedUserId(): void
     {
-        $header = 'X-Project-User';
-        config(['project.user_header' => $header]);
+        $aliceId = $this->createUser(email: self::ALICE);
+        $bobId = $this->createUser(email: self::BOB);
+        $this->withToken($this->login(email: self::ALICE));
 
-        $first = $this->createUser(email: 'alice@example.com');
-        $second = $this->createUser(email: 'bob@example.com');
-
-        $this->postJson(self::PROJECTS, ['name' => 'First project'], [$header => $first])
+        $this->postJson(self::PROJECTS, ['name' => 'Project', 'user_id' => $bobId], ['X-User-Id' => $bobId])
             ->assertCreated()
-            ->assertJsonPath('data.user_id', $first);
-        $this->postJson(self::PROJECTS, ['name' => 'Second project', 'user_id' => $first], [$header => $second])
-            ->assertCreated()
-            ->assertJsonPath('data.user_id', $second);
-        $this->postJson(self::PROJECTS, ['name' => 'Project without a user', 'user_id' => $first], ['X-User-Id' => $first])
-            ->assertUnprocessable()
-            ->assertJsonPath('error.code', 'validation_failed')
-            ->assertJsonPath('error.details.user_id.0', 'A user identifier is required.');
-
-        $this->postJson(self::PROJECTS, ['name' => 'Invalid project'], [$header => 'invalid-uuid'])
-            ->assertUnprocessable()
-            ->assertJsonPath('error.code', 'validation_failed')
-            ->assertJsonPath('error.details.user_id.0', 'The X-Project-User header must be a valid UUID.');
-        $this->assertDatabaseCount('projects', 2);
+            ->assertJsonPath('data.user_id', $aliceId);
+        $this->assertDatabaseHas('projects', ['name' => 'Project', 'user_id' => $aliceId]);
     }
 
-    public function testRejectsAssignmentToAnUnknownUser(): void
+    public function testRejectsProjectCreationWithoutAValidToken(): void
     {
-        $message = 'The selected user does not exist.';
+        $userId = $this->createUser(email: self::ALICE);
 
-        $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => self::UNKNOWN_USER_ID])
-            ->assertUnprocessable()
-            ->assertExactJson([
-                'error' => [
-                    'code' => 'validation_failed',
-                    'message' => $message,
-                    'details' => ['user_id' => [$message]],
-                ],
-            ]);
+        $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => $userId])->assertUnauthorized();
+        $this->withToken('invalid.token.signature')->postJson(self::PROJECTS, ['name' => 'Project'])->assertUnauthorized();
         $this->assertDatabaseCount('projects', 0);
     }
 
     public function testPreservesAssignmentAfterUserIsDeleted(): void
     {
-        $userId = $this->createUser(email: 'alice@example.com');
-        $otherUserId = $this->createUser(email: 'bob@example.com');
-        $projectId = $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => $userId])
+        $userId = $this->createUser(email: self::ALICE);
+        $otherUserId = $this->createUser(email: self::BOB);
+        $aliceToken = $this->login(email: self::ALICE);
+        $bobToken = $this->login(email: self::BOB);
+
+        $this->withToken($aliceToken);
+        $projectId = $this->postJson(self::PROJECTS, ['name' => 'Project'])
             ->assertCreated()
             ->json('data.id');
         self::assertIsString($projectId);
@@ -101,31 +117,28 @@ final class ProjectUserAssignmentTest extends TestCase
 
         DB::table('users')->where('id', $userId)->delete();
 
+        $this->postJson(self::PROJECTS, ['name' => 'Another project'])->assertUnauthorized();
+
+        $this->withToken($bobToken);
         $this->getJson($url)->assertOk()->assertJsonPath('data.user_id', $userId);
-        $this->putJson($url, ['name' => 'Renamed project', 'user_id' => $otherUserId], ['X-User-Id' => $otherUserId])
+        $this->putJson($url, ['name' => 'Renamed project', 'user_id' => $otherUserId])
             ->assertOk()
             ->assertExactJson(['data' => ['id' => $projectId, 'name' => 'Renamed project', 'user_id' => $userId]]);
-        $this->putJson($url, ['name' => 'Final name'], ['X-User-Id' => 'invalid-uuid'])
-            ->assertOk()
-            ->assertJsonPath('data.user_id', $userId);
 
-        $this->postJson(self::PROJECTS, ['name' => 'Another project'], ['X-User-Id' => $userId])
-            ->assertUnprocessable()
-            ->assertJsonPath('error.details.user_id.0', 'The selected user does not exist.');
-
-        $this->assertDatabaseHas('projects', ['id' => $projectId, 'name' => 'Final name', 'user_id' => $userId]);
+        $this->assertDatabaseHas('projects', ['id' => $projectId, 'name' => 'Renamed project', 'user_id' => $userId]);
         $this->assertDatabaseCount('projects', 1);
     }
 
-    public function testReportsUserLookupFailureAsServerError(): void
+    public function testReportsAuthenticatedUserLookupFailureAsServerError(): void
     {
-        DB::table('users')->insert([
-            'id' => self::UNKNOWN_USER_ID,
-            'email' => 'invalid-email',
-            'password' => Hash::make('fixture password', ['rounds' => 4]),
-        ]);
+        $this->createUser(email: self::ALICE);
+        $this->withToken($this->login(email: self::ALICE));
+        $this->mock(AuthenticatedUser::class)->shouldReceive('userId')->twice()->andThrow(new AuthenticatedUserLookupFailed());
 
-        $this->postJson(self::PROJECTS, ['name' => 'Project'], ['X-User-Id' => self::UNKNOWN_USER_ID])
+        $this->getJson(self::ME)
+            ->assertInternalServerError()
+            ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
+        $this->postJson(self::PROJECTS, ['name' => 'Project'])
             ->assertInternalServerError()
             ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
         $this->assertDatabaseCount('projects', 0);
@@ -133,11 +146,21 @@ final class ProjectUserAssignmentTest extends TestCase
 
     private function createUser(string $email): string
     {
-        $id = $this->postJson(self::REGISTER, ['email' => $email, 'password' => 'fixture password'])
+        $id = $this->postJson(self::REGISTER, ['email' => $email, 'password' => self::PASSWORD])
             ->assertCreated()
             ->json('data.id');
         self::assertIsString($id);
 
         return $id;
+    }
+
+    private function login(string $email): string
+    {
+        $token = $this->postJson(self::LOGIN, ['email' => $email, 'password' => self::PASSWORD], ['Origin' => self::ORIGIN])
+            ->assertOk()
+            ->json('access_token');
+        self::assertIsString($token);
+
+        return $token;
     }
 }

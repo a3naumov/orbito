@@ -18,7 +18,10 @@ final class ApiDocumentationAccessTest extends TestCase
             ->assertOk()
             ->assertHeaderMissing('Set-Cookie')
             ->assertJsonPath('info.title', 'Orbito API')
-            ->assertJsonPath('components.securitySchemes.bearerAuth.scheme', 'bearer');
+            ->assertJsonPath('components.securitySchemes.bearerAuth.scheme', 'bearer')
+            ->assertJsonStructure(['paths' => ['/projects' => ['post' => ['requestBody']]]])
+            ->assertJsonMissingPath('paths./projects.post.parameters')
+            ->assertJsonPath('paths./tasks.post.parameters.0.name', 'X-Project-Id');
     }
 
     public function testDocumentationIsHiddenOutsideLocalEvenWhenTheScrambleGateAllowsAccess(): void

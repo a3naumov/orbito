@@ -8,7 +8,8 @@ use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Orbito\Core\Project\Application\User\Contract\UserState;
+use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 final class TaskProjectAssignmentTest extends TestCase
 {
@@ -26,11 +27,7 @@ final class TaskProjectAssignmentTest extends TestCase
 
         $this->withoutMiddleware(Authenticate::class);
 
-        DB::table('users')->insert([
-            'id' => self::USER_ID,
-            'email' => 'alice@example.com',
-            'password' => Hash::make('fixture password', ['rounds' => 4]),
-        ]);
+        $this->mock(UserState::class)->shouldReceive('userId')->andReturn(Uuid::fromString(value: self::USER_ID));
     }
 
     public function testCreatesTaskAssignedToAnActiveProject(): void
@@ -157,7 +154,7 @@ final class TaskProjectAssignmentTest extends TestCase
 
     private function createProject(string $name): string
     {
-        $projectId = $this->postJson(self::PROJECTS, ['name' => $name], ['X-User-Id' => self::USER_ID])
+        $projectId = $this->postJson(self::PROJECTS, ['name' => $name])
             ->assertCreated()
             ->json('data.id');
         self::assertIsString($projectId);

@@ -61,15 +61,14 @@ final readonly class DescribeApiOperations implements OperationTransformer
             return;
         }
 
-        $header = match ($routeName) {
-            'api.projects.store' => $this->config->string('project.user_header'),
-            'api.tasks.store' => $this->config->string('task.project_header'),
-            default => null,
-        };
-
-        if (null !== $header) {
+        if ('api.tasks.store' === $routeName) {
             $operation->addParameters([
-                $this->parameter(name: $header, location: 'header', type: new StringType()->format('uuid'), required: true),
+                $this->parameter(
+                    name: $this->config->string('task.project_header'),
+                    location: 'header',
+                    type: new StringType()->format('uuid'),
+                    required: true,
+                ),
             ]);
         }
     }
