@@ -65,12 +65,17 @@ final class ProjectControllerTest extends TestCase
         ]);
     }
 
-    public function testPaginatesProjectsWithoutCountingSoftDeletedRows(): void
+    public function testPaginatesOnlyActiveProjectsOwnedByTheCurrentUser(): void
     {
         $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'user_id' => self::USER_ID];
         $deleted = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Deleted project', 'user_id' => self::USER_ID];
-        $last = ['id' => '00000000-0000-4000-8000-000000000003', 'name' => 'Last project', 'user_id' => self::USER_ID];
-        DB::table('projects')->insert([$last, $deleted, $first]);
+        $other = [
+            'id' => '00000000-0000-4000-8000-000000000003',
+            'name' => 'Another user project',
+            'user_id' => '00000000-0000-4000-8000-000000000004',
+        ];
+        $last = ['id' => '00000000-0000-4000-8000-000000000004', 'name' => 'Last project', 'user_id' => self::USER_ID];
+        DB::table('projects')->insert([$last, $other, $deleted, $first]);
         $this->deleteJson(self::ENDPOINT.'/'.$deleted['id'])->assertNoContent();
 
         $this->getJson(self::ENDPOINT.'?page=2&per_page=1')->assertOk()->assertExactJson([
@@ -181,10 +186,13 @@ final class ProjectControllerTest extends TestCase
             ->assertExactJson(['error' => ['code' => 'project_not_found', 'message' => 'Project not found.']]);
     }
 
-    public function testRejectsCreationWithoutAnAuthenticatedUser(): void
+    public function testRejectsListingAndCreationWithoutAnAuthenticatedUser(): void
     {
         $this->app->bind(UserState::class, UnavailableUserState::class);
 
+        $this->getJson(self::ENDPOINT)
+            ->assertUnauthorized()
+            ->assertJsonPath('error.code', 'unauthenticated');
         $this->postJson(self::ENDPOINT, ['name' => 'Project'])
             ->assertUnauthorized()
             ->assertJsonPath('error.code', 'unauthenticated');

@@ -26,7 +26,7 @@ interface ProjectRepository
      * @throws InvalidStoredProject
      * @throws ProjectReadFailed
      */
-    public function paginate(PageParameters $parameters): Page;
+    public function paginateForUser(Uuid $userId, PageParameters $parameters): Page;
 
     public function update(Project $project): bool;
 

@@ -32,11 +32,11 @@ final readonly class EloquentProjectRepository implements ProjectRepository
         return null === $model ? null : $this->mapper->toDomain(model: $model);
     }
 
-    public function paginate(PageParameters $parameters): Page
+    public function paginateForUser(Uuid $userId, PageParameters $parameters): Page
     {
-        $query = ProjectModel::query();
-
         try {
+            $query = ProjectModel::query();
+            $query->where('user_id', $userId->toString());
             $query->orderBy('id');
             $page = $query->paginate(perPage: $parameters->perPage, page: $parameters->page);
             $projects = [];

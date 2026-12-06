@@ -6,7 +6,7 @@
 
 ## Capabilities
 
-- List projects by page with `GET /api/projects?page=1&per_page=20` and create them with `POST /api/projects`.
+- List the authenticated user's projects with `GET /api/projects?page=1&per_page=20` and create projects with `POST /api/projects`. Pagination totals count only that user's active projects.
 - Read, update, and soft-delete a project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
 - Include the saved `user_id` in project responses.
@@ -15,7 +15,7 @@
 
 1. To add the package to the backend, run `composer require orbito/core-project` from the backend root. Laravel discovers `ProjectServiceProvider` automatically.
 2. Run `php bin/artisan migrate` from the backend root to apply the Project migrations.
-3. To create projects, install [`orbito/integration-project`](../../integration/project/README.md) to connect Project to User.
+3. To list or create projects, install [`orbito/integration-project`](../../integration/project/README.md) to connect Project to User.
 
 ## Usage
 

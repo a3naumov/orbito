@@ -92,6 +92,33 @@ final class ProjectUserAssignmentTest extends TestCase
         $this->assertDatabaseHas('projects', ['name' => 'Project', 'user_id' => $aliceId]);
     }
 
+    public function testListsProjectsForTheTokenIdentity(): void
+    {
+        $aliceId = $this->createUser(email: self::ALICE);
+        $bobId = $this->createUser(email: self::BOB);
+        $aliceToken = $this->login(email: self::ALICE);
+        $bobToken = $this->login(email: self::BOB);
+
+        $this->withToken($aliceToken)->postJson(self::PROJECTS, ['name' => 'Alice project'])->assertCreated();
+
+        $this->withToken($bobToken)->getJson(self::PROJECTS)->assertOk()->assertExactJson([
+            'data' => [],
+            'meta' => ['current_page' => 1, 'per_page' => 20, 'total' => 0, 'last_page' => 1],
+        ]);
+        $this->postJson(self::PROJECTS, ['name' => 'Bob project'])->assertCreated();
+
+        $this->getJson(self::PROJECTS.'?user_id='.$aliceId, ['X-User-Id' => $aliceId])
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.user_id', $bobId)
+            ->assertJsonPath('meta.total', 1);
+        $this->withToken($aliceToken)->getJson(self::PROJECTS)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.user_id', $aliceId)
+            ->assertJsonPath('meta.total', 1);
+    }
+
     public function testRejectsProjectCreationWithoutAValidToken(): void
     {
         $userId = $this->createUser(email: self::ALICE);
