@@ -6,7 +6,7 @@
 
 .marketing-page {
     --marketing-nav-height: 72px;
-    background: #fff;
+    background: var(--card);
 }
 .marketing-page main > section[id] {
     scroll-margin-top: calc(var(--marketing-nav-height) + 1px);
@@ -19,13 +19,13 @@
 .marketing-hero,
 .marketing-footer {
     background: var(--sidebar);
-    color: #f7f8fa;
+    color: var(--inverse-foreground);
 }
 .marketing-nav {
     position: sticky;
     top: 0;
     z-index: 10;
-    border-bottom: 1px solid #30343f;
+    border-bottom: 1px solid var(--marketing-nav-border);
 }
 .marketing-nav > div,
 .marketing-footer > div {
@@ -45,12 +45,12 @@
 }
 .marketing-nav nav,
 .marketing-footer nav {
-    color: #bcc4d2;
+    color: var(--sidebar-foreground);
     font-size: 13px;
 }
 .marketing-nav nav a:hover,
 .marketing-footer nav a:hover {
-    color: #fff;
+    color: var(--inverse-link-hover);
 }
 .marketing-nav-actions {
     margin-left: auto;
@@ -79,7 +79,7 @@
     margin: 13px 0 20px;
     font-size: 16px;
     line-height: 1.55;
-    color: #bcc4d2;
+    color: var(--sidebar-foreground);
 }
 .hero-copy .get-started {
     height: 48px;
@@ -117,7 +117,7 @@
 }
 .marketing-copy p {
     margin-top: 16px;
-    color: #5e6879;
+    color: var(--marketing-copy-foreground);
     font-size: 16px;
     line-height: 1.6;
 }
@@ -140,7 +140,7 @@
     display: block;
 }
 .marketing-benefits li span:not(.icon-tile) {
-    color: #5e6879;
+    color: var(--marketing-copy-foreground);
     font-size: 13px;
 }
 .marketing-benefits.compact {
@@ -148,7 +148,7 @@
     margin-top: 20px;
 }
 .board-section {
-    background: #f3f5f8;
+    background: var(--marketing-board-background);
 }
 .marketing-statuses,
 .marketing-statuses > span {
@@ -163,7 +163,7 @@
 .marketing-statuses svg {
     width: 12px;
     height: 12px;
-    color: #778294;
+    color: var(--marketing-status-icon);
 }
 .marketing-final {
     min-height: 274px;
@@ -173,7 +173,7 @@
     justify-items: center;
     gap: 13px;
     text-align: center;
-    background: #edf0f5;
+    background: var(--secondary);
 }
 .marketing-final h2 {
     font-size: clamp(30px, 3.6vw, 43px);

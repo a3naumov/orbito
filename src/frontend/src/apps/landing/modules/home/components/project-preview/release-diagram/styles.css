@@ -5,7 +5,7 @@
     padding: 19px 28px 25px;
     border: 1px solid var(--border);
     border-radius: 9px;
-    background: #f4f6f9;
+    background: var(--preview-diagram-background);
 }
 .marketing-diagram header,
 .diagram-project {
@@ -15,7 +15,7 @@
 }
 .marketing-diagram header {
     margin: 0 0 19px;
-    color: #5e6879;
+    color: var(--marketing-copy-foreground);
     font-size: 13px;
 }
 .marketing-diagram header svg {
@@ -30,7 +30,7 @@
     min-height: 59px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: #fff;
+    background: var(--card);
     box-shadow: var(--panel-shadow);
 }
 .diagram-project::after {
@@ -39,7 +39,7 @@
     top: 100%;
     left: 50%;
     height: 29px;
-    border-left: 1px solid #b9c2d1;
+    border-left: 1px solid var(--preview-diagram-connector);
 }
 .diagram-project small,
 .diagram-release small {
@@ -59,7 +59,7 @@
     top: -27px;
     left: 16.66%;
     right: 16.66%;
-    border-top: 1px solid #b9c2d1;
+    border-top: 1px solid var(--preview-diagram-connector);
 }
 .diagram-release {
     position: relative;
@@ -70,7 +70,7 @@
     padding: 9px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: #fff;
+    background: var(--card);
 }
 .diagram-release::before {
     content: '';
@@ -78,11 +78,11 @@
     bottom: 100%;
     left: 50%;
     height: 26px;
-    border-left: 1px solid #b9c2d1;
+    border-left: 1px solid var(--preview-diagram-connector);
 }
 .diagram-release[data-featured='true'] {
-    border-color: #f6c7b6;
-    background: #fff7f2;
+    border-color: var(--accent-featured-border);
+    background: var(--accent-featured-background);
 }
 .diagram-release > div:first-child {
     display: flex;

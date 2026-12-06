@@ -1,10 +1,10 @@
 .marketing-screenshot {
     margin: 0;
     overflow: hidden;
-    border: 1px solid #e1e6ed;
+    border: 1px solid var(--marketing-screenshot-border);
     border-radius: 9px;
-    background: #fff;
-    box-shadow: 0 7px 23px #1823360e;
+    background: var(--card);
+    box-shadow: var(--marketing-screenshot-shadow);
 }
 .marketing-screenshot figcaption {
     display: flex;
@@ -12,14 +12,14 @@
     gap: 7px;
     min-height: 47px;
     padding: 0 12px;
-    color: #404858;
+    color: var(--preview-foreground);
     font-size: 12px;
     font-weight: 580;
 }
 .marketing-screenshot figcaption svg {
     width: 14px;
     height: 14px;
-    color: #68809a;
+    color: var(--preview-caption-icon);
 }
 .marketing-screenshot figcaption svg:last-child {
     margin-left: auto;

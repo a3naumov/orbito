@@ -5,11 +5,11 @@
     height: 489px;
     margin: auto;
     overflow: hidden;
-    border: 1px solid #525968;
+    border: 1px solid var(--preview-frame-border);
     border-radius: 11px;
     background: var(--background);
     color: var(--foreground);
-    box-shadow: 0 18px 50px #07090d52;
+    box-shadow: var(--marketing-preview-shadow);
 }
 .marketing-preview-sidebar {
     display: flex;
@@ -17,7 +17,7 @@
     gap: 3px;
     padding: 13px 10px 10px;
     background: var(--sidebar);
-    color: #bcc4d2;
+    color: var(--sidebar-foreground);
     font-size: 11px;
 }
 .marketing-preview-sidebar > span {
@@ -29,7 +29,7 @@
     border-radius: 4px;
 }
 .marketing-preview-sidebar > span.brand {
-    color: #f7f8fa;
+    color: var(--inverse-foreground);
     min-height: 32px;
     margin-bottom: 5px;
     font-size: 17px;
@@ -45,13 +45,13 @@
 }
 .marketing-preview-sidebar > small {
     margin: 10px 5px 2px;
-    color: #9299a7;
+    color: var(--inverse-preview-label);
     font-size: 8px;
     letter-spacing: 0.08em;
 }
 .marketing-preview-sidebar .preview-project {
-    background: #292e3a;
-    color: #f7f8fa;
+    background: var(--inverse-preview-project-background);
+    color: var(--inverse-foreground);
 }
 .preview-project > svg:last-child {
     margin-left: auto;
@@ -72,9 +72,9 @@
     align-items: center;
     height: 39px;
     padding: 0 17px;
-    background: #fff;
+    background: var(--card);
     border-bottom: 1px solid var(--border);
-    color: #616b7b;
+    color: var(--muted-foreground);
     font-size: 10px;
 }
 .preview-topbar svg {
@@ -104,7 +104,7 @@
     letter-spacing: -0.6px;
 }
 .preview-structure-heading small {
-    color: #616b7b;
+    color: var(--muted-foreground);
     font-size: 10px;
     margin-top: 3px;
 }
@@ -136,8 +136,8 @@
     padding: 4px 5px;
     border: 1px solid var(--border);
     border-radius: 4px;
-    background: #fff;
-    color: #505a6b;
+    background: var(--card);
+    color: var(--preview-filter-foreground);
     font-size: 9px;
     white-space: nowrap;
 }
@@ -151,7 +151,7 @@
     min-width: 560px;
     border: 1px solid var(--border);
     border-radius: 5px;
-    background: #fff;
+    background: var(--card);
     font-size: 10px;
 }
 .preview-table-heading,
@@ -164,7 +164,7 @@
 }
 .preview-table-heading {
     height: 26px;
-    color: #5e6879;
+    color: var(--marketing-copy-foreground);
 }
 .preview-release-row {
     min-height: 27px;
@@ -172,26 +172,26 @@
     align-items: center;
     gap: 5px;
     padding: 0 8px;
-    background: #f1f3f6;
+    background: var(--preview-release-background);
     border-top: 1px solid var(--border);
 }
 .preview-release-row[data-featured='true'] {
-    background: #fff0e9;
+    background: var(--accent);
 }
 .preview-release-row svg {
     width: 12px;
     height: 12px;
-    color: #6e7a8d;
+    color: var(--preview-release-icon);
 }
 .preview-release-row[data-featured='true'] svg {
-    color: #b8431d;
+    color: var(--accent-emphasis);
 }
 .preview-release-date {
     display: inline-flex;
     align-items: center;
     margin-left: auto;
     gap: 4px;
-    color: #616b7b;
+    color: var(--muted-foreground);
 }
 .preview-release-row .meter {
     margin-left: 9px;
@@ -203,7 +203,7 @@
 .preview-task-row {
     height: 29px;
     border-top: 1px solid var(--border);
-    color: #404858;
+    color: var(--preview-foreground);
 }
 .preview-task-row > span:first-child {
     display: flex;
