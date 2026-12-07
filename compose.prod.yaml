@@ -81,6 +81,14 @@ services:
       start_period: 10s
       retries: 10
 
+  opensearch:
+    cpus: ${SERVICE_OPENSEARCH_CPUS:-1}
+    mem_limit: ${SERVICE_OPENSEARCH_MEM_LIMIT:-2g}
+
 volumes:
   caddy_data:
     driver: local
+
+networks:
+  opensearch:
+    internal: true

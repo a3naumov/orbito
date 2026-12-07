@@ -32,6 +32,7 @@ services:
         condition: service_started
     networks:
       - backend
+      - opensearch
 
   postgres:
     container_name: ${COMPOSE_PROJECT_NAME}-postgres
@@ -59,13 +60,38 @@ services:
     networks:
       - backend
 
+  opensearch:
+    container_name: ${COMPOSE_PROJECT_NAME}-opensearch
+    image: opensearchproject/opensearch:3.10.1
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms${SERVICE_OPENSEARCH_HEAP:-512m} -Xmx${SERVICE_OPENSEARCH_HEAP:-512m}"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=3s"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+    volumes:
+      - type: volume
+        source: opensearch_data
+        target: /usr/share/opensearch/data
+    networks:
+      - opensearch
+
 volumes:
   postgres_data:
     driver: local
   redis_data:
     driver: local
+  opensearch_data:
+    driver: local
 
 networks:
   backend:
     name: ${COMPOSE_PROJECT_NAME}_backend
+    driver: bridge
+  opensearch:
     driver: bridge

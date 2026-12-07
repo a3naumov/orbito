@@ -115,6 +115,25 @@ services:
     ports:
       - "127.0.0.1:${SERVICE_REDIS_PORT:-6379}:6379"
 
+  opensearch:
+    ports:
+      - "127.0.0.1:${SERVICE_OPENSEARCH_PORT:-9200}:9200"
+
+  opensearch-dashboards:
+    container_name: ${COMPOSE_PROJECT_NAME}-opensearch-dashboards
+    image: opensearchproject/opensearch-dashboards:3.10.0
+    restart: unless-stopped
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SERVICE_OPENSEARCH_DASHBOARDS_PORT:-5601}:5601"
+    networks:
+      - opensearch
+
 networks:
   frontend:
     name: ${COMPOSE_PROJECT_NAME}_frontend
