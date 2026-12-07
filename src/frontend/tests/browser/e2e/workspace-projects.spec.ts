@@ -68,6 +68,7 @@ test('Projects changes server pages and keeps navigation in the URL', async ({ p
         await expect(page.getByRole('status')).toHaveText('Loading page 2…');
         await expect(table.getByText('Atlas', { exact: true })).toBeVisible();
         await expect(table.getByRole('link', { name: /^Atlas\b/ })).toHaveCount(0);
+        await expect(table.getByRole('button', { name: 'Actions for Atlas' })).toBeDisabled();
         await expect(table.locator('.workspace-projects-skeleton-row')).toHaveCount(0);
         await expect(next).toBeDisabled();
     } finally {

@@ -1,30 +1,15 @@
-import { Box, LoaderCircle, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
-import { TablePagination } from '@/shared/pagination';
-import {
-    Button,
-    IconTile,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/shared/ui';
-import {
-    ArchiveProjectDialog,
-    ProjectActions,
-    ProjectsSkeleton,
-    ProjectToast,
-} from '../../components';
+import { Button } from '@/shared/ui';
+import { ArchiveProjectDialog, ProjectsTable, ProjectToast } from '../../components';
+import type { ProjectArchiveTarget } from '../../components';
 import { useProjects } from '../../hooks';
 import { editProjectPath, newProjectPath } from '../../routes';
 import './styles.css';
 
-const pageSizes = [10, 20, 25, 50, 100];
 const noticeState = z.object({
     projectNotice: z.discriminatedUnion('kind', [
         z.object({ kind: z.literal('created'), name: z.string(), projectId: z.guid().optional() }),
@@ -44,14 +29,9 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
     const [notice, setNotice] = useState(
         () => noticeState.safeParse(location.state).data?.projectNotice,
     );
-    const [archiveTarget, setArchiveTarget] = useState<{
-        id: string;
-        name: string;
-        trigger: HTMLButtonElement | null;
-    }>();
+    const [archiveTarget, setArchiveTarget] = useState<ProjectArchiveTarget>();
     const heading = useRef<HTMLHeadingElement>(null);
     const data = outOfRange ? undefined : query.data;
-    const loading = !data || query.isPlaceholderData;
 
     if (query.isError) {
         return renderError(
@@ -76,96 +56,15 @@ export function ProjectsPage({ renderWorkspace, renderError }: ProjectsPageProps
                     </Link>
                 </Button>
             </header>
-            <div className="workspace-projects-panel" data-skeleton={!data || undefined}>
-                <Table aria-label="Projects" aria-busy={loading}>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead scope="col">Project</TableHead>
-                            <TableHead scope="col" className="workspace-projects-key">
-                                Key
-                            </TableHead>
-                            <TableHead scope="col" className="workspace-projects-actions">
-                                <span className="sr-only">Actions</span>
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {data ? (
-                            data.items.map(({ id, name, key, description }) => {
-                                const project = (
-                                    <>
-                                        <IconTile icon={Box} />
-                                        <div className="workspace-projects-identity">
-                                            <strong>{name}</strong>
-                                            {description && <p>{description}</p>}
-                                        </div>
-                                    </>
-                                );
-
-                                return (
-                                    <TableRow key={id}>
-                                        <TableCell>
-                                            {query.isPlaceholderData ? (
-                                                <div className="workspace-projects-item">
-                                                    {project}
-                                                </div>
-                                            ) : (
-                                                <Link
-                                                    className="workspace-projects-item"
-                                                    to={editProjectPath(id)}
-                                                    state={{ projectsSearch: location.search }}
-                                                >
-                                                    {project}
-                                                </Link>
-                                            )}
-                                        </TableCell>
-                                        <TableCell className="workspace-projects-key">
-                                            <span className="workspace-projects-key-badge">
-                                                {key}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="workspace-projects-actions">
-                                            <ProjectActions
-                                                id={id}
-                                                name={name}
-                                                listSearch={location.search}
-                                                disabled={query.isPlaceholderData}
-                                                onArchive={(trigger) => {
-                                                    setArchiveTarget({ id, name, trigger });
-                                                }}
-                                            />
-                                        </TableCell>
-                                    </TableRow>
-                                );
-                            })
-                        ) : (
-                            <ProjectsSkeleton pageSize={params.pageSize} />
-                        )}
-                        {data?.items.length === 0 && (
-                            <TableRow>
-                                <TableCell className="workspace-projects-state" colSpan={3}>
-                                    No projects yet.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-                {data && query.isPlaceholderData && (
-                    <p className="workspace-projects-page-loading" role="status">
-                        <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
-                        Loading page {params.page}…
-                    </p>
-                )}
-                <TablePagination
-                    {...(data?.meta ?? { ...params, total: 0, pageCount: 0 })}
-                    pageSizes={pageSizes}
-                    labels={{ singular: 'project', plural: 'projects' }}
-                    disabled={query.isPlaceholderData}
-                    loadingLabel={data ? undefined : 'Loading projects…'}
-                    onPageChange={setPage}
-                    onPageSizeChange={setPageSize}
-                />
-            </div>
+            <ProjectsTable
+                data={data}
+                params={params}
+                showingPreviousPage={query.isPlaceholderData}
+                listSearch={location.search}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                onArchive={setArchiveTarget}
+            />
             {archiveTarget && (
                 <ArchiveProjectDialog
                     project={archiveTarget}
