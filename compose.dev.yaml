@@ -102,11 +102,6 @@ services:
       POSTGRES_PASSWORD: orbito-test
     tmpfs:
       - /var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
-      interval: 2s
-      timeout: 5s
-      retries: 15
     networks:
       - backend
 
@@ -128,7 +123,7 @@ services:
       DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
     depends_on:
       opensearch:
-        condition: service_healthy
+        condition: service_started
     ports:
       - "127.0.0.1:${SERVICE_OPENSEARCH_DASHBOARDS_PORT:-5601}:5601"
     networks:

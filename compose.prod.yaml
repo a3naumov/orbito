@@ -84,6 +84,12 @@ services:
   opensearch:
     cpus: ${SERVICE_OPENSEARCH_CPUS:-1}
     mem_limit: ${SERVICE_OPENSEARCH_MEM_LIMIT:-2g}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=3s"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
 
 volumes:
   caddy_data:
