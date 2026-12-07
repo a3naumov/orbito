@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Orbito\Shared\ApiKit\Presentation\Pagination\Http\Request;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 
-final class PaginationRequest extends FormRequest
+class PaginationRequest extends FormRequest
 {
     /**
      * @return array<string, mixed>
@@ -21,7 +22,7 @@ final class PaginationRequest extends FormRequest
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string|ValidationRule>>
      */
     public function rules(): array
     {

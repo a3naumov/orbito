@@ -11,6 +11,7 @@ use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectWriteFailed;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
+use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 interface ProjectRepository
@@ -37,7 +38,7 @@ interface ProjectRepository
      * @throws InvalidStoredProject
      * @throws ProjectReadFailed
      */
-    public function paginateForUser(Uuid $userId, PageParameters $parameters): Page;
+    public function paginateForUser(Uuid $userId, PageParameters $parameters, SortParameters $sorting): Page;
 
     /**
      * @throws ProjectKeyAlreadyInUse

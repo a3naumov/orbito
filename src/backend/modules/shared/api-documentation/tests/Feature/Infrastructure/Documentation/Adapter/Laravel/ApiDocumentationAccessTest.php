@@ -32,4 +32,19 @@ final class ApiDocumentationAccessTest extends TestCase
         $this->get('/docs/api')->assertNotFound();
         $this->get('/docs/api.json')->assertNotFound();
     }
+
+    public function testProjectListDocumentsSortingAndPagination(): void
+    {
+        $this->app->detectEnvironment(static fn (): string => 'local');
+
+        $parameters = $this->get('/docs/api.json')->assertOk()->json('paths./projects.get.parameters');
+        self::assertIsArray($parameters);
+        self::assertEqualsCanonicalizing(['page', 'per_page', 'sort'], array_column($parameters, 'name'));
+
+        $sort = array_column($parameters, null, 'name')['sort'];
+        self::assertSame('query', $sort['in']);
+        self::assertSame('string', $sort['schema']['type']);
+        self::assertFalse($sort['required'] ?? false);
+        self::assertSame('name,-key', $sort['example']);
+    }
 }

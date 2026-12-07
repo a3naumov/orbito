@@ -98,6 +98,43 @@ final class ProjectControllerTest extends TestCase
             'data' => [],
             'meta' => ['current_page' => 3, 'per_page' => 1, 'total' => 2, 'last_page' => 2],
         ]);
+        $this->getJson(self::ENDPOINT.'?sort=-name&per_page=1')->assertOk()->assertExactJson([
+            'data' => [$last],
+            'meta' => ['current_page' => 1, 'per_page' => 1, 'total' => 2, 'last_page' => 2],
+        ]);
+    }
+
+    public function testSortsProjectsBeforePaginationAndBreaksTiesByIdentifier(): void
+    {
+        $first = ['id' => self::PROJECT_ID, 'name' => 'Alpha', 'key' => 'AA', 'user_id' => self::USER_ID];
+        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Alpha', 'key' => 'ZZ', 'user_id' => self::USER_ID];
+        $third = ['id' => '00000000-0000-4000-8000-000000000003', 'name' => 'Beta', 'key' => 'MM', 'user_id' => self::USER_ID];
+        DB::table('projects')->insert([$third, $second, $first]);
+
+        $this->getJson(self::ENDPOINT.'?sort=name,-key&per_page=2')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $second['id'])
+            ->assertJsonPath('data.1.id', $first['id'])
+            ->assertJsonPath('meta.total', 3);
+        $this->getJson(self::ENDPOINT.'?sort=key')
+            ->assertOk()
+            ->assertJsonPath('data.1.id', $third['id']);
+        $this->getJson(self::ENDPOINT.'?sort=name&per_page=1')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $first['id']);
+        $this->getJson(self::ENDPOINT.'?sort=name&per_page=1&page=2')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $second['id']);
+    }
+
+    public function testRejectsInvalidSortParameters(): void
+    {
+        foreach (['sort=', 'sort[]=name', 'sort=user_id', 'sort=name,-name', 'sort=name,', 'sort=--key'] as $query) {
+            $this->getJson(self::ENDPOINT.'?'.$query)
+                ->assertUnprocessable()
+                ->assertJsonPath('error.code', 'validation_failed')
+                ->assertJsonStructure(['error' => ['details' => ['sort']]]);
+        }
     }
 
     public function testRejectsInvalidPaginationParameters(): void

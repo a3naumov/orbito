@@ -10,18 +10,27 @@ use Orbito\Core\Project\Domain\Project\Exception\ProjectKeyAlreadyInUse;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectWriteFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
+use Orbito\Core\Project\Domain\Project\ValueObject\ProjectSortField;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Mapper\ProjectMapper;
 use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Model\ProjectModel;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
+use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
+use Orbito\Shared\ApiKit\Infrastructure\Sorting\Adapter\Laravel\Persistence\Eloquent\EloquentSort;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 
 final readonly class EloquentProjectRepository implements ProjectRepository
 {
     private const string KEY_CONSTRAINT = 'projects_user_id_key_unique';
 
+    private const array SORT_COLUMNS = [
+        ProjectSortField::Name->value => 'name',
+        ProjectSortField::Key->value => 'key',
+    ];
+
     public function __construct(
         private ProjectMapper $mapper,
+        private EloquentSort $sort,
     ) {
     }
 
@@ -45,11 +54,12 @@ final readonly class EloquentProjectRepository implements ProjectRepository
         return null === $model ? null : $this->mapper->toDomain(model: $model);
     }
 
-    public function paginateForUser(Uuid $userId, PageParameters $parameters): Page
+    public function paginateForUser(Uuid $userId, PageParameters $parameters, SortParameters $sorting): Page
     {
         try {
             $query = ProjectModel::query();
             $query->where('user_id', $userId->toString());
+            $this->sort->apply(query: $query, sorting: $sorting, columns: self::SORT_COLUMNS);
             $query->orderBy('id');
             $page = $query->paginate(perPage: $parameters->perPage, page: $parameters->page);
             $projects = [];

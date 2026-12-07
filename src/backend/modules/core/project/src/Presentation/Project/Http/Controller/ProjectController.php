@@ -16,11 +16,11 @@ use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsQue
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Presentation\Project\Http\Request\ListProjectsRequest;
 use Orbito\Core\Project\Presentation\Project\Http\Request\ProjectDetailsRequest;
 use Orbito\Core\Project\Presentation\Project\Http\Resource\ProjectResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
-use Orbito\Shared\ApiKit\Presentation\Pagination\Http\Request\PaginationRequest;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -35,10 +35,13 @@ final readonly class ProjectController
     /**
      * @response array{data: list<ProjectResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
      */
-    public function index(PaginationRequest $request, ListProjectsHandler $handler): Response
+    public function index(ListProjectsRequest $request, ListProjectsHandler $handler): Response
     {
         try {
-            $projects = $handler->handle(query: new ListProjectsQuery(pagination: $request->parameters()));
+            $projects = $handler->handle(query: new ListProjectsQuery(
+                pagination: $request->parameters(),
+                sorting: $request->sorting(),
+            ));
 
             return $this->pages->make(
                 page: $projects,

@@ -33,6 +33,10 @@ final readonly class ListProjectsHandler
     {
         $userId = $this->userState->userId() ?? throw new ProjectAuthenticationRequired(message: 'Authentication is required.');
 
-        return $this->projects->paginateForUser(userId: $userId, parameters: $query->pagination);
+        return $this->projects->paginateForUser(
+            userId: $userId,
+            parameters: $query->pagination,
+            sorting: $query->sorting,
+        );
     }
 }
