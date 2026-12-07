@@ -41,7 +41,6 @@ export async function mockWorkspaceProjects(page: Page, total = 47) {
                         key: `P${offset + index + 1}`,
                         description: null,
                     }),
-                    user_id: '01992380-54a3-7b10-ab3b-a27be1054cf4',
                 })),
                 meta: {
                     current_page: pageNumber,

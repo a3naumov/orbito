@@ -9,7 +9,7 @@
 - List the authenticated user's projects with `GET /api/projects?page=1&per_page=20` and create projects with `POST /api/projects`. Pagination totals count only that user's active projects.
 - Read, update, and archive the authenticated user's own project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`. Archiving is an idempotent soft delete that hides the project from active lists.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
-- Store a short project key and an optional plain-text description. Responses include `id`, `name`, `key`, `description`, and the saved `user_id`.
+- Store a short project key and an optional plain-text description. Responses include `id`, `name`, `key`, and `description`.
 
 ## Setup
 

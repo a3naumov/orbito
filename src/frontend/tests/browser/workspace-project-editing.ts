@@ -1,13 +1,10 @@
 import type { Page } from '@playwright/test';
 
-const userId = '01992380-54a3-7b10-ab3b-a27be1054cf4';
-
 interface ProjectFixture {
     id: string;
     name: string;
     key: string;
     description: string | null;
-    user_id: string;
 }
 
 export const atlasProject: ProjectFixture = {
@@ -15,14 +12,12 @@ export const atlasProject: ProjectFixture = {
     name: 'Atlas',
     key: 'AT',
     description: 'Product development and release planning',
-    user_id: userId,
 };
 export const beaconProject: ProjectFixture = {
     id: '00000000-0000-4000-8000-000000000001',
     name: 'Beacon',
     key: 'BCN',
     description: 'Support requests and operational follow-up',
-    user_id: userId,
 };
 export const editAtlasUrl = `/workspace/projects/${atlasProject.id}/edit`;
 

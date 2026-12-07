@@ -29,4 +29,4 @@ $exists = $projects->exists(id: Uuid::fromString(value: '00000000-0000-4000-8000
 
 The port returns `false` for missing and soft-deleted projects.
 
-To create a project in Orbito, send a Bearer access token to `POST /api/projects`. The Project API saves the authenticated user's UUID and returns it in `data.user_id`.
+To create a project in Orbito, send a Bearer access token to `POST /api/projects`. The Project API saves the authenticated user's UUID as the owner.

@@ -37,7 +37,10 @@ final class ApiDocumentationAccessTest extends TestCase
     {
         $this->app->detectEnvironment(static fn (): string => 'local');
 
-        $parameters = $this->get('/docs/api.json')->assertOk()->json('paths./projects.get.parameters');
+        $parameters = $this->get('/docs/api.json')->assertOk()
+            ->assertJsonPath('components.schemas.ProjectResource.properties.id.type', 'string')
+            ->assertJsonMissingPath('components.schemas.ProjectResource.properties.user_id')
+            ->json('paths./projects.get.parameters');
         self::assertIsArray($parameters);
         self::assertEqualsCanonicalizing(['page', 'per_page', 'sort'], array_column($parameters, 'name'));
 

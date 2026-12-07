@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Application\Project\UseCase\CreateProject;
 
 use Orbito\Core\Project\Application\Project\Exception\ProjectIdGenerationFailed;
+use Orbito\Core\Project\Application\Project\Resource\ProjectData;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\Exception\ProjectAuthenticationRequired;
 use Orbito\Core\Project\Application\User\Exception\ProjectUserLookupFailed;
@@ -40,7 +41,7 @@ final readonly class CreateProjectHandler
      * @throws ProjectIdGenerationFailed
      * @throws ProjectUserLookupFailed
      */
-    public function handle(CreateProjectCommand $command): Project
+    public function handle(CreateProjectCommand $command): ProjectData
     {
         $userId = $this->userState->userId() ?? throw new ProjectAuthenticationRequired(message: 'Authentication is required.');
         $name = ProjectName::fromString(value: $command->name);
@@ -63,6 +64,6 @@ final readonly class CreateProjectHandler
 
         $this->projects->add(project: $project);
 
-        return $project;
+        return ProjectData::fromProject(project: $project);
     }
 }
