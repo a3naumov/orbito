@@ -1,2 +1,2 @@
-export const profilePath = '/profile';
-export const welcomePath = '/welcome';
+export { profileBreadcrumbRoutes, profileTitle } from './breadcrumbs';
+export { profilePath, welcomePath } from './paths';

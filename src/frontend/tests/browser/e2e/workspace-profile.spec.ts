@@ -111,6 +111,8 @@ test('Profile saves names and updates the account menu without reloading', async
     await mockWorkspaceSession(page, true);
     await page.goto('/workspace/');
     await expect(page.locator('.workspace-shell')).toBeVisible();
+    const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(breadcrumbs).toHaveCount(0);
     const openNavigation = page.getByRole('button', { name: 'Open workspace navigation' });
     const mobile = await openNavigation.isVisible();
 
@@ -121,6 +123,9 @@ test('Profile saves names and updates the account menu without reloading', async
     await page.getByRole('button', { name: /Example User/ }).click();
     await page.getByRole('menuitem', { name: 'Profile' }).click();
     await expect(page).toHaveURL('/workspace/profile');
+    await expect(breadcrumbs.getByRole('listitem')).toHaveText(['Account', 'Profile']);
+    await expect(breadcrumbs.getByRole('link')).toHaveCount(0);
+    await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Profile');
     await expect(page.getByRole('dialog', { name: 'Workspace navigation' })).toBeHidden();
     const first = page.getByLabel('First name');
     const last = page.getByLabel('Last name');

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
 import { ProjectEditor, ProjectForm } from '../../../components';
 import { createProjectMutation } from '../../../queries';
-import { projectListLocation } from '../../../routes';
+import { newProjectTitle, projectListLocation } from '../../../routes';
 
 export function NewProjectPage() {
     const listLocation = projectListLocation(useLocation().state);
@@ -10,7 +10,7 @@ export function NewProjectPage() {
     const { mutateAsync } = useMutation(createProjectMutation);
 
     return (
-        <ProjectEditor title="New project" listLocation={listLocation}>
+        <ProjectEditor title={newProjectTitle}>
             <ProjectForm
                 listLocation={listLocation}
                 onSubmit={mutateAsync}

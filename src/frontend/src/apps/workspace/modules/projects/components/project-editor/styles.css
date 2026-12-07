@@ -1,31 +1,3 @@
-.project-editor-breadcrumb {
-    display: flex;
-    min-height: 57px;
-    align-items: center;
-    gap: 7px;
-    margin: -25px calc(-1 * var(--workspace-gutter)) 25px;
-    padding-inline: var(--workspace-gutter);
-    border-bottom: 1px solid var(--border);
-    background: var(--card);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.project-editor-breadcrumb a {
-    color: var(--muted-foreground);
-    font-weight: 500;
-}
-
-.project-editor-breadcrumb a:hover {
-    text-decoration: underline;
-}
-
-.project-editor-breadcrumb svg {
-    width: 13px;
-    height: 13px;
-    color: var(--muted-foreground);
-}
-
 .project-editor-heading {
     margin-bottom: 22px;
     overflow-wrap: anywhere;
@@ -43,12 +15,6 @@
 }
 
 @media (max-width: 640px) {
-    .project-editor-breadcrumb {
-        min-height: 45px;
-        margin-block-start: -16px;
-        margin-block-end: 15px;
-    }
-
     .project-editor-heading {
         margin-bottom: 17px;
     }

@@ -2,8 +2,10 @@ import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { authSession } from '@/apps/workspace/modules/auth';
+import { Breadcrumbs } from '@/apps/workspace/shared/breadcrumbs';
 import { useCurrentUser } from '@/apps/workspace/shared/current-user';
 import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui';
+import { breadcrumbRoutes } from './breadcrumb-routes';
 import { Sidebar } from './sidebar';
 import './styles.css';
 
@@ -59,6 +61,7 @@ export function WorkspaceShell({ children }: PropsWithChildren) {
                 </Sheet>
             </header>
             <main id="workspace-content" className="workspace-content">
+                <Breadcrumbs routes={breadcrumbRoutes} />
                 {children}
             </main>
         </div>

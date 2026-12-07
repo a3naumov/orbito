@@ -1,0 +1,49 @@
+.workspace-breadcrumbs {
+    display: flex;
+    min-height: var(--breadcrumb-height, 57px);
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: 13px;
+}
+
+.workspace-breadcrumbs[data-size='tall'] {
+    --breadcrumb-height: 61px;
+}
+
+.workspace-breadcrumbs ol,
+.workspace-breadcrumbs li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.workspace-breadcrumbs ol {
+    flex-wrap: wrap;
+}
+
+.workspace-breadcrumbs a {
+    font-weight: 500;
+}
+
+.workspace-breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+.workspace-breadcrumbs svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+}
+
+.workspace-breadcrumbs [aria-current='page'] {
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .workspace-breadcrumbs {
+        min-height: 45px;
+    }
+}

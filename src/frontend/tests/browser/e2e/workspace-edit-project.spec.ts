@@ -32,10 +32,22 @@ test('Clicking a project opens its edit form and keeps the list page on return',
     const listUrl = `${projectsUrl}?page=2&per_page=1`;
     await page.goto(listUrl);
     const atlasLink = page.getByRole('link', { name: /^Atlas\b/ });
+    const release = await holdWorkspaceRequest(page, atlasApi);
+    const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    const allProjects = breadcrumbs.getByRole('link', { name: 'All projects' });
     await atlasLink.click();
     await expect(page).toHaveURL(editAtlasUrl);
+
+    try {
+        await expect(page.getByRole('status')).toHaveText('Loading project…');
+        await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Edit project');
+        await expect(allProjects).toHaveAttribute('href', listUrl);
+    } finally {
+        release();
+    }
+
     await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Atlas');
-    await page.getByRole('link', { name: 'Cancel' }).click();
+    await allProjects.click();
     await expect(page).toHaveURL(listUrl);
     await expect(atlasLink).toBeVisible();
 });

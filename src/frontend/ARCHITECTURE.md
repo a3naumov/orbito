@@ -10,6 +10,7 @@ One Vite package serves three React applications. Landing at `/`, Workspace unde
 - `src/apps/demo/shared/workspace-ui` contains UI reused by workspace modules. `src/shared` contains the theme, shadcn families, brand, reusable presentation, and generic utilities.
 - `src/shared/api` owns the Axios clients for same-origin `/api` requests. Product modules import `apiClient` for protected requests and `publicApiClient` for public endpoints through `@/shared/api`.
 - Workspace provides one TanStack Query client from `src/apps/workspace/shared/query`. Product modules own query keys and options in `queries/` and implement their HTTP requests in `api/`.
+- Workspace modules declare breadcrumb trails with their routes in `routes/breadcrumbs.ts`. The workspace layout combines the public route metadata and renders the matching trail through `src/apps/workspace/shared/breadcrumbs`.
 - `src/apps/workspace/shared/error-screen` owns Workspace recovery screens. The application selects them for unknown routes, expired sessions, session restoration failures, and project list failures.
 - `src/shared/pagination` owns paginated response decoding, URL pagination state, and the table footer. Workspace Projects fetches active projects one page at a time from `/api/projects`. Creating, renaming, and archiving a project invalidate the cached list pages. Demo uses the same footer for its local lists.
 

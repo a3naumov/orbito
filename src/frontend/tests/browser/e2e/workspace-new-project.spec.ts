@@ -28,13 +28,18 @@ test('New project opens from the list and Cancel restores pagination', async ({ 
     await page.getByRole('link', { name: 'New project' }).click();
     await expect(page).toHaveURL(newProjectPath);
     await expect(page.getByRole('heading', { name: 'New project', level: 1 })).toBeVisible();
+    const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    const allProjects = breadcrumbs.getByRole('link', { name: 'All projects' });
+    await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('New project');
+    await expect(allProjects).toHaveAttribute('href', listUrl);
     await page.getByRole('textbox', { name: 'Project name' }).fill('Discarded draft');
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(listUrl);
     await expect(page.getByText('Showing 11–20 of 47 projects')).toBeVisible();
 
     await page.goto(newProjectPath);
-    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').click();
+    await expect(allProjects).toHaveAttribute('href', projectsPath);
+    await allProjects.click();
     await expect(page).toHaveURL(projectsPath);
 });
 

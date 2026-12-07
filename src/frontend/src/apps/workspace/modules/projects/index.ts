@@ -8,7 +8,13 @@ export { EditProjectPage, NewProjectPage, ProjectsPage } from './pages';
 // Routes
 // =============================================================================
 
-export { editProjectPath, editProjectRoute, newProjectPath, projectsPath } from './routes';
+export {
+    editProjectPath,
+    editProjectRoute,
+    newProjectPath,
+    projectBreadcrumbRoutes,
+    projectsPath,
+} from './routes';
 
 // =============================================================================
 // Components

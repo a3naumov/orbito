@@ -8,7 +8,7 @@ export { ProfilePage, WelcomePage } from './pages';
 // Routes
 // =============================================================================
 
-export { profilePath, welcomePath } from './routes';
+export { profileBreadcrumbRoutes, profilePath, welcomePath } from './routes';
 
 // =============================================================================
 // Hooks

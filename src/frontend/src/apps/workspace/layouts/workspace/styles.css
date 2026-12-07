@@ -14,8 +14,13 @@
     color: var(--sidebar-foreground);
 }
 .workspace-content {
+    --workspace-content-top: 25px;
     min-width: 0;
-    padding: 25px var(--workspace-gutter) 45px;
+    padding: var(--workspace-content-top) var(--workspace-gutter) 45px;
+}
+.workspace-content > .workspace-breadcrumbs {
+    margin: calc(-1 * var(--workspace-content-top)) calc(-1 * var(--workspace-gutter)) 25px;
+    padding-inline: var(--workspace-gutter);
 }
 .workspace-mobile-header {
     display: none;
@@ -59,6 +64,9 @@
         --workspace-gutter: 15px;
     }
     .workspace-content {
-        padding-top: 16px;
+        --workspace-content-top: 16px;
+    }
+    .workspace-content > .workspace-breadcrumbs {
+        margin-block-end: 15px;
     }
 }

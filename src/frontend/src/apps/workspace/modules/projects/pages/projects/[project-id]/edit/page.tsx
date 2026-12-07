@@ -12,7 +12,7 @@ import {
     ProjectToast,
 } from '../../../../components';
 import { projectDetailsQuery, updateProjectMutation } from '../../../../queries';
-import { projectListLocation } from '../../../../routes';
+import { editProjectTitle, projectListLocation } from '../../../../routes';
 import './styles.css';
 
 interface EditProjectPageProps {
@@ -48,11 +48,7 @@ export function EditProjectPage({
     const project = query.data;
 
     return renderWorkspace(
-        <ProjectEditor
-            title="Edit project"
-            listLocation={listLocation}
-            {...(project && { projectName: project.name })}
-        >
+        <ProjectEditor title={editProjectTitle} {...(project && { projectName: project.name })}>
             {project ? (
                 <>
                     <ProjectForm
