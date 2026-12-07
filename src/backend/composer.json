@@ -17,7 +17,8 @@
         "orbito/integration-project": "^0.1.0",
         "orbito/integration-task": "^0.1.0",
         "orbito/shared-api-kit": "^0.1.0",
-        "orbito/shared-queue": "^0.1.0"
+        "orbito/shared-queue": "^0.1.0",
+        "orbito/shared-search": "^0.1.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95.32",

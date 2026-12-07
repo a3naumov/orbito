@@ -1,0 +1,19 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/shared-search",
+    "version": "0.1.0",
+    "description": "Search and indexing contracts and workflows for Orbito modules.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "laravel/framework": "^13.0",
+        "orbito/shared-api-kit": "^0.1.0",
+        "orbito/shared-module-kit": "^0.1.0",
+        "orbito/shared-queue": "^0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Shared\\Search\\": "src/"
+        }
+    }
+}
