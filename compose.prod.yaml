@@ -43,6 +43,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  kafka:
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "kafka:9092"]
+      interval: 10s
+      timeout: 8s
+      start_period: 20s
+      retries: 9
 
   postgres:
     cpus: ${SERVICE_POSTGRES_CPUS:-1}
