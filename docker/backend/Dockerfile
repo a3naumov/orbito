@@ -3,11 +3,13 @@ ARG PHP_VERSION=8.5.13
 ARG COMPOSER_VERSION=2.11.3
 
 FROM composer:${COMPOSER_VERSION} AS composer
+FROM docker.redpanda.com/redpandadata/redpanda:v26.2.6 AS kafka-tools
 
 FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine AS base
 
-RUN install-php-extensions pcntl pdo_pgsql redis zip
+RUN install-php-extensions pcntl pdo_pgsql rdkafka redis zip
 COPY --from=composer /usr/bin/composer /usr/bin/composer
+COPY --from=kafka-tools /opt/redpanda/libexec/rpk /usr/local/bin/rpk
 
 WORKDIR /app
 
