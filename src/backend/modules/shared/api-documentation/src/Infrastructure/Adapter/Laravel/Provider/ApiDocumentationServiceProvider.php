@@ -9,7 +9,9 @@ use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Config\Repository;
 use Orbito\Shared\ApiDocumentation\Infrastructure\Documentation\Adapter\Laravel\Middleware\LocalDocumentationOnly;
-use Orbito\Shared\ApiDocumentation\Infrastructure\Documentation\Adapter\Scramble\DescribeApiOperations;
+use Orbito\Shared\ApiDocumentation\Infrastructure\Documentation\Adapter\Scramble\OperationTransformer\DescribeAuthOperations;
+use Orbito\Shared\ApiDocumentation\Infrastructure\Documentation\Adapter\Scramble\OperationTransformer\DescribeTaskProjectHeader;
+use Orbito\Shared\ApiDocumentation\Infrastructure\Documentation\Adapter\Scramble\OperationTransformer\NormalizeApiOperations;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
 
@@ -42,6 +44,10 @@ final class ApiDocumentationServiceProvider extends ModuleServiceProvider
                 $document->info->title = 'Orbito API';
                 $document->secure(SecurityScheme::http('bearer', 'JWT')->as('bearerAuth'));
             })
-            ->withOperationTransformers(DescribeApiOperations::class);
+            ->withOperationTransformers([
+                NormalizeApiOperations::class,
+                DescribeAuthOperations::class,
+                DescribeTaskProjectHeader::class,
+            ]);
     }
 }

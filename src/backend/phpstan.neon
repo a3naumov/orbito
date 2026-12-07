@@ -4,6 +4,11 @@ parameters:
     paths:
         - modules
 
+    # Scramble omits return types on Schema::fromType() and Parameter's fluent setters.
+    # PHPStan otherwise sees mixed when checking the OpenAPI operation transformers.
+    stubFiles:
+        - modules/shared/api-documentation/phpstan/scramble.stub
+
     excludePaths:
         analyse:
             - modules/*/*/database/migrations/*

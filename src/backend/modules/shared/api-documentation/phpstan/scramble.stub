@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dedoc\Scramble\Support\Generator;
+
+use Dedoc\Scramble\Support\Generator\Types\Type;
+
+class Schema
+{
+    /**
+     * @return static
+     */
+    public static function fromType(Type $type)
+    {
+    }
+}
+
+class Parameter
+{
+    /**
+     * @return $this
+     */
+    public function required(bool $required)
+    {
+    }
+
+    /**
+     * @return $this
+     */
+    public function description(string $description)
+    {
+    }
+}
+
+namespace Dedoc\Scramble\Support\Generator\Types;
+
+abstract class Type
+{
+}
