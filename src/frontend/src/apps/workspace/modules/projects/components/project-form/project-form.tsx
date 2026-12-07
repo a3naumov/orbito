@@ -1,9 +1,9 @@
+import { useField, useForm, useStore } from '@tanstack/react-form';
 import { LoaderCircle } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
-import type { SubmitEvent } from 'react';
 import { Link } from 'react-router';
 import type { To } from 'react-router';
-import { z } from 'zod';
+import { focusFirstInvalidField } from '@/apps/workspace/shared/forms';
 import { Button, FormErrorAlert, Input, Label, Textarea } from '@/shared/ui';
 import { readProjectErrors } from '../../api';
 import type { Project, ProjectDetails } from '../../api';
@@ -21,6 +21,7 @@ type ProjectFormProps = {
 );
 
 type ProjectErrors = ReturnType<typeof readProjectErrors>;
+const fieldOrder = ['name', 'key', 'description'] as const;
 
 function toDraft(details?: ProjectDetails): ProjectDraft {
     return {
@@ -37,17 +38,66 @@ export function ProjectForm({
     onSubmit,
     onSaved,
 }: ProjectFormProps) {
-    const [draft, setDraft] = useState(() => toDraft(initialDetails));
     const [savedDetails, setSavedDetails] = useState(initialDetails);
-    const [errors, setErrors] = useState<ProjectErrors>({});
-    const [isPending, setPending] = useState(false);
+    const [serverErrors, setServerErrors] = useState<ProjectErrors>({});
     const formId = useId();
-    const submitting = useRef(false);
+    const formElement = useRef<HTMLFormElement>(null);
     const manualKey = useRef(false);
     const editing = initialDetails !== undefined;
     const welcoming = onBack !== undefined;
     const action = editing ? 'Save changes' : 'Create project';
     const pendingAction = editing ? 'Saving changes…' : 'Creating project…';
+    const form = useForm({
+        defaultValues: toDraft(savedDetails),
+        validators: { onSubmit: projectFormSchema },
+        onSubmitInvalid: ({ formApi }) => {
+            setServerErrors({});
+            focusFirstInvalidField(formElement.current, fieldOrder, (field) =>
+                Boolean(formApi.getFieldMeta(field)?.errors.length),
+            );
+        },
+        onSubmit: async ({ value, formApi }) => {
+            const element = formElement.current;
+            setServerErrors({});
+
+            try {
+                const saved = await onSubmit(projectFormSchema.parse(value));
+
+                if (element?.isConnected) {
+                    formApi.reset(toDraft(saved));
+                    setSavedDetails(saved);
+                    onSaved(saved);
+                }
+            } catch (error) {
+                if (element?.isConnected) {
+                    const fallback = editing
+                        ? 'Your edits are still in the form. Try saving again in a moment.'
+                        : 'Your project details are still in the form. Try again in a moment.';
+                    const nextErrors = readProjectErrors(error, fallback);
+                    setServerErrors(nextErrors);
+                    focusFirstInvalidField(element, fieldOrder, (field) =>
+                        Boolean(nextErrors[field]),
+                    );
+                }
+            }
+        },
+    });
+    const name = useField({ form, name: 'name' });
+    const key = useField({ form, name: 'key' });
+    const description = useField({ form, name: 'description' });
+    const isPending = useStore(form.store, (state) => state.isSubmitting);
+    const draft = {
+        name: name.state.value,
+        key: key.state.value,
+        description: description.state.value,
+    };
+    const fields = { name, key, description };
+    const errors = {
+        name: serverErrors.name ?? name.state.meta.errors[0]?.message,
+        key: serverErrors.key ?? key.state.meta.errors[0]?.message,
+        description: serverErrors.description ?? description.state.meta.errors[0]?.message,
+        form: serverErrors.form,
+    };
     const unchanged =
         savedDetails !== undefined &&
         draft.name.trim() === savedDetails.name &&
@@ -61,76 +111,18 @@ export function ProjectForm({
             manualKey.current = true;
         }
 
-        setDraft((previous) => ({
-            ...previous,
-            [field]: field === 'key' ? uppercaseProjectKey(value) : value,
-            ...(suggestedKey && { key: suggestProjectKey(value) }),
-        }));
-        setErrors((previous) => ({
+        fields[field].handleChange(field === 'key' ? uppercaseProjectKey(value) : value);
+
+        if (suggestedKey) {
+            key.handleChange(suggestProjectKey(value));
+        }
+
+        setServerErrors((previous) => ({
             ...previous,
             [field]: undefined,
             ...(suggestedKey && { key: undefined }),
             form: undefined,
         }));
-    }
-
-    function showErrors(form: HTMLFormElement, nextErrors: ProjectErrors) {
-        setErrors(nextErrors);
-        const field = (['name', 'key', 'description'] as const).find((name) => nextErrors[name]);
-
-        if (field) {
-            const input = form.elements.namedItem(field);
-
-            if (input instanceof HTMLElement) {
-                input.focus();
-            }
-        }
-    }
-
-    async function submit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (submitting.current || unchanged) {
-            return;
-        }
-
-        const form = event.currentTarget;
-        const result = projectFormSchema.safeParse(draft);
-
-        if (!result.success) {
-            const fields = z.flattenError(result.error).fieldErrors;
-            showErrors(form, {
-                name: fields.name?.[0],
-                key: fields.key?.[0],
-                description: fields.description?.[0],
-            });
-
-            return;
-        }
-
-        submitting.current = true;
-        setPending(true);
-        setErrors({});
-
-        try {
-            const saved = await onSubmit(result.data);
-
-            if (form.isConnected) {
-                setDraft(toDraft(saved));
-                setSavedDetails(saved);
-                onSaved(saved);
-            }
-        } catch (error) {
-            if (form.isConnected) {
-                const fallback = editing
-                    ? 'Your edits are still in the form. Try saving again in a moment.'
-                    : 'Your project details are still in the form. Try again in a moment.';
-                showErrors(form, readProjectErrors(error, fallback));
-            }
-        } finally {
-            submitting.current = false;
-            setPending(false);
-        }
     }
 
     const alert = errors.form && (
@@ -142,12 +134,17 @@ export function ProjectForm({
 
     return (
         <form
+            ref={formElement}
             className="project-form"
             data-editing={editing || undefined}
             data-welcome={welcoming || undefined}
             noValidate
             onSubmit={(event) => {
-                void submit(event);
+                event.preventDefault();
+
+                if (!form.state.isSubmitting && !unchanged) {
+                    void form.handleSubmit();
+                }
             }}
         >
             {!welcoming && alert}
@@ -177,6 +174,7 @@ export function ProjectForm({
                                 aria-invalid={errors.name ? true : undefined}
                                 aria-describedby={errors.name ? `${formId}-name-error` : undefined}
                                 value={draft.name}
+                                onBlur={name.handleBlur}
                                 onChange={(event) => updateField('name', event.currentTarget.value)}
                             />
                             {errors.name && (
@@ -206,6 +204,7 @@ export function ProjectForm({
                                         : `${formId}-key-help`
                                 }
                                 value={draft.key}
+                                onBlur={key.handleBlur}
                                 onChange={(event) => updateField('key', event.currentTarget.value)}
                             />
                             <p id={`${formId}-key-help`} className="project-form-hint">
@@ -236,6 +235,7 @@ export function ProjectForm({
                                 errors.description ? `${formId}-description-error` : undefined
                             }
                             value={draft.description}
+                            onBlur={description.handleBlur}
                             onChange={(event) =>
                                 updateField('description', event.currentTarget.value)
                             }
