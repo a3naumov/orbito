@@ -1,10 +1,10 @@
+import { useField, useForm, useStore } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { LoaderCircle } from 'lucide-react';
-import { z } from 'zod';
 import { useId, useRef, useState } from 'react';
-import type { SubmitEvent } from 'react';
 import { readNameErrors, updateCurrentUserMutation } from '@/apps/workspace/shared/current-user';
 import type { CurrentUser, NameErrors, UserNames } from '@/apps/workspace/shared/current-user';
+import { focusFirstInvalidField } from '@/apps/workspace/shared/forms';
 import { Button, FormErrorAlert, Input, Label } from '@/shared/ui';
 import { nameFields, userNamesSchema } from './name-form-schema';
 import './styles.css';
@@ -20,80 +20,73 @@ function namesOf(user: CurrentUser): UserNames {
     return { first_name: user.first_name ?? '', last_name: user.last_name ?? '' };
 }
 
+const fieldOrder = nameFields.map(({ name }) => name);
+
 export function NameForm({ user, mode, onBeforeSave, onSaved }: NameFormProps) {
-    const [names, setNames] = useState(() => namesOf(user));
-    const [errors, setErrors] = useState<NameErrors>({});
+    const [serverErrors, setServerErrors] = useState<NameErrors>({});
     const [saved, setSaved] = useState(false);
-    const { isPending, mutateAsync } = useMutation(updateCurrentUserMutation);
-    const submitting = useRef(false);
+    const { mutateAsync } = useMutation(updateCurrentUserMutation);
+    const formElement = useRef<HTMLFormElement>(null);
     const formId = useId();
     const welcoming = mode === 'welcome';
-    const dirty =
-        names.first_name.trim() !== user.first_name || names.last_name.trim() !== user.last_name;
     const pendingLabel = welcoming ? 'Saving your name…' : 'Saving changes…';
+    const form = useForm({
+        defaultValues: namesOf(user),
+        validators: { onSubmit: userNamesSchema },
+        onSubmitInvalid: ({ formApi }) => {
+            setServerErrors({});
+            focusFirstInvalidField(formElement.current, fieldOrder, (field) =>
+                Boolean(formApi.getFieldMeta(field)?.errors.length),
+            );
+        },
+        onSubmit: async ({ value, formApi }) => {
+            const element = formElement.current;
+            setServerErrors({});
+            setSaved(false);
+            onBeforeSave?.();
 
-    function showErrors(form: HTMLFormElement, nextErrors: NameErrors) {
-        setErrors(nextErrors);
-        const field = nameFields.find(({ name }) => nextErrors[name]);
-        const input = field && form.elements.namedItem(field.name);
+            try {
+                const updated = await mutateAsync(userNamesSchema.parse(value));
 
-        if (input instanceof HTMLElement) {
-            input.focus();
-        }
-    }
-
-    async function submit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (submitting.current || (!welcoming && !dirty)) {
-            return;
-        }
-
-        const form = event.currentTarget;
-        const result = userNamesSchema.safeParse(names);
-
-        if (!result.success) {
-            const fields = z.flattenError(result.error).fieldErrors;
-            showErrors(form, {
-                first_name: fields.first_name?.[0],
-                last_name: fields.last_name?.[0],
-            });
-
-            return;
-        }
-
-        submitting.current = true;
-        setErrors({});
-        setSaved(false);
-        onBeforeSave?.();
-
-        try {
-            const updated = await mutateAsync(result.data);
-
-            if (form.isConnected) {
-                setNames(namesOf(updated));
-                setSaved(true);
-                onSaved?.();
+                if (element?.isConnected) {
+                    formApi.reset(namesOf(updated));
+                    setSaved(true);
+                    onSaved?.();
+                }
+            } catch (error) {
+                if (element?.isConnected) {
+                    const message = welcoming
+                        ? 'Your details are still in the form. Try again in a moment.'
+                        : 'Your edits are still in the form. Try saving again in a moment.';
+                    const nextErrors = readNameErrors(error, message);
+                    setServerErrors(nextErrors);
+                    focusFirstInvalidField(element, fieldOrder, (field) =>
+                        Boolean(nextErrors[field]),
+                    );
+                }
             }
-        } catch (error) {
-            if (form.isConnected) {
-                const message = welcoming
-                    ? 'Your details are still in the form. Try again in a moment.'
-                    : 'Your edits are still in the form. Try saving again in a moment.';
-                showErrors(form, readNameErrors(error, message));
-            }
-        } finally {
-            submitting.current = false;
-        }
-    }
+        },
+    });
+    const firstName = useField({ form, name: 'first_name' });
+    const lastName = useField({ form, name: 'last_name' });
+    const fields = { first_name: firstName, last_name: lastName };
+    const isPending = useStore(form.store, (state) => state.isSubmitting);
+    const dirty =
+        firstName.state.value.trim() !== user.first_name ||
+        lastName.state.value.trim() !== user.last_name;
 
     return (
         <form
+            ref={formElement}
             className="user-name-form"
             data-mode={mode}
             noValidate
             onSubmit={(event) => {
-                void submit(event);
+                event.preventDefault();
+
+                if (!form.state.isSubmitting && (welcoming || dirty)) {
+                    void form.handleSubmit();
+                }
             }}
         >
             {welcoming ? (
@@ -104,18 +97,19 @@ export function NameForm({ user, mode, onBeforeSave, onSaved }: NameFormProps) {
             ) : (
                 <h2>Personal information</h2>
             )}
-            {errors.form && (
+            {serverErrors.form && (
                 <div className="user-name-alert">
                     <FormErrorAlert
                         title={welcoming ? 'Couldn’t save your name' : 'Couldn’t save changes'}
-                        description={errors.form}
+                        description={serverErrors.form}
                     />
                 </div>
             )}
             <div className="user-name-fields">
                 {nameFields.map(({ name, label, placeholder, autoComplete }) => {
                     const id = `${formId}-${name}`;
-                    const error = errors[name];
+                    const field = fields[name];
+                    const error = serverErrors[name] ?? field.state.meta.errors[0]?.message;
 
                     return (
                         <div className="user-name-field" key={name}>
@@ -127,13 +121,13 @@ export function NameForm({ user, mode, onBeforeSave, onSaved }: NameFormProps) {
                                 placeholder={placeholder}
                                 required
                                 readOnly={isPending}
-                                value={names[name]}
+                                value={field.state.value}
                                 aria-invalid={error ? true : undefined}
                                 aria-describedby={error ? `${id}-error` : undefined}
+                                onBlur={field.handleBlur}
                                 onChange={(event) => {
-                                    const value = event.currentTarget.value;
-                                    setNames((previous) => ({ ...previous, [name]: value }));
-                                    setErrors((previous) => ({
+                                    field.handleChange(event.currentTarget.value);
+                                    setServerErrors((previous) => ({
                                         ...previous,
                                         [name]: undefined,
                                         form: undefined,
@@ -166,8 +160,8 @@ export function NameForm({ user, mode, onBeforeSave, onSaved }: NameFormProps) {
                         variant="outline"
                         disabled={isPending || !dirty}
                         onClick={() => {
-                            setNames(namesOf(user));
-                            setErrors({});
+                            form.reset(namesOf(user));
+                            setServerErrors({});
                             setSaved(false);
                         }}
                     >

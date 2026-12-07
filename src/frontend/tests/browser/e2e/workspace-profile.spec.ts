@@ -60,6 +60,7 @@ test('Welcome saves missing names, resumes the project step and opens the create
     await expect(last).toHaveValue('Chen');
     await next.click();
     await expect(first).toHaveAccessibleDescription('Enter your first name.');
+    await expect(first).toBeFocused();
     expect(nameWrites).toBe(0);
 
     await first.fill('  Sofia  ');
@@ -77,6 +78,7 @@ test('Welcome saves missing names, resumes the project step and opens the create
     const create = page.getByRole('button', { name: 'Create project' });
     await create.click();
     await expect(projectName).toHaveAccessibleDescription('Enter a project name.');
+    await expect(projectName).toBeFocused();
     await expect(projectKey).toHaveAccessibleDescription(/Enter a key\./);
     expect(projectWrites).toBe(0);
     await projectName.fill('Atlas');
@@ -136,8 +138,26 @@ test('Profile saves names and updates the account menu without reloading', async
     await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(first).toHaveValue('Example');
 
+    await page.route(
+        '**/api/users/me',
+        (route) =>
+            route.fulfill({
+                status: 422,
+                json: {
+                    error: {
+                        message: 'Validation failed.',
+                        details: { last_name: ['Choose another last name.'] },
+                    },
+                },
+            }),
+        { times: 1 },
+    );
     await first.fill('  Éléonore  ');
     await last.fill('O’Connor');
+    await save.click();
+    await expect(last).toHaveAccessibleDescription('Choose another last name.');
+    await expect(last).toBeFocused();
+    await expect(first).toHaveValue('  Éléonore  ');
     await save.click();
     await expect(page.getByRole('status')).toHaveText('Profile updated.');
     await expect(first).toHaveValue('Éléonore');
