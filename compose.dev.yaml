@@ -43,6 +43,8 @@ services:
             - composer.json
             - composer.lock
             - modules/*/*/composer.json
+            - modules/shared/queue/**
+            - modules/shared/search/**
         - action: rebuild
           path: ./docker/backend
 

@@ -7,9 +7,12 @@ FROM docker.redpanda.com/redpandadata/redpanda:v26.2.6 AS kafka-tools
 
 FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine AS base
 
-RUN install-php-extensions pcntl pdo_pgsql rdkafka redis zip
+RUN apk add --no-cache supervisor \
+    && install-php-extensions pcntl pdo_pgsql rdkafka redis zip
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 COPY --from=kafka-tools /opt/redpanda/libexec/rpk /usr/local/bin/rpk
+COPY --from=caddy_config /supervisor/supervisord.conf /etc/supervisord.conf
+COPY --from=caddy_config --chmod=755 /bootstrap-backend.sh /usr/local/bin/backend-bootstrap
 
 WORKDIR /app
 
@@ -34,6 +37,7 @@ ENV HOME=/tmp \
     XDG_DATA_HOME=/tmp/backend-data
 
 COPY --from=caddy_config /Caddyfile /etc/caddy/Caddyfile
+COPY --from=caddy_config /supervisor/supervisor-web-dev.conf /etc/supervisor-web.conf
 COPY --from=caddy_config --chmod=755 /start-dev.sh /usr/local/bin/backend-start-dev
 
 USER app
@@ -68,3 +72,5 @@ FROM production-runtime AS ci
 RUN composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
 FROM production-runtime AS production
+COPY --from=caddy_config /supervisor/supervisor-web-prod.conf /etc/supervisor-web.conf
+CMD ["/usr/local/bin/backend-bootstrap"]

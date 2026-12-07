@@ -7,4 +7,4 @@ mkdir -p storage/app/private storage/app/public storage/framework/cache/data \
 
 composer install --no-interaction --no-progress --prefer-dist
 
-exec frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile
+exec backend-bootstrap

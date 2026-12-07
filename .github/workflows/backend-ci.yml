@@ -7,6 +7,8 @@ on:
     paths:
       - 'src/backend/**'
       - 'docker/backend/Dockerfile'
+      - 'docker/backend/supervisor/**'
+      - 'docker/backend/bootstrap-backend.sh'
       - '.github/workflows/backend-ci.yml'
 
 permissions:
@@ -45,6 +47,7 @@ jobs:
           --file docker/backend/Dockerfile
           --target ci
           --build-arg BUILDKIT_SYNTAX=docker/dockerfile:1.20
+          --build-context caddy_config=./docker/backend
           --tag orbito-backend-ci
           ./src/backend
 
