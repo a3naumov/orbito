@@ -75,11 +75,13 @@
 
 .user-name-field:has(input[type='email']) {
     grid-column: 1 / -1;
+    cursor: default;
 }
 
 .user-name-field input[type='email'] {
     background: var(--muted);
     color: var(--muted-foreground);
+    opacity: 1;
 }
 
 .user-name-actions {

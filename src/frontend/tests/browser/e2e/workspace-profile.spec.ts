@@ -109,7 +109,10 @@ test('Welcome saves missing names, resumes the project step and opens the create
     await expect(page).toHaveURL('/workspace/');
 });
 
-test('Profile saves names and updates the account menu without reloading', async ({ page }) => {
+test('Profile saves names and updates the account menu without reloading', async ({
+    page,
+    browserName,
+}) => {
     await mockWorkspaceSession(page, true);
     await page.goto('/workspace/');
     await expect(page.locator('.workspace-shell')).toBeVisible();
@@ -131,11 +134,34 @@ test('Profile saves names and updates the account menu without reloading', async
     await expect(page.getByRole('dialog', { name: 'Workspace navigation' })).toBeHidden();
     const first = page.getByLabel('First name');
     const last = page.getByLabel('Last name');
+    const email = page.getByLabel('Email', { exact: true });
+    const cancel = page.getByRole('button', { name: 'Cancel' });
     const save = page.getByRole('button', { name: 'Save changes' });
-    await expect(page.getByLabel('Email')).toHaveAttribute('readonly');
+    await expect(email).toBeDisabled();
+    await expect(email).toHaveValue('example@example.com');
     await expect(first).toHaveValue('Example');
     await first.fill('Draft');
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    await last.focus();
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(tab);
+    await expect(cancel).toBeFocused();
+
+    await email.scrollIntoViewIfNeeded();
+    const position = await email.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+
+        return { x: x + width / 2, y: y + height / 2 };
+    });
+    await page.mouse.move(position.x, position.y);
+    const cursor = await page.evaluate(({ x, y }) => {
+        const hovered = document.elementFromPoint(x, y);
+
+        return hovered && getComputedStyle(hovered).cursor;
+    }, position);
+    expect(cursor).toBe('default');
+    await page.mouse.click(position.x, position.y);
+    await expect(email).not.toBeFocused();
+    await cancel.click();
     await expect(first).toHaveValue('Example');
 
     await page.route(

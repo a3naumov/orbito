@@ -76,7 +76,7 @@ export function NameForm(props: NameFormProps) {
                 {!welcoming && (
                     <div className="user-name-field">
                         <Label htmlFor={`${formId}-email`}>Email</Label>
-                        <Input id={`${formId}-email`} type="email" value={user.email} readOnly />
+                        <Input id={`${formId}-email`} type="email" value={user.email} disabled />
                     </div>
                 )}
             </div>
