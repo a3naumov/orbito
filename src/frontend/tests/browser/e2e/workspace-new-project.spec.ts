@@ -86,7 +86,7 @@ test('New project suggests a key until it is edited and shows field validation',
     const message = 'This project key is already in use.';
     await page.route(`**${projectsApi}`, (route) => {
         requests++;
-        expect(route.request().postDataJSON()).toMatchObject({ key: 'RD123' });
+        expect(route.request().postDataJSON()).toMatchObject({ key: 'RD12345678' });
 
         return route.fulfill({
             status: 422,
@@ -102,24 +102,24 @@ test('New project suggests a key until it is edited and shows field validation',
     await expect(key).toHaveValue('ATL');
     await name.fill('Atlas Roadmap');
     await expect(key).toHaveValue('AR');
-    await name.fill('Atlas Roadmap For The Next Release');
-    await expect(key).toHaveValue('ARFTN');
-    await key.fill('a12345');
+    await name.fill('Atlas Roadmap For The Next Release With Shared Project Updates Today');
+    await expect(key).toHaveValue('ARFTNRWSPU');
+    await key.fill('a1234567890');
     await name.fill('Roadmap');
-    await expect(key).toHaveValue('A12345');
+    await expect(key).toHaveValue('A1234567890');
     await description.fill('я'.repeat(2001));
     await submit.click();
     await expect(key).toBeFocused();
-    await expect(key).toHaveAccessibleDescription(/Use 2 to 5 letters and digits/);
+    await expect(key).toHaveAccessibleDescription(/Use 2 to 10 letters and digits/);
     await expect(description).toHaveAccessibleDescription('Use 2,000 characters or fewer.');
     expect(requests).toBe(0);
 
-    await key.fill('rd123');
+    await key.fill('rd12345678');
     await description.fill(createdProject.description);
     await submit.click();
     await expect(key).toBeFocused();
     await expect(key).toHaveAccessibleDescription(new RegExp(message));
-    await expect(key).toHaveValue('RD123');
+    await expect(key).toHaveValue('RD12345678');
     await expect(description).toHaveValue(createdProject.description);
     expect(requests).toBe(1);
 });

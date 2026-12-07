@@ -15,7 +15,7 @@ export function suggestProjectKey(name: string) {
             ? words
                   .map((word) => word[0])
                   .join('')
-                  .slice(0, 5)
+                  .slice(0, 10)
             : first.slice(0, 3);
 
     return candidate.length >= 2 ? uppercaseProjectKey(candidate) : '';
@@ -34,8 +34,8 @@ export const projectFormSchema = z.object({
         .min(1, 'Enter a key.')
         .transform(uppercaseProjectKey)
         .refine(
-            (key) => /^[A-Z][A-Z0-9]{1,4}$/.test(key),
-            'Use 2 to 5 letters and digits, starting with a letter.',
+            (key) => /^[A-Z][A-Z0-9]{1,9}$/.test(key),
+            'Use 2 to 10 letters and digits, starting with a letter.',
         ),
     description: z
         .string()
