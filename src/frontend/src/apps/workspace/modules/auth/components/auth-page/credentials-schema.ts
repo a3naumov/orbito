@@ -11,6 +11,7 @@ const email = z
 const requiredPassword = z.string().min(1, 'Enter your password.');
 
 export const signInSchema = z.object({ email, password: requiredPassword });
+export const signInFormSchema = signInSchema.extend({ passwordConfirmation: z.string() });
 
 export const signUpSchema = z
     .object({

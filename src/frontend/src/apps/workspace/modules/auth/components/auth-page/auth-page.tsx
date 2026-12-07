@@ -1,7 +1,8 @@
+import { useField, useForm, useStore } from '@tanstack/react-form';
 import type { AuthNavigation } from '../../contracts';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useRef, useState } from 'react';
-import type { SubmitEvent } from 'react';
+import { focusFirstInvalidField } from '@/apps/workspace/shared/forms';
 import { Brand, Button } from '@/shared/ui';
 import { EyeOff, Eye, ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react';
 import { authApi, readAuthErrors } from '../../api';
@@ -9,8 +10,10 @@ import type { AuthErrors } from '../../api';
 import { authSession } from '../../session';
 import { AuthField } from '../auth-field';
 import { ReleasePreview } from '../release-preview';
-import { signInSchema, signUpSchema } from './credentials-schema';
+import { signInFormSchema, signUpSchema } from './credentials-schema';
 import './styles.css';
+
+const fieldOrder = ['email', 'password', 'passwordConfirmation'] as const;
 
 export function AuthPage({
     mode,
@@ -18,9 +21,8 @@ export function AuthPage({
     alternateHref,
 }: AuthNavigation & { mode: 'sign-in' | 'sign-up' }) {
     const [showPassword, setShowPassword] = useState(false);
-    const [errors, setErrors] = useState<AuthErrors>({});
-    const [pending, setPending] = useState(false);
-    const submitting = useRef(false);
+    const [serverErrors, setServerErrors] = useState<AuthErrors>({});
+    const formElement = useRef<HTMLFormElement>(null);
     const navigate = useNavigate();
     const navigationState: unknown = useLocation().state;
     const isSignIn = mode === 'sign-in';
@@ -34,77 +36,85 @@ export function AuthPage({
             ? navigationState.registeredEmail
             : undefined;
 
-    function reportErrors(form: HTMLFormElement, nextErrors: AuthErrors) {
-        setErrors(nextErrors);
-        const firstField = (['email', 'password', 'passwordConfirmation'] as const).find(
-            (field) => nextErrors[field],
-        );
+    const schema = isSignIn ? signInFormSchema : signUpSchema;
+    const form = useForm({
+        defaultValues: { email: registeredEmail ?? '', password: '', passwordConfirmation: '' },
+        validators: { onSubmit: schema },
+        onSubmitInvalid: ({ formApi }) => {
+            setServerErrors({});
+            focusFirstInvalidField(formElement.current, fieldOrder, (field) =>
+                Boolean(formApi.getFieldMeta(field)?.errors.length),
+            );
+        },
+        onSubmit: async ({ value }) => {
+            const element = formElement.current;
+            const { email, password } = schema.parse(value);
+            let registered = false;
+            setServerErrors({});
 
-        if (firstField) {
-            form.querySelector<HTMLInputElement>(`[name="${firstField}"]`)?.focus();
-        }
-    }
+            try {
+                if (!isSignIn) {
+                    await authApi.register({ email, password });
+                    registered = true;
+                }
 
-    async function submit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (submitting.current) {
-            return;
-        }
-
-        const form = event.currentTarget;
-        const fields = Object.fromEntries(new FormData(form));
-        const result = isSignIn ? signInSchema.safeParse(fields) : signUpSchema.safeParse(fields);
-
-        if (!result.success) {
-            const nextErrors: AuthErrors = {};
-
-            for (const {
-                path: [field],
-                message,
-            } of result.error.issues) {
-                if (field === 'email' || field === 'password' || field === 'passwordConfirmation') {
-                    nextErrors[field] ??= message;
+                await authSession.signIn({ email, password });
+            } catch (error) {
+                if (element?.isConnected) {
+                    if (registered) {
+                        void navigate(alternateHref, {
+                            replace: true,
+                            state: { registeredEmail: email },
+                        });
+                    } else {
+                        const nextErrors = readAuthErrors(error, mode);
+                        setServerErrors(nextErrors);
+                        focusFirstInvalidField(element, fieldOrder, (field) =>
+                            Boolean(nextErrors[field]),
+                        );
+                    }
                 }
             }
-            reportErrors(form, nextErrors);
-
-            return;
-        }
-
-        submitting.current = true;
-        setPending(true);
-        setErrors({});
-        const { email, password } = result.data;
-        let registered = false;
-
-        try {
-            if (!isSignIn) {
-                await authApi.register({ email, password });
-                registered = true;
-            }
-            await authSession.signIn({ email, password });
-        } catch (error) {
-            if (registered && form.isConnected) {
-                void navigate(alternateHref, { replace: true, state: { registeredEmail: email } });
-            } else {
-                reportErrors(form, readAuthErrors(error, mode));
-            }
-        } finally {
-            submitting.current = false;
-            setPending(false);
-        }
-    }
+        },
+    });
+    const email = useField({ form, name: 'email' });
+    const password = useField({ form, name: 'password' });
+    const confirmation = useField({ form, name: 'passwordConfirmation' });
+    const pending = useStore(form.store, (state) => state.isSubmitting);
 
     return (
         <main className="auth-page">
             <div className="auth-side">
                 <div className="auth-placement">
                     <form
+                        ref={formElement}
                         className="auth-form"
                         noValidate
                         onSubmit={(event) => {
-                            void submit(event);
+                            event.preventDefault();
+
+                            if (form.state.isSubmitting) {
+                                return;
+                            }
+
+                            // A password manager can fill the DOM without firing a change event.
+                            const values = new FormData(event.currentTarget);
+
+                            for (const field of fieldOrder) {
+                                const value = values.get(field);
+
+                                if (
+                                    typeof value === 'string' &&
+                                    form.getFieldValue(field) !== value
+                                ) {
+                                    form.setFieldValue(field, value, {
+                                        dontUpdateMeta: true,
+                                        dontValidate: true,
+                                    });
+                                }
+                            }
+
+                            void form.handleSubmit();
                         }}
                     >
                         <h1>{isSignIn ? 'Welcome back' : 'Create your account'}</h1>
@@ -116,10 +126,10 @@ export function AuthPage({
                                 Your account was created. Sign in to continue.
                             </p>
                         )}
-                        {errors.form && (
+                        {serverErrors.form && (
                             <div className="auth-form-error" role="alert">
                                 <CircleAlert aria-hidden="true" />
-                                <span>{errors.form}</span>
+                                <span>{serverErrors.form}</span>
                             </div>
                         )}
                         <AuthField
@@ -129,9 +139,11 @@ export function AuthPage({
                             autoComplete="email"
                             name="email"
                             placeholder="you@example.com"
-                            defaultValue={registeredEmail}
+                            value={email.state.value}
+                            onChange={(event) => email.handleChange(event.currentTarget.value)}
+                            onBlur={email.handleBlur}
                             readOnly={pending}
-                            error={errors.email}
+                            error={serverErrors.email ?? email.state.meta.errors[0]?.message}
                             required
                         />
                         <div className="auth-password">
@@ -142,8 +154,15 @@ export function AuthPage({
                                 name="password"
                                 type={showPassword ? 'text' : 'password'}
                                 placeholder={isSignIn ? 'Enter your password' : 'Create a password'}
+                                value={password.state.value}
+                                onChange={(event) =>
+                                    password.handleChange(event.currentTarget.value)
+                                }
+                                onBlur={password.handleBlur}
                                 readOnly={pending}
-                                error={errors.password}
+                                error={
+                                    serverErrors.password ?? password.state.meta.errors[0]?.message
+                                }
                                 required
                             />
                             {!isSignIn && (
@@ -155,8 +174,16 @@ export function AuthPage({
                                         name="passwordConfirmation"
                                         type="password"
                                         placeholder="Re-enter your password"
+                                        value={confirmation.state.value}
+                                        onChange={(event) =>
+                                            confirmation.handleChange(event.currentTarget.value)
+                                        }
+                                        onBlur={confirmation.handleBlur}
                                         readOnly={pending}
-                                        error={errors.passwordConfirmation}
+                                        error={
+                                            serverErrors.passwordConfirmation ??
+                                            confirmation.state.meta.errors[0]?.message
+                                        }
                                         required
                                     />
                                 </div>

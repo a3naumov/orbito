@@ -28,6 +28,14 @@ for (const { form, request, idle, pending } of [
 ]) {
     test(`${form} disables submission while waiting for the backend`, async ({ page }) => {
         await mockWorkspaceSession(page);
+        const submissions: string[] = [];
+        page.on('request', (outgoing) => {
+            const path = new URL(outgoing.url()).pathname;
+
+            if (path === request) {
+                submissions.push(path);
+            }
+        });
         const release = await holdWorkspaceRequest(page, request);
 
         try {
@@ -45,11 +53,17 @@ for (const { form, request, idle, pending } of [
             await expect(submit).toHaveAttribute('aria-busy', 'true');
             await expect(page.getByLabel('Email address')).not.toBeEditable();
             await expect(page.getByLabel('Password', { exact: true })).not.toBeEditable();
+            await page.locator('form.auth-form').evaluate((element) => {
+                if (element instanceof HTMLFormElement) {
+                    element.requestSubmit();
+                }
+            });
         } finally {
             release();
         }
 
         await expect(page).toHaveURL('/workspace/');
+        expect(submissions).toEqual([request]);
     });
 }
 
@@ -252,6 +266,7 @@ test('validates registration before requesting it and signs in automatically', a
     const submit = page.getByRole('button', { name: 'Create account' });
     await submit.click();
     await expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+    await expect(confirmation).toBeFocused();
     await expect(page.getByText('Passwords must match.')).toBeVisible();
     expect(requests).toEqual([]);
 
@@ -301,7 +316,34 @@ test('shows backend password validation on the registration field', async ({ pag
     await page.getByLabel('Confirm password').fill('test-password');
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(field).toHaveAccessibleDescription('This password has appeared in a data leak.');
+    await expect(field).toBeFocused();
     await expect(page).toHaveURL('/workspace/sign-up');
+});
+
+test('sign-in submits credentials filled in the DOM without input events', async ({ page }) => {
+    await mockWorkspaceSession(page);
+    await page.goto('/workspace/sign-in');
+    const login = page.waitForRequest(
+        (request) => new URL(request.url()).pathname === '/api/auth/login',
+    );
+
+    for (const [label, value] of [
+        ['Email address', 'example@example.com'],
+        ['Password', 'test-password'],
+    ] as const) {
+        await page.getByLabel(label, { exact: true }).evaluate((element, inputValue) => {
+            if (element instanceof HTMLInputElement) {
+                element.value = inputValue;
+            }
+        }, value);
+    }
+
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    expect((await login).postDataJSON()).toEqual({
+        email: 'example@example.com',
+        password: 'test-password',
+    });
+    await expect(page).toHaveURL('/workspace/');
 });
 
 test('shows invalid credentials and opens Workspace after retrying a rejected protected request', async ({
