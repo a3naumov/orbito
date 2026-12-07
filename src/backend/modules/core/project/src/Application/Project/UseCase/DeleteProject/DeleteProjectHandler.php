@@ -7,6 +7,8 @@ namespace Orbito\Core\Project\Application\Project\UseCase\DeleteProject;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\Exception\ProjectAuthenticationRequired;
 use Orbito\Core\Project\Application\User\Exception\ProjectUserLookupFailed;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectKeyAlreadyInUse;
+use Orbito\Core\Project\Domain\Project\Exception\ProjectWriteFailed;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 
 final readonly class DeleteProjectHandler
@@ -19,7 +21,9 @@ final readonly class DeleteProjectHandler
 
     /**
      * @throws ProjectAuthenticationRequired
+     * @throws ProjectKeyAlreadyInUse
      * @throws ProjectUserLookupFailed
+     * @throws ProjectWriteFailed
      */
     public function handle(DeleteProjectCommand $command): void
     {
