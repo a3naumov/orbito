@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('projects', static function (Blueprint $table): void {
-            $table->string('key', 5)->after('name');
+            $table->string('key', 10)->after('name');
             $table->text('description')->nullable()->after('key');
             $table->unique(['user_id', 'key'], 'projects_user_id_key_unique');
         });

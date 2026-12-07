@@ -20,8 +20,8 @@ final readonly class ProjectKey
     {
         $value = strtoupper(trim($value, " \t\n\r\v\f"));
 
-        if (1 !== preg_match('/\A[A-Z][A-Z0-9]{1,4}\z/', $value)) {
-            throw new InvalidProjectKey('Project key must use 2 to 5 letters and digits and start with a letter.');
+        if (1 !== preg_match('/\A[A-Z][A-Z0-9]{1,9}\z/', $value)) {
+            throw new InvalidProjectKey('Project key must use 2 to 10 letters and digits and start with a letter.');
         }
 
         return new self(value: $value);

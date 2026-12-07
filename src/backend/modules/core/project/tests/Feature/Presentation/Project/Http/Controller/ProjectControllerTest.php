@@ -129,14 +129,14 @@ final class ProjectControllerTest extends TestCase
         $project = [
             'id' => self::PROJECT_ID,
             'name' => 'Updated name',
-            'key' => 'NEW',
+            'key' => 'NEW1234567',
             'description' => null,
             'user_id' => self::USER_ID,
         ];
 
         $this->putJson(self::ENDPOINT.'/'.self::PROJECT_ID, [
             'name' => '  Updated name  ',
-            'key' => 'new',
+            'key' => 'new1234567',
             'description' => " \n ",
         ])
             ->assertOk()
@@ -227,10 +227,10 @@ final class ProjectControllerTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonStructure(['error' => ['details' => ['key']]]);
 
-        foreach (['A', '1A', 'A-B', 'АБ', 'A12345'] as $key) {
+        foreach (['A', '1A', 'A-B', 'АБ', 'A1234567890'] as $key) {
             $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => $key])
                 ->assertUnprocessable()
-                ->assertJsonPath('error.details.key.0', 'Project key must use 2 to 5 letters and digits and start with a letter.');
+                ->assertJsonPath('error.details.key.0', 'Project key must use 2 to 10 letters and digits and start with a letter.');
         }
 
         $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => 'NP', 'description' => str_repeat('я', 2001)])
@@ -239,9 +239,9 @@ final class ProjectControllerTest extends TestCase
         $this->assertDatabaseCount('projects', 0);
 
         $description = str_repeat('я', 2000);
-        $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => 'A1234', 'description' => $description])
+        $this->postJson(self::ENDPOINT, ['name' => 'Project', 'key' => 'A123456789', 'description' => $description])
             ->assertCreated()
-            ->assertJsonPath('data.key', 'A1234')
+            ->assertJsonPath('data.key', 'A123456789')
             ->assertJsonPath('data.description', $description);
     }
 

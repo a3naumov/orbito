@@ -28,4 +28,4 @@ curl --request POST http://localhost/api/projects \
     --data '{"name":"Example project","key":"EP","description":"Track the example release."}'
 ```
 
-The API returns HTTP `201` on creation. Use the same fields with `PUT /api/projects/{id}` to edit the project's details while keeping its owner. Keys use 2–5 ASCII letters and digits, start with a letter, and are stored in uppercase. A key already used by an active or archived project owned by the same user returns `422` with an error on `key`. Descriptions can contain up to 2,000 characters. Send `null` or omit the field to clear it. A request without a valid access token returns `401`.
+The API returns HTTP `201` on creation. Use the same fields with `PUT /api/projects/{id}` to edit the project's details while keeping its owner. Keys use 2–10 ASCII letters and digits, start with a letter, and are stored in uppercase. A key already used by an active or archived project owned by the same user returns `422` with an error on `key`. Descriptions can contain up to 2,000 characters. Send `null` or omit the field to clear it. A request without a valid access token returns `401`.
