@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "05cf65bb7c7fa7fa45fe439326b47459",
+    "content-hash": "9aeef0ef2bf23eb566dbc8d87cdfc9eb",
     "packages": [
         {
             "name": "a3naumov/laravel-jwt",
@@ -2794,6 +2794,40 @@
                 }
             },
             "description": "JWT authentication for the Orbito API.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/core-kafka-queue-adapter",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/core/kafka-queue-adapter",
+                "reference": "a4024ec255a30cc992e24d81bfe90649248d1ff8"
+            },
+            "require": {
+                "ext-rdkafka": "*",
+                "laravel/framework": "^13.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "orbito/shared-queue": "^0.1.0",
+                "php": "~8.5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Core\\KafkaQueueAdapter\\Infrastructure\\Adapter\\Laravel\\Provider\\KafkaQueueAdapterServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Core\\KafkaQueueAdapter\\": "src/"
+                }
+            },
+            "description": "Kafka queue driver for Orbito Queue.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
