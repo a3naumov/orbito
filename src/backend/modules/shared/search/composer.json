@@ -15,5 +15,12 @@
         "psr-4": {
             "Orbito\\Shared\\Search\\": "src/"
         }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Shared\\Search\\Infrastructure\\Adapter\\Laravel\\Provider\\SearchServiceProvider"
+            ]
+        }
     }
 }

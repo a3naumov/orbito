@@ -50,4 +50,20 @@ final class ApiDocumentationAccessTest extends TestCase
         self::assertFalse($sort['required'] ?? false);
         self::assertSame('name,-key', $sort['example']);
     }
+
+    public function testSearchIsDocumentedAsQueryWithAJsonBody(): void
+    {
+        $this->app->detectEnvironment(static fn (): string => 'local');
+
+        $this->get('/docs/api.json')->assertOk()
+            ->assertJsonPath('openapi', '3.2.1')
+            ->assertJsonStructure(['paths' => ['/search' => ['query' => ['requestBody' => ['content' => ['application/json' => ['schema']]]]]]])
+            ->assertJsonStructure(['paths' => ['/search' => ['query' => ['responses' => ['400', '415', '422', '503']]]]])
+            ->assertJsonPath('components.schemas.SearchRequest.properties.type.type', 'string')
+            ->assertJsonPath('paths./search.query.responses.415.headers.Accept-Query.example', 'application/json')
+            ->assertJsonPath('paths./search.query.responses.422.content.application/json.schema.properties.error.properties.code.const', 'validation_failed')
+            ->assertJsonPath('paths./search.query.responses.422.content.application/json.schema.properties.error.properties.details.additionalProperties.items.type', 'string')
+            ->assertJsonMissingPath('paths./search.query.parameters')
+            ->assertJsonMissingPath('paths./projects.query');
+    }
 }

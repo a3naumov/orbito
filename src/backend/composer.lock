@@ -3442,7 +3442,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/shared/search",
-                "reference": "da6259a1c9b26606d5304a52249a009ca4126853"
+                "reference": "e7beb0fc0fbf6c7403023cede0a1e00efa19cc93"
             },
             "require": {
                 "laravel/framework": "^13.0",
@@ -3452,6 +3452,13 @@
                 "php": "~8.5.0"
             },
             "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Shared\\Search\\Infrastructure\\Adapter\\Laravel\\Provider\\SearchServiceProvider"
+                    ]
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "Orbito\\Shared\\Search\\": "src/"
