@@ -30,6 +30,8 @@ services:
         condition: service_started
       redis:
         condition: service_started
+      opensearch:
+        condition: service_started
       kafka:
         condition: service_started
     networks:
