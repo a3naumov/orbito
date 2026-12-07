@@ -1,0 +1,24 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "orbito/shared-queue",
+    "version": "0.1.0",
+    "description": "Application message bus and transactional outbox for Laravel queues.",
+    "type": "library",
+    "require": {
+        "php": "~8.5.0",
+        "laravel/framework": "^13.0",
+        "orbito/shared-module-kit": "^0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbito\\Shared\\Queue\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orbito\\Shared\\Queue\\Infrastructure\\Adapter\\Laravel\\Provider\\QueueServiceProvider"
+            ]
+        }
+    }
+}
