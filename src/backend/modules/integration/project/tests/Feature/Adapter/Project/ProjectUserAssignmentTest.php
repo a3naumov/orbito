@@ -69,10 +69,10 @@ final class ProjectUserAssignmentTest extends TestCase
 
         $projectId = $response->json('data.id');
         self::assertIsString($projectId);
-        $project = ['id' => $projectId, 'name' => 'Project', 'key' => 'PR', 'description' => null, 'user_id' => $userId];
+        $project = ['id' => $projectId, 'name' => 'Project', 'key' => 'PR', 'description' => null];
 
         $response->assertExactJson(['data' => $project]);
-        $this->assertDatabaseHas('projects', $project);
+        $this->assertDatabaseHas('projects', [...$project, 'user_id' => $userId]);
         $this->getJson(self::PROJECTS.'/'.$projectId)->assertOk()->assertExactJson(['data' => $project]);
         $this->getJson(self::PROJECTS)->assertOk()->assertExactJson([
             'data' => [$project],
@@ -88,7 +88,7 @@ final class ProjectUserAssignmentTest extends TestCase
 
         $this->postJson(self::PROJECTS, ['name' => 'Project', 'key' => 'PR', 'user_id' => $bobId], ['X-User-Id' => $bobId])
             ->assertCreated()
-            ->assertJsonPath('data.user_id', $aliceId);
+            ->assertJsonMissingPath('data.user_id');
         $this->assertDatabaseHas('projects', ['name' => 'Project', 'user_id' => $aliceId]);
     }
 
@@ -99,25 +99,29 @@ final class ProjectUserAssignmentTest extends TestCase
         $aliceToken = $this->login(email: self::ALICE);
         $bobToken = $this->login(email: self::BOB);
 
-        $this->withToken($aliceToken)->postJson(self::PROJECTS, ['name' => 'Alice project', 'key' => 'PR'])->assertCreated();
+        $aliceProjectId = $this->withToken($aliceToken)->postJson(self::PROJECTS, ['name' => 'Alice project', 'key' => 'PR'])
+            ->assertCreated()->json('data.id');
 
         $this->withToken($bobToken)->getJson(self::PROJECTS)->assertOk()->assertExactJson([
             'data' => [],
             'meta' => ['current_page' => 1, 'per_page' => 20, 'total' => 0, 'last_page' => 1],
         ]);
-        $this->postJson(self::PROJECTS, ['name' => 'Bob project', 'key' => 'pr'])
+        $bobProjectId = $this->postJson(self::PROJECTS, ['name' => 'Bob project', 'key' => 'pr'])
             ->assertCreated()
-            ->assertJsonPath('data.key', 'PR');
+            ->assertJsonPath('data.key', 'PR')
+            ->json('data.id');
+        $this->assertDatabaseHas('projects', ['id' => $aliceProjectId, 'user_id' => $aliceId]);
+        $this->assertDatabaseHas('projects', ['id' => $bobProjectId, 'user_id' => $bobId]);
 
         $this->getJson(self::PROJECTS.'?user_id='.$aliceId, ['X-User-Id' => $aliceId])
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.user_id', $bobId)
+            ->assertJsonPath('data.0.id', $bobProjectId)
             ->assertJsonPath('meta.total', 1);
         $this->withToken($aliceToken)->getJson(self::PROJECTS)
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.user_id', $aliceId)
+            ->assertJsonPath('data.0.id', $aliceProjectId)
             ->assertJsonPath('meta.total', 1);
     }
 

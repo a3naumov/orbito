@@ -10,7 +10,6 @@ const createdProject = {
     name: 'Launch plan',
     key: 'LP',
     description: 'Plan the next launch.',
-    user_id: '01992380-54a3-7b10-ab3b-a27be1054cf4',
 };
 
 test('New project redirects guests to sign-in', async ({ page }) => {

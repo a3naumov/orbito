@@ -14,7 +14,7 @@ use Orbito\Core\Project\Application\Project\Data\Model\ProjectData;
 final class ProjectResource extends JsonResource
 {
     /**
-     * @return array{id: string, name: string, key: string, description: string|null, user_id: string}
+     * @return array{id: string, name: string, key: string, description: string|null}
      */
     public function toArray(Request $request): array
     {
@@ -23,7 +23,6 @@ final class ProjectResource extends JsonResource
             'name' => $this->resource->name,
             'key' => $this->resource->key,
             'description' => $this->resource->description,
-            'user_id' => $this->resource->userId,
         ];
     }
 }

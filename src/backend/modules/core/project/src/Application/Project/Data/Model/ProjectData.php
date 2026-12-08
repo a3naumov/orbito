@@ -11,7 +11,6 @@ final readonly class ProjectData
         public string $name,
         public string $key,
         public ?string $description,
-        public string $userId,
     ) {
     }
 }

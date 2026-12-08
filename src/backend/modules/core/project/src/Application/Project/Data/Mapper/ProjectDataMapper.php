@@ -16,7 +16,6 @@ final readonly class ProjectDataMapper
             name: $project->name->toString(),
             key: $project->key->toString(),
             description: $project->description?->toString(),
-            userId: $project->userId->toString(),
         );
     }
 }
