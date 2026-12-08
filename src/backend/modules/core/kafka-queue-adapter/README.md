@@ -13,7 +13,7 @@
 
 1. Install `orbito/core-kafka-queue-adapter` with Composer and enable `ext-rdkafka`. Laravel discovers the provider and registers `queue.connections.kafka`.
 2. Set `KAFKA_BROKERS`, `KAFKA_CONSUMER_GROUP`, and `KAFKA_TOPIC_PREFIX` as needed. Orbito's backend sets `QUEUE_CONNECTION` and `QUEUE_OUTBOX_CONNECTION` to `kafka` and uses Kafka's failure topics for failed jobs.
-3. Docker Compose runs `kafka-init` to provision topics from [docker/kafka/topics.conf](../../../../../docker/kafka/topics.conf) before starting the backend. For deployments outside Compose, create the topics from that file with the configured prefix.
+3. The Kafka container provisions topics from [docker/kafka/topics.conf](../../../../../docker/kafka/topics.conf) when started by Docker Compose. Set `KAFKA_TOPIC_PREFIX` in the project-root `.env` to share the prefix with the backend. For an external Kafka broker, provision the topics from that file with the configured prefix before starting the backend.
 
 ## Usage
 

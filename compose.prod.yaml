@@ -29,7 +29,7 @@ services:
       target: production
     cpus: ${SERVICE_BACKEND_CPUS:-1}
     mem_limit: ${SERVICE_BACKEND_MEM_LIMIT:-512m}
-    env_file: &backend-prod-env
+    env_file:
       - path: ./src/backend/.env.prod
         required: true
     healthcheck:
@@ -45,16 +45,12 @@ services:
         condition: service_healthy
       opensearch:
         condition: service_healthy
-
-  kafka-init:
-    env_file: *backend-prod-env
-    depends_on:
       kafka:
         condition: service_healthy
 
   kafka:
     healthcheck:
-      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "kafka:9092"]
+      test: ["CMD-SHELL", "test -f /tmp/kafka-topics-ready && exec /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092"]
       interval: 10s
       timeout: 8s
       start_period: 20s

@@ -21,7 +21,9 @@ services:
     init: true
     stop_grace_period: 75s
     restart: unless-stopped
-    env_file: &backend-env
+    environment:
+      KAFKA_TOPIC_PREFIX: &kafka-topic-prefix ${KAFKA_TOPIC_PREFIX-orbito.queue.}
+    env_file:
       - path: ./src/backend/.env.example
         required: true
       - path: ./src/backend/.env
@@ -33,15 +35,15 @@ services:
         condition: service_started
       opensearch:
         condition: service_started
-      kafka-init:
-        condition: service_completed_successfully
+      kafka:
+        condition: service_started
     networks:
       - backend
       - opensearch
       - kafka
 
   kafka:
-    image: &kafka-image apache/kafka:4.3.0
+    image: apache/kafka:4.3.0
     restart: unless-stopped
     environment:
       CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
@@ -58,26 +60,20 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
     volumes:
-      - kafka_data:/var/lib/kafka/data
-    networks:
-      - kafka
-
-  kafka-init:
-    image: *kafka-image
-    env_file: *backend-env
-    entrypoint: ["/bin/sh", "/opt/kafka/setup/provision-topics.sh"]
-    volumes:
+      - type: volume
+        source: kafka_data
+        target: /var/lib/kafka/data
       - type: bind
         source: ./docker/kafka
         target: /opt/kafka/setup
         read_only: true
         bind:
           create_host_path: false
-    depends_on:
-      kafka:
-        condition: service_started
+    post_start:
+      - command: ["/bin/sh", "/opt/kafka/setup/provision-topics.sh"]
+        environment:
+          KAFKA_TOPIC_PREFIX: *kafka-topic-prefix
     networks:
-      - backend
       - kafka
 
   postgres:
