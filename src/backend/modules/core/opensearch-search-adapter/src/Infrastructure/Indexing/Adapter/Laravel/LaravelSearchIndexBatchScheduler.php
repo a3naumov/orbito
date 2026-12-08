@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Shared\Search\Infrastructure\Indexing\Adapter\Laravel;
+namespace Orbito\Core\OpenSearchSearchAdapter\Infrastructure\Indexing\Adapter\Laravel;
 
 use Illuminate\Database\DatabaseManager;
-use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexBatchScheduler;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Indexing\Contract\SearchIndexBatchScheduler;
 use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
 
 final readonly class LaravelSearchIndexBatchScheduler implements SearchIndexBatchScheduler

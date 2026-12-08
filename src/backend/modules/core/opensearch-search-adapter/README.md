@@ -9,6 +9,7 @@
 - Create indexes from typed field definitions and map public sort names to indexed fields.
 - Apply relevance rules and filters, then load current result records in OpenSearch hit order.
 - Use conditional writes and reload the source after a version conflict. Mark a missing record inactive.
+- Queue existing records in transactional batches with `search:reindex <type>`.
 - Connect through the official OpenSearch PHP client and support a reverse proxy path prefix.
 
 ## Setup
@@ -30,4 +31,6 @@ $resources->register(
 );
 ```
 
-The definition supplies the index schema, criteria, results keyed by ID, document fields, and a cursor-based ID listing. Return `null` from the document loader for missing or inactive records. The adapter manages the `id` and `active` fields. Run the Shared Search reindex command to create a missing index and schedule the existing IDs. [Projects example](../../integration/project/README.md) · [Shared Search](../../shared/search/README.md)
+The definition supplies the index schema, criteria, results keyed by ID, document fields, and a cursor-based ID listing. Return `null` from the document loader for missing or inactive records. The adapter manages the `id` and `active` fields.
+
+Run `php bin/artisan search:reindex projects` to create a missing index and enqueue existing project IDs. The reported count is the number of queued jobs. [Projects example](../../integration/project/README.md) · [Shared Search](../../shared/search/README.md)

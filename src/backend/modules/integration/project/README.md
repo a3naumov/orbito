@@ -15,7 +15,7 @@
 
 1. Run `composer require orbito/integration-project` from the backend root to enable user assignment, or require the package in a consuming integration package to use the lookup port. Composer installs User Integration as a dependency, and Laravel discovers both providers. In Orbito, [Auth Integration](../auth/README.md) supplies User with the JWT identity.
 2. Run `php bin/artisan migrate` from the backend root to apply the Project and User migrations.
-3. Configure OpenSearch and start the queue publisher and worker. Run `php bin/artisan search:reindex projects` to queue existing projects. [Shared Search setup](../../shared/search/README.md#setup)
+3. Configure OpenSearch and start the queue publisher and worker. Run `php bin/artisan search:reindex projects` to queue existing projects. [OpenSearch setup](../../core/opensearch-search-adapter/README.md#setup) · [Shared Search setup](../../shared/search/README.md#setup)
 
 ## Usage
 

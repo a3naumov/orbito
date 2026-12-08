@@ -70,13 +70,16 @@ final readonly class OpenSearchResource implements SearchResource
         return SearchQuery::MAX_RESULT_WINDOW;
     }
 
+    /**
+     * @throws SearchFailed
+     */
     public function prepareReindex(): void
     {
         $this->ensure(index: ($this->definition->index)());
     }
 
     /**
-     * @return list<string>
+     * @return list<string> IDs in ascending order, starting strictly after the cursor
      */
     public function idsAfter(?string $cursor, int $limit): array
     {

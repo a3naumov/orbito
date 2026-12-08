@@ -7,19 +7,15 @@ namespace Orbito\Shared\Search\Infrastructure\Adapter\Laravel\Provider;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
 use Orbito\Shared\Queue\Infrastructure\Queue\Adapter\Laravel\QueueMessageHandlers;
-use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexBatchScheduler;
 use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
 use Orbito\Shared\Search\Application\Indexing\QueueSearchIndexScheduler;
 use Orbito\Shared\Search\Application\Search\SearchResources;
-use Orbito\Shared\Search\Infrastructure\Indexing\Adapter\Laravel\LaravelSearchIndexBatchScheduler;
 use Orbito\Shared\Search\Infrastructure\Search\Adapter\Laravel\Exception\Mapper\SearchAuthenticationRequiredMapper;
 use Orbito\Shared\Search\Infrastructure\Search\Adapter\Laravel\Exception\Mapper\SearchFailedMapper;
-use Orbito\Shared\Search\Presentation\Console\Command\ReindexSearchCommand;
 
 final class SearchServiceProvider extends ModuleServiceProvider
 {
     public array $bindings = [
-        SearchIndexBatchScheduler::class => LaravelSearchIndexBatchScheduler::class,
         SearchIndexScheduler::class => QueueSearchIndexScheduler::class,
     ];
 
@@ -49,9 +45,5 @@ final class SearchServiceProvider extends ModuleServiceProvider
             directory: $this->getModulePath().'/src/Application/Indexing/UseCase',
             namespace: 'Orbito\\Shared\\Search\\Application\\Indexing\\UseCase',
         );
-
-        if ($this->app->runningInConsole()) {
-            $this->commands([ReindexSearchCommand::class]);
-        }
     }
 }

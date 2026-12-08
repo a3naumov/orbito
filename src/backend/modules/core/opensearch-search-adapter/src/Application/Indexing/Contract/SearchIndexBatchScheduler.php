@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Shared\Search\Application\Indexing\Contract;
+namespace Orbito\Core\OpenSearchSearchAdapter\Application\Indexing\Contract;
 
 interface SearchIndexBatchScheduler
 {

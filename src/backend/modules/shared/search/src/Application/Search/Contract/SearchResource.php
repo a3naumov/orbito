@@ -35,17 +35,5 @@ interface SearchResource
     /**
      * @throws SearchFailed
      */
-    public function prepareReindex(): void;
-
-    /**
-     * @return list<string> IDs in ascending order, starting strictly after the cursor
-     *
-     * @throws SearchFailed
-     */
-    public function idsAfter(?string $cursor, int $limit): array;
-
-    /**
-     * @throws SearchFailed
-     */
     public function synchronize(string $id): void;
 }

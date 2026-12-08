@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Shared\Search\Presentation\Console\Command;
+namespace Orbito\Core\OpenSearchSearchAdapter\Presentation\Indexing\Console\Command;
 
 use Illuminate\Console\Command;
-use Orbito\Shared\Search\Application\Indexing\UseCase\ReindexSearchResource\ReindexSearchResourceCommand;
-use Orbito\Shared\Search\Application\Indexing\UseCase\ReindexSearchResource\ReindexSearchResourceHandler;
-use Orbito\Shared\Search\Domain\Indexing\Exception\SearchResourceNotRegistered;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Indexing\UseCase\ReindexSearchResource\ReindexSearchResourceCommand;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Indexing\UseCase\ReindexSearchResource\ReindexSearchResourceHandler;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Indexing\Exception\OpenSearchResourceNotFound;
 
 final class ReindexSearchCommand extends Command
 {
     protected $signature = 'search:reindex {type : Registered resource type}';
 
-    protected $description = 'Create the search index and queue existing records for a resource type.';
+    protected $description = 'Create the OpenSearch index and queue existing records for a resource type.';
 
     public function handle(ReindexSearchResourceHandler $handler): int
     {
@@ -27,8 +27,8 @@ final class ReindexSearchCommand extends Command
 
         try {
             $count = $handler->handle(command: new ReindexSearchResourceCommand(resource: $type));
-        } catch (SearchResourceNotRegistered) {
-            $this->error('Unknown search provider.');
+        } catch (OpenSearchResourceNotFound $exception) {
+            $this->error($exception->getMessage());
 
             return self::FAILURE;
         } catch (\Throwable $exception) {

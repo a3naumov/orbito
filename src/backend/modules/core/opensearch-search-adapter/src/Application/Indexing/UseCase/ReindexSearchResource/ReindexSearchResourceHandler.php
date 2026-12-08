@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Shared\Search\Application\Indexing\UseCase\ReindexSearchResource;
+namespace Orbito\Core\OpenSearchSearchAdapter\Application\Indexing\UseCase\ReindexSearchResource;
 
-use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexBatchScheduler;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Indexing\Contract\SearchIndexBatchScheduler;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Search\OpenSearchResource;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Indexing\Exception\OpenSearchResourceNotFound;
 use Orbito\Shared\Search\Application\Search\SearchResources;
-use Orbito\Shared\Search\Domain\Indexing\Exception\SearchResourceNotRegistered;
 
 final readonly class ReindexSearchResourceHandler
 {
@@ -19,7 +20,7 @@ final readonly class ReindexSearchResourceHandler
     }
 
     /**
-     * @throws SearchResourceNotRegistered
+     * @throws OpenSearchResourceNotFound
      * @throws \Throwable
      */
     public function handle(ReindexSearchResourceCommand $command): int
@@ -27,7 +28,11 @@ final readonly class ReindexSearchResourceHandler
         $resource = $this->resources->find(type: $command->resource);
 
         if (null === $resource) {
-            throw new SearchResourceNotRegistered(message: 'No search provider is registered for '.$command->resource.'.');
+            throw new OpenSearchResourceNotFound(message: 'Unknown search provider.');
+        }
+
+        if (!$resource instanceof OpenSearchResource) {
+            throw new OpenSearchResourceNotFound(message: 'Search provider does not use OpenSearch.');
         }
 
         $resource->prepareReindex();
