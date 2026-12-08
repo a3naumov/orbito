@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbito\Shared\Search\Tests\Feature\Presentation\Search\Http\Controller;
+
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Testing\TestResponse;
+
+final class SearchControllerTest extends TestCase
+{
+    private const string ENDPOINT = '/api/search/projects';
+
+    public function testRequiresAuthentication(): void
+    {
+        $this->queryJson(self::ENDPOINT, ['query' => 'atlas'])
+            ->assertUnauthorized()
+            ->assertJsonPath('error.code', 'unauthenticated');
+    }
+
+    public function testOnlyRegistersTheQueryMethod(): void
+    {
+        $this->getJson(self::ENDPOINT)
+            ->assertMethodNotAllowed()
+            ->assertHeader('Allow', 'QUERY');
+    }
+
+    public function testAcceptsSearchOptionsInAJsonBody(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        $this->queryJson(self::ENDPOINT, [
+            'query' => 'atlas',
+            'page' => 2,
+            'per_page' => 20,
+            'sort' => 'name,-key',
+        ])->assertStatus(501)->assertJsonPath('error.code', 'search_not_implemented');
+    }
+
+    public function testAcceptsAnEmptyObjectAndIgnoresUrlParameters(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        $this->queryWithBody(body: '{}', uri: self::ENDPOINT.'?query[]=atlas&per_page=101')
+            ->assertStatus(501)
+            ->assertJsonPath('error.code', 'search_not_implemented');
+    }
+
+    public function testRejectsMissingOrUnsupportedContentType(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        $this->queryWithBody(body: '{}', contentType: null)->assertBadRequest();
+        $this->queryWithBody(body: '{}', contentType: 'text/plain')
+            ->assertUnsupportedMediaType()
+            ->assertHeader('Accept-Query', 'application/json');
+    }
+
+    public function testRejectsMalformedJsonOrNonObjectBodies(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        foreach (['', '{', '[]', 'null'] as $body) {
+            $this->queryWithBody(body: $body)->assertBadRequest()->assertJsonPath('error.code', 'bad_request');
+        }
+    }
+
+    public function testRejectsInvalidSearchOptions(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        $this->queryJson(self::ENDPOINT, [
+            'query' => ['atlas'],
+            'page' => 0,
+            'per_page' => 101,
+            'sort' => '',
+        ])->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonStructure(['error' => ['details' => ['query', 'page', 'per_page', 'sort']]]);
+    }
+
+    private function queryWithBody(string $body, ?string $contentType = 'application/json', string $uri = self::ENDPOINT): TestResponse
+    {
+        return $this->call('QUERY', $uri, server: [
+            'HTTP_ACCEPT' => 'application/json',
+            // Symfony otherwise supplies a default Content-Type for QUERY requests.
+            'CONTENT_TYPE' => $contentType ?? '',
+        ], content: $body);
+    }
+}

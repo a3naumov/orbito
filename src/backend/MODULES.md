@@ -32,6 +32,7 @@
 | [orbito/shared-api-kit](modules/shared/api-kit/README.md) | 0.1.0 | Return Laravel API errors in a consistent JSON format. |
 | [orbito/shared-identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
 | [orbito/shared-module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |
+| [orbito/shared-search](modules/shared/search/README.md) | 0.1.0 | Validate search requests through the shared `QUERY` endpoint. |
 
 ## Integration
 

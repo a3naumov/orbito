@@ -7,6 +7,7 @@ namespace Orbito\Shared\ApiDocumentation\Infrastructure\Documentation\Adapter\Sc
 use Dedoc\Scramble\Contracts\OperationTransformer;
 use Dedoc\Scramble\Support\Generator\Operation;
 use Dedoc\Scramble\Support\Generator\Reference;
+use Dedoc\Scramble\Support\Generator\RequestBodyObject;
 use Dedoc\Scramble\Support\Generator\Response;
 use Dedoc\Scramble\Support\RouteInfo;
 use Illuminate\Auth\Middleware\Authenticate;
@@ -30,6 +31,7 @@ final readonly class NormalizeApiOperations implements OperationTransformer
 
     public function handle(Operation $operation, RouteInfo $routeInfo): void
     {
+        $routeName = $routeInfo->route->getName();
         $middleware = $this->router->gatherRouteMiddleware($routeInfo->route);
         $usesJwt = in_array('auth:jwt', $middleware, true) || in_array(Authenticate::class.':jwt', $middleware, true);
 
@@ -38,8 +40,12 @@ final readonly class NormalizeApiOperations implements OperationTransformer
             $this->removeStatus(operation: $operation, status: 401);
         }
 
-        if (in_array($routeInfo->route->getName(), self::REMOVE_INFERRED_OK_FOR, true)) {
+        if (in_array($routeName, self::REMOVE_INFERRED_OK_FOR, true)) {
             $this->removeStatus(operation: $operation, status: 200);
+        }
+
+        if ('api.search' === $routeName && $operation->requestBodyObject instanceof RequestBodyObject) {
+            $operation->requestBodyObject->required();
         }
     }
 

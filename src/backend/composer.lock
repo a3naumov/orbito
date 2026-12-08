@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ea4cc54c27450cb8300f1255ee2a6f63",
+    "content-hash": "857257e7a313d6c599faba9a252ebdcd",
     "packages": [
         {
             "name": "a3naumov/laravel-jwt",
@@ -3129,6 +3129,40 @@
                 }
             },
             "description": "Shared Laravel package conventions for backend modules.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "orbito/shared-search",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "modules/shared/search",
+                "reference": "cc22ef85b67d1774ba2aa61bfd171d1567b26407"
+            },
+            "require": {
+                "laravel/framework": "^13.44.1",
+                "orbito/shared-api-kit": "^0.1.0",
+                "orbito/shared-module-kit": "^0.1.0",
+                "php": "~8.5.0",
+                "symfony/http-kernel": "^7.4 || ^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Orbito\\Shared\\Search\\Infrastructure\\Adapter\\Laravel\\Provider\\SearchServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Orbito\\Shared\\Search\\": "src/"
+                }
+            },
+            "description": "Shared HTTP endpoint for search requests.",
             "transport-options": {
                 "symlink": true,
                 "relative": true

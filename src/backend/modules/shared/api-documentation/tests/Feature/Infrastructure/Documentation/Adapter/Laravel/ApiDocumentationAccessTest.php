@@ -50,4 +50,23 @@ final class ApiDocumentationAccessTest extends TestCase
         self::assertFalse($sort['required'] ?? false);
         self::assertSame('name,-key', $sort['example']);
     }
+
+    public function testSearchDocumentsARequiredJsonBodyWithOptionalFields(): void
+    {
+        $this->app->detectEnvironment(static fn (): string => 'local');
+
+        $this->get('/docs/api.json')->assertOk()
+            ->assertJsonPath('openapi', '3.2.1')
+            ->assertJsonPath('paths./search/{resource}.query.parameters.0.name', 'resource')
+            ->assertJsonPath('paths./search/{resource}.query.parameters.0.in', 'path')
+            ->assertJsonPath('paths./search/{resource}.query.requestBody.required', true)
+            ->assertJsonStructure(['paths' => ['/search/{resource}' => ['query' => [
+                'requestBody' => ['content' => ['application/json' => ['schema']]],
+                'responses' => ['501'],
+            ]]]])
+            ->assertJsonStructure(['components' => ['schemas' => ['SearchRequest' => ['properties' => [
+                'query', 'page', 'per_page', 'sort',
+            ]]]]])
+            ->assertJsonMissingPath('components.schemas.SearchRequest.required');
+    }
 }
