@@ -10,7 +10,6 @@ FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine AS base
 RUN apk add --no-cache supervisor \
     && install-php-extensions pcntl pdo_pgsql rdkafka redis zip
 COPY --from=composer /usr/bin/composer /usr/bin/composer
-COPY --from=kafka-tools /opt/redpanda/libexec/rpk /usr/local/bin/rpk
 COPY --from=caddy_config /supervisor/supervisord.conf /etc/supervisord.conf
 COPY --from=caddy_config --chmod=755 /bootstrap-backend.sh /usr/local/bin/backend-bootstrap
 
@@ -23,6 +22,8 @@ RUN addgroup -S app && adduser -S -D -G app app \
     && chown -R app:app /app /config /data
 
 FROM base AS dev
+
+COPY --from=kafka-tools /opt/redpanda/libexec/rpk /usr/local/bin/rpk
 
 RUN install-php-extensions xdebug \
     && printf '%s\n' 'opcache.enable=0' 'opcache.enable_cli=0' > "$PHP_INI_DIR/conf.d/zz-opcache.ini" \
@@ -72,5 +73,6 @@ FROM production-runtime AS ci
 RUN composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
 FROM production-runtime AS production
+COPY --from=kafka-tools /opt/redpanda/libexec/rpk /usr/local/bin/rpk
 COPY --from=caddy_config /supervisor/supervisor-web-prod.conf /etc/supervisor-web.conf
 CMD ["/usr/local/bin/backend-bootstrap"]
