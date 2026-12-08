@@ -9,7 +9,7 @@ use Orbito\Core\Project\Domain\Project\ValueObject\ProjectSortField;
 use Orbito\Shared\ApiKit\Domain\Sorting\Exception\InvalidSort;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
 use Orbito\Shared\ApiKit\Presentation\Pagination\Http\Request\PaginationRequest;
-use Orbito\Shared\ApiKit\Presentation\Sorting\Http\Request\SortRule;
+use Orbito\Shared\ApiKit\Presentation\Sorting\Http\Rule\SortRule;
 
 final class ListProjectsRequest extends PaginationRequest
 {

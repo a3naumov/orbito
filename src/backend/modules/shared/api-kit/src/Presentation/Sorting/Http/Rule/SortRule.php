@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Shared\ApiKit\Presentation\Sorting\Http\Request;
+namespace Orbito\Shared\ApiKit\Presentation\Sorting\Http\Rule;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Orbito\Shared\ApiKit\Domain\Sorting\Exception\InvalidSort;
@@ -13,10 +13,10 @@ use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
 final readonly class SortRule implements ValidationRule
 {
     /**
-     * @param list<string> $allowedFields
+     * @param list<string>|null $allowedFields Pass null to validate the syntax without a list of supported fields
      */
     public function __construct(
-        private array $allowedFields,
+        private ?array $allowedFields,
     ) {
     }
 
@@ -58,8 +58,11 @@ final readonly class SortRule implements ValidationRule
         foreach (explode(',', $value) as $term) {
             $descending = str_starts_with($term, '-');
             $field = $descending ? substr($term, 1) : $term;
+            $validField = null === $this->allowedFields
+                ? 1 === preg_match('/\A[^\s-]\S*\z/u', $field)
+                : in_array($field, $this->allowedFields, true);
 
-            if (!in_array($field, $this->allowedFields, true)) {
+            if (!$validField) {
                 throw new InvalidSort(message: 'The :attribute field must use supported sort fields.');
             }
 

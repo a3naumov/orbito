@@ -6,6 +6,7 @@ namespace Orbito\Shared\Search\Presentation\Search\Http\Request;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Orbito\Shared\ApiKit\Presentation\Pagination\Http\Request\PaginationRequest;
+use Orbito\Shared\ApiKit\Presentation\Sorting\Http\Rule\SortRule;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
@@ -52,7 +53,7 @@ final class SearchRequest extends PaginationRequest
             // Comma-separated fields in priority order. A leading minus means descending order.
             //
             // @example name,-key
-            'sort' => ['sometimes', 'required', 'string'],
+            'sort' => new SortRule(allowedFields: null)->rules(),
         ];
     }
 }

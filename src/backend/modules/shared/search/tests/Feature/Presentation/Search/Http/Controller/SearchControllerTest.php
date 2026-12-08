@@ -34,7 +34,7 @@ final class SearchControllerTest extends TestCase
             'query' => 'atlas',
             'page' => 2,
             'per_page' => 20,
-            'sort' => 'name,-key',
+            'sort' => 'name,-rank',
         ])->assertStatus(501)->assertJsonPath('error.code', 'search_not_implemented');
     }
 
@@ -78,6 +78,18 @@ final class SearchControllerTest extends TestCase
         ])->assertUnprocessable()
             ->assertJsonPath('error.code', 'validation_failed')
             ->assertJsonStructure(['error' => ['details' => ['query', 'page', 'per_page', 'sort']]]);
+    }
+
+    public function testRejectsInvalidSortCriteria(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        foreach (['name,,key', '--key', 'name,-name', 'name, key'] as $sort) {
+            $this->queryJson(self::ENDPOINT, ['sort' => $sort])
+                ->assertUnprocessable()
+                ->assertJsonPath('error.code', 'validation_failed')
+                ->assertJsonStructure(['error' => ['details' => ['sort']]]);
+        }
     }
 
     private function queryWithBody(string $body, ?string $contentType = 'application/json', string $uri = self::ENDPOINT): TestResponse

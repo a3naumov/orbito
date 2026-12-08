@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Orbito\Shared\ApiKit\Tests\Unit\Presentation\Sorting\Http\Request;
+namespace Orbito\Shared\ApiKit\Tests\Unit\Presentation\Sorting\Http\Rule;
 
 use Orbito\Shared\ApiKit\Domain\Sorting\Exception\InvalidSort;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortCriterion;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortDirection;
-use Orbito\Shared\ApiKit\Presentation\Sorting\Http\Request\SortRule;
+use Orbito\Shared\ApiKit\Presentation\Sorting\Http\Rule\SortRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
