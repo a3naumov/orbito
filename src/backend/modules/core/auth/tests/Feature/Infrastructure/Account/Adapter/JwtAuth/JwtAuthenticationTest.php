@@ -158,7 +158,6 @@ final class JwtAuthenticationTest extends TestCase
     {
         $this->getJson('/api/projects')->assertUnauthorized();
         $this->getJson('/api/tasks')->assertUnauthorized();
-        $this->json('QUERY', '/api/search', ['type' => 'projects'])->assertUnauthorized();
 
         $this->registerAccount();
         $access = $this->login()->json('access_token');
@@ -166,9 +165,6 @@ final class JwtAuthenticationTest extends TestCase
 
         $this->withToken($access)->getJson('/api/projects')->assertOk();
         $this->getJson('/api/tasks')->assertOk();
-        $this->json('QUERY', '/api/search', ['type' => 'projects'])
-            ->assertUnprocessable()
-            ->assertJsonStructure(['error' => ['details' => ['q']]]);
     }
 
     public function testUnauthenticatedApiRequestReturnsJsonWithoutAnAcceptHeader(): void

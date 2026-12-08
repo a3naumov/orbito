@@ -50,11 +50,11 @@ final class ProjectControllerTest extends TestCase
             'name' => 'New project',
             'key' => 'NP1',
             'description' => "First line\nSecond line",
+            'user_id' => self::USER_ID,
         ];
         $response->assertExactJson(['data' => $project]);
         $this->assertDatabaseHas('projects', [
             ...$project,
-            'user_id' => self::USER_ID,
             'created_at' => $timestamp,
             'updated_at' => $timestamp,
             'deleted_at' => null,
@@ -65,12 +65,9 @@ final class ProjectControllerTest extends TestCase
 
     public function testListsProjectsInIdentifierOrder(): void
     {
-        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'key' => 'FP', 'description' => null];
-        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project', 'key' => 'SP', 'description' => 'A project'];
-        DB::table('projects')->insert([
-            ['user_id' => self::USER_ID, ...$second],
-            ['user_id' => self::USER_ID, ...$first],
-        ]);
+        $first = ['id' => self::PROJECT_ID, 'name' => 'First project', 'key' => 'FP', 'description' => null, 'user_id' => self::USER_ID];
+        $second = ['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Second project', 'key' => 'SP', 'description' => 'A project', 'user_id' => self::USER_ID];
+        DB::table('projects')->insert([$second, $first]);
 
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson([
             'data' => [$first, $second],
@@ -89,8 +86,8 @@ final class ProjectControllerTest extends TestCase
             'description' => null,
             'user_id' => '00000000-0000-4000-8000-000000000004',
         ];
-        $last = ['id' => '00000000-0000-4000-8000-000000000004', 'name' => 'Last project', 'key' => 'LP', 'description' => null];
-        DB::table('projects')->insert([['user_id' => self::USER_ID, ...$last], $other, $deleted, $first]);
+        $last = ['id' => '00000000-0000-4000-8000-000000000004', 'name' => 'Last project', 'key' => 'LP', 'description' => null, 'user_id' => self::USER_ID];
+        DB::table('projects')->insert([$last, $other, $deleted, $first]);
         $this->deleteJson(self::ENDPOINT.'/'.$deleted['id'])->assertNoContent();
 
         $this->getJson(self::ENDPOINT.'?page=2&per_page=1')->assertOk()->assertExactJson([
@@ -171,6 +168,7 @@ final class ProjectControllerTest extends TestCase
             'name' => 'Updated name',
             'key' => 'NEW1234567',
             'description' => null,
+            'user_id' => self::USER_ID,
         ];
 
         $this->putJson(self::ENDPOINT.'/'.self::PROJECT_ID, [
@@ -182,7 +180,6 @@ final class ProjectControllerTest extends TestCase
             ->assertExactJson(['data' => $project]);
         $this->assertDatabaseHas('projects', [
             ...$project,
-            'user_id' => self::USER_ID,
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
             'deleted_at' => null,

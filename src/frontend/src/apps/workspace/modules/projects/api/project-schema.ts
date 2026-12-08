@@ -5,6 +5,7 @@ export const projectSchema = z.object({
     name: z.string().min(1),
     key: z.string().min(1),
     description: z.string().nullable(),
+    user_id: z.string().min(1),
 });
 
 export const projectResponse = z.object({ data: projectSchema });

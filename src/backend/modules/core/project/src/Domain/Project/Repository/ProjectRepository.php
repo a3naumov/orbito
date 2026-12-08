@@ -33,15 +33,6 @@ interface ProjectRepository
     public function findForUser(Uuid $id, Uuid $userId): ?Project;
 
     /**
-     * @param list<Uuid> $ids
-     *
-     * @return array<string, Project> Projects keyed by ID
-     *
-     * @throws ProjectReadFailed
-     */
-    public function findByIdsForUser(array $ids, Uuid $userId): array;
-
-    /**
      * @return Page<Project>
      *
      * @throws InvalidStoredProject
@@ -50,21 +41,10 @@ interface ProjectRepository
     public function paginateForUser(Uuid $userId, PageParameters $parameters, SortParameters $sorting): Page;
 
     /**
-     * @return list<string> IDs in ascending order after the cursor, including archived projects
-     *
-     * @throws ProjectReadFailed
-     */
-    public function idsAfter(?string $cursor, int $limit): array;
-
-    /**
      * @throws ProjectKeyAlreadyInUse
      * @throws ProjectWriteFailed
      */
     public function update(Project $project): bool;
 
-    /**
-     * @throws ProjectKeyAlreadyInUse
-     * @throws ProjectWriteFailed
-     */
     public function deleteForUser(Uuid $id, Uuid $userId): bool;
 }

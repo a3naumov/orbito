@@ -43,18 +43,8 @@ services:
             - composer.json
             - composer.lock
             - modules/*/*/composer.json
-            - modules/shared/queue/**
-            - modules/shared/search/**
         - action: rebuild
           path: ./docker/backend
-
-  kafka:
-    volumes:
-      # The Kafka image declares both optional directories as volumes.
-      - type: tmpfs
-        target: /etc/kafka/secrets
-      - type: tmpfs
-        target: /mnt/shared/config
 
   frontend:
     container_name: ${COMPOSE_PROJECT_NAME}-frontend

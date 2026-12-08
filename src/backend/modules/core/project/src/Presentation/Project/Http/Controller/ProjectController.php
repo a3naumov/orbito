@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Presentation\Project\Http\Controller;
 
 use Illuminate\Http\Request;
-use Orbito\Core\Project\Application\Project\Resource\ProjectData;
 use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\CreateProject\CreateProjectHandler;
 use Orbito\Core\Project\Application\Project\UseCase\DeleteProject\DeleteProjectCommand;
@@ -16,6 +15,7 @@ use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsHan
 use Orbito\Core\Project\Application\Project\UseCase\ListProjects\ListProjectsQuery;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectCommand;
 use Orbito\Core\Project\Application\Project\UseCase\UpdateProject\UpdateProjectHandler;
+use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Presentation\Project\Http\Request\ListProjectsRequest;
 use Orbito\Core\Project\Presentation\Project\Http\Request\ProjectDetailsRequest;
 use Orbito\Core\Project\Presentation\Project\Http\Resource\ProjectResource;
@@ -46,7 +46,7 @@ final readonly class ProjectController
             return $this->pages->make(
                 page: $projects,
                 request: $request,
-                resource: static fn (ProjectData $data): ProjectResource => new ProjectResource($data),
+                resource: static fn (Project $project): ProjectResource => new ProjectResource($project),
             );
         } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);

@@ -2,11 +2,8 @@
 
 declare(strict_types=1);
 
-use Dedoc\Scramble\OpenApiVersion;
-
 return [
     'api_path' => 'api',
-    'openapi_version' => OpenApiVersion::V3_2,
 
     'info' => [
         'version' => 'dev',
