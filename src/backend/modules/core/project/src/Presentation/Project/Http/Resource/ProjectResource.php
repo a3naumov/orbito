@@ -6,10 +6,10 @@ namespace Orbito\Core\Project\Presentation\Project\Http\Resource;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Application\Project\Data\Model\ProjectData;
 
 /**
- * @property Project $resource
+ * @property ProjectData $resource
  */
 final class ProjectResource extends JsonResource
 {
@@ -19,11 +19,11 @@ final class ProjectResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->resource->id->toString(),
-            'name' => $this->resource->name->toString(),
-            'key' => $this->resource->key->toString(),
-            'description' => $this->resource->description?->toString(),
-            'user_id' => $this->resource->userId->toString(),
+            'id' => $this->resource->id,
+            'name' => $this->resource->name,
+            'key' => $this->resource->key,
+            'description' => $this->resource->description,
+            'user_id' => $this->resource->userId,
         ];
     }
 }

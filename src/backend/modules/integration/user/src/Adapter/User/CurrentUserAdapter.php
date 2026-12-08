@@ -22,7 +22,9 @@ final readonly class CurrentUserAdapter implements CurrentUser
     public function userId(): ?Uuid
     {
         try {
-            return $this->getCurrentUser->handle(query: new GetCurrentUserQuery())->id;
+            $user = $this->getCurrentUser->handle(query: new GetCurrentUserQuery());
+
+            return Uuid::fromString(value: $user->id);
         } catch (UserIdentificationRequired|UserNotFound) {
             return null;
         } catch (\Throwable $exception) {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Task\Application\Task\UseCase\UpdateTask;
 
+use Orbito\Core\Task\Application\Task\Data\Mapper\TaskDataMapper;
+use Orbito\Core\Task\Application\Task\Data\Model\TaskData;
 use Orbito\Core\Task\Domain\Task\Entity\Task;
 use Orbito\Core\Task\Domain\Task\Exception\InvalidStoredTask;
 use Orbito\Core\Task\Domain\Task\Exception\InvalidTaskTitle;
@@ -15,6 +17,7 @@ final readonly class UpdateTaskHandler
 {
     public function __construct(
         private TaskRepository $tasks,
+        private TaskDataMapper $mapper,
     ) {
     }
 
@@ -23,7 +26,7 @@ final readonly class UpdateTaskHandler
      * @throws InvalidTaskTitle
      * @throws TaskNotFound
      */
-    public function handle(UpdateTaskCommand $command): Task
+    public function handle(UpdateTaskCommand $command): TaskData
     {
         $title = TaskTitle::fromString(value: $command->title);
         $task = $this->tasks->find(id: $command->id) ?? throw new TaskNotFound();
@@ -38,6 +41,6 @@ final readonly class UpdateTaskHandler
             throw new TaskNotFound();
         }
 
-        return $updatedTask;
+        return $this->mapper->fromDomain(task: $updatedTask);
     }
 }

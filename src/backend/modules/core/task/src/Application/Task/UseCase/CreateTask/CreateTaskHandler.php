@@ -6,6 +6,8 @@ namespace Orbito\Core\Task\Application\Task\UseCase\CreateTask;
 
 use Orbito\Core\Task\Application\Project\Contract\ProjectState;
 use Orbito\Core\Task\Application\Project\Contract\TaskProjectValidator;
+use Orbito\Core\Task\Application\Task\Data\Mapper\TaskDataMapper;
+use Orbito\Core\Task\Application\Task\Data\Model\TaskData;
 use Orbito\Core\Task\Application\Task\Exception\TaskIdGenerationFailed;
 use Orbito\Core\Task\Application\Task\Exception\TaskProjectLookupFailed;
 use Orbito\Core\Task\Domain\Task\Entity\Task;
@@ -23,6 +25,7 @@ final readonly class CreateTaskHandler
         private UuidGenerator $uuidGenerator,
         private ProjectState $projectState,
         private TaskProjectValidator $projectValidator,
+        private TaskDataMapper $mapper,
     ) {
     }
 
@@ -32,7 +35,7 @@ final readonly class CreateTaskHandler
      * @throws TaskIdGenerationFailed
      * @throws TaskProjectLookupFailed
      */
-    public function handle(CreateTaskCommand $command): Task
+    public function handle(CreateTaskCommand $command): TaskData
     {
         $title = TaskTitle::fromString(value: $command->title);
         $projectId = $this->projectState->projectId() ?? throw new InvalidTaskProject(message: 'A project identifier is required.');
@@ -52,6 +55,6 @@ final readonly class CreateTaskHandler
         );
         $this->tasks->add(task: $task);
 
-        return $task;
+        return $this->mapper->fromDomain(task: $task);
     }
 }

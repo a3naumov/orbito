@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Application\Project\UseCase\UpdateProject;
 
+use Orbito\Core\Project\Application\Project\Data\Mapper\ProjectDataMapper;
+use Orbito\Core\Project\Application\Project\Data\Model\ProjectData;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\Exception\ProjectAuthenticationRequired;
 use Orbito\Core\Project\Application\User\Exception\ProjectUserLookupFailed;
@@ -25,6 +27,7 @@ final readonly class UpdateProjectHandler
     public function __construct(
         private ProjectRepository $projects,
         private UserState $userState,
+        private ProjectDataMapper $mapper,
     ) {
     }
 
@@ -39,7 +42,7 @@ final readonly class UpdateProjectHandler
      * @throws ProjectAuthenticationRequired
      * @throws ProjectUserLookupFailed
      */
-    public function handle(UpdateProjectCommand $command): Project
+    public function handle(UpdateProjectCommand $command): ProjectData
     {
         $userId = $this->userState->userId() ?? throw new ProjectAuthenticationRequired(message: 'Authentication is required.');
         $name = ProjectName::fromString(value: $command->name);
@@ -59,6 +62,6 @@ final readonly class UpdateProjectHandler
             throw new ProjectNotFound();
         }
 
-        return $updatedProject;
+        return $this->mapper->fromDomain(project: $updatedProject);
     }
 }

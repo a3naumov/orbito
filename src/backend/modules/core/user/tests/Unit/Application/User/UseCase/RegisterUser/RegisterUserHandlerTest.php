@@ -6,6 +6,7 @@ namespace Orbito\Core\User\Tests\Unit\Application\User\UseCase\RegisterUser;
 
 use Orbito\Core\User\Application\User\Contract\CompromisedPasswordChecker;
 use Orbito\Core\User\Application\User\Contract\PasswordHasher;
+use Orbito\Core\User\Application\User\Data\Mapper\UserDataMapper;
 use Orbito\Core\User\Application\User\Password\Rule\NotCompromisedPassword;
 use Orbito\Core\User\Application\User\UseCase\RegisterUser\RegisterUserCommand;
 use Orbito\Core\User\Application\User\UseCase\RegisterUser\RegisterUserHandler;
@@ -43,7 +44,13 @@ final class RegisterUserHandlerTest extends TestCase
             [new MinimumPasswordLength()],
             [new NotCompromisedPassword(checker: $checker)],
         ]);
-        $handler = new RegisterUserHandler(users: $users, uuidGenerator: $ids, passwords: $hasher, passwordPolicy: $policy);
+        $handler = new RegisterUserHandler(
+            users: $users,
+            uuidGenerator: $ids,
+            passwords: $hasher,
+            passwordPolicy: $policy,
+            mapper: new UserDataMapper(),
+        );
 
         $this->expectException(InvalidPassword::class);
         $this->expectExceptionMessage($message);

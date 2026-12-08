@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Orbito\Core\User\Application\User\UseCase\RegisterUser;
 
 use Orbito\Core\User\Application\User\Contract\PasswordHasher;
+use Orbito\Core\User\Application\User\Data\Mapper\UserDataMapper;
+use Orbito\Core\User\Application\User\Data\Model\UserData;
 use Orbito\Core\User\Application\User\Exception\PasswordHashingFailed;
 use Orbito\Core\User\Application\User\Exception\UserIdGenerationFailed;
 use Orbito\Core\User\Domain\User\Entity\User;
@@ -24,6 +26,7 @@ final readonly class RegisterUserHandler
         private UuidGenerator $uuidGenerator,
         private PasswordHasher $passwords,
         private PasswordPolicy $passwordPolicy,
+        private UserDataMapper $mapper,
     ) {
     }
 
@@ -34,7 +37,7 @@ final readonly class RegisterUserHandler
      * @throws PasswordHashingFailed
      * @throws UserIdGenerationFailed
      */
-    public function handle(RegisterUserCommand $command): User
+    public function handle(RegisterUserCommand $command): UserData
     {
         $email = UserEmail::fromString(value: $command->email);
 
@@ -57,6 +60,6 @@ final readonly class RegisterUserHandler
             throw new DuplicateUserEmail();
         }
 
-        return $user;
+        return $this->mapper->fromDomain(user: $user);
     }
 }
