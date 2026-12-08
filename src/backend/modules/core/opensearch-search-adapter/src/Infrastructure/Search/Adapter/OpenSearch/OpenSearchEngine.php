@@ -10,15 +10,15 @@ use OpenSearch\Exception\BadRequestHttpException;
 use OpenSearch\Exception\ConflictHttpException;
 use OpenSearch\Exception\HttpException;
 use OpenSearch\Exception\NotFoundHttpException;
-use Orbito\Shared\Search\Application\Search\Contract\SearchEngine;
-use Orbito\Shared\Search\Domain\Indexing\ValueObject\SearchDocumentVersion;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Search\Contract\SearchEngine;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Indexing\ValueObject\SearchDocumentVersion;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\Field\SearchField;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\Field\TextField;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\MatchMode;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\SearchQuery;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\SearchResult;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\TextMatch;
 use Orbito\Shared\Search\Domain\Search\Exception\SearchFailed;
-use Orbito\Shared\Search\Domain\Search\ValueObject\Field\SearchField;
-use Orbito\Shared\Search\Domain\Search\ValueObject\Field\TextField;
-use Orbito\Shared\Search\Domain\Search\ValueObject\MatchMode;
-use Orbito\Shared\Search\Domain\Search\ValueObject\SearchQuery;
-use Orbito\Shared\Search\Domain\Search\ValueObject\SearchResult;
-use Orbito\Shared\Search\Domain\Search\ValueObject\TextMatch;
 
 final class OpenSearchEngine implements SearchEngine
 {

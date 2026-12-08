@@ -13,6 +13,7 @@ final readonly class ProjectData
         public string $name,
         public string $key,
         public ?string $description,
+        public string $userId,
     ) {
     }
 
@@ -23,6 +24,20 @@ final readonly class ProjectData
             name: $project->name->toString(),
             key: $project->key->toString(),
             description: $project->description?->toString(),
+            userId: $project->userId->toString(),
         );
+    }
+
+    /**
+     * @return array{id: string, name: string, key: string, description: string|null}
+     */
+    public function publicFields(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'key' => $this->key,
+            'description' => $this->description,
+        ];
     }
 }

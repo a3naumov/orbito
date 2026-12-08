@@ -11,33 +11,26 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use OpenSearch\Client;
 use OpenSearch\GuzzleClientFactory;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Search\Contract\SearchEngine;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Search\OpenSearchResource;
+use Orbito\Core\OpenSearchSearchAdapter\Application\Search\OpenSearchResourceDefinition;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\Field\TextField;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\MatchMode;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\SearchCriteria;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\SearchIndex;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\TextMatch;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Orbito\Shared\Queue\Infrastructure\Queue\Adapter\Laravel\HandleQueuedMessage;
 use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
-use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexingProvider;
 use Orbito\Shared\Search\Application\Indexing\UseCase\IndexSearchDocument\IndexSearchDocumentMessage;
-use Orbito\Shared\Search\Application\Search\Contract\SearchEngine;
-use Orbito\Shared\Search\Application\Search\Contract\SearchIndexDefinition;
-use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
-use Orbito\Shared\Search\Application\Search\Contract\SearchResourceDataMapper;
-use Orbito\Shared\Search\Application\Search\Contract\SearchResourceProvider;
-use Orbito\Shared\Search\Application\Search\SearchProviders;
-use Orbito\Shared\Search\Application\Search\SearchResourceCollection;
-use Orbito\Shared\Search\Application\Search\SearchResourceRegistration;
+use Orbito\Shared\Search\Application\Search\SearchResources;
 use Orbito\Shared\Search\Domain\Search\Exception\SearchFailed;
-use Orbito\Shared\Search\Domain\Search\ValueObject\Field\TextField;
-use Orbito\Shared\Search\Domain\Search\ValueObject\MatchMode;
-use Orbito\Shared\Search\Domain\Search\ValueObject\SearchCriteria;
-use Orbito\Shared\Search\Domain\Search\ValueObject\SearchIndex;
-use Orbito\Shared\Search\Domain\Search\ValueObject\TextMatch;
-use Orbito\Shared\Search\Presentation\Search\Http\Presenter\SearchResourcePresenters;
 
 final class ProjectSearchTest extends TestCase
 {
@@ -194,7 +187,7 @@ final class ProjectSearchTest extends TestCase
         $client = new GuzzleClientFactory()->create(['base_uri' => $url, 'connect_timeout' => 1, 'timeout' => 3]);
         $this->signIn();
         $otherIndex = $index.'-notes';
-        $this->registerNotesProvider(index: $otherIndex);
+        $this->registerNotesResource(index: $otherIndex);
 
         try {
             DB::table('projects')->insert([
@@ -267,42 +260,25 @@ final class ProjectSearchTest extends TestCase
         }
     }
 
-    private function registerNotesProvider(string $index): void
+    private function registerNotesResource(string $index): void
     {
-        $definition = self::createConfiguredStub(SearchIndexDefinition::class, [
-            'index' => new SearchIndex(name: $index, fields: [new TextField(name: 'title')], sortFields: []),
-        ]);
-        $result = self::createConfiguredStub(SearchResource::class, ['toIndexResource' => ['title' => 'Atlas note']]);
-        $dataMapper = self::createConfiguredStub(SearchResourceDataMapper::class, [
-            'map' => (object) ['id' => self::EXISTING, 'title' => 'Atlas note'],
-        ]);
-        $search = $this->createStub(SearchResourceProvider::class);
-        $search->method('criteria')->willReturn(new SearchCriteria(
-            matches: [new TextMatch(field: 'title', text: 'atlas', mode: MatchMode::Words)],
-            filters: [],
-        ));
-        $search->method('results')->willReturnCallback(
-            static fn (array $ids): SearchResourceCollection => new SearchResourceCollection(
-                resources: in_array(self::EXISTING, $ids, true) ? [self::EXISTING => $result] : [],
+        $this->app->make(SearchResources::class)->register(
+            type: 'notes',
+            factory: fn (): OpenSearchResource => new OpenSearchResource(
+                engine: $this->app->make(SearchEngine::class),
+                definition: new OpenSearchResourceDefinition(
+                    index: static fn (): SearchIndex => new SearchIndex(name: $index, fields: [new TextField(name: 'title')], sortFields: []),
+                    criteria: static fn (string $text): SearchCriteria => new SearchCriteria(
+                        matches: [new TextMatch(field: 'title', text: $text, mode: MatchMode::Words)],
+                        filters: [],
+                    ),
+                    results: static fn (array $ids): array => in_array(self::EXISTING, $ids, true)
+                        ? [self::EXISTING => ['id' => self::EXISTING, 'title' => 'Atlas note']]
+                        : [],
+                    document: static fn (string $id): ?array => self::EXISTING === $id ? ['title' => 'Atlas note'] : null,
+                    idsAfter: static fn (?string $cursor): array => null === $cursor ? [self::EXISTING] : [],
+                ),
             ),
-        );
-        $indexing = $this->createStub(SearchIndexingProvider::class);
-        $indexing->method('resource')->willReturnCallback(static fn (string $id): ?SearchResource => self::EXISTING === $id ? $result : null);
-        $indexing->method('idsAfter')->willReturnCallback(static fn (?string $cursor): array => null === $cursor ? [self::EXISTING] : []);
-
-        $this->app->make(SearchProviders::class)->register(
-            resource: 'notes',
-            registration: new SearchResourceRegistration(
-                index: static fn (): SearchIndexDefinition => $definition,
-                search: static fn (): SearchResourceProvider => $search,
-                indexing: static fn (): SearchIndexingProvider => $indexing,
-                dataMapper: static fn (): SearchResourceDataMapper => $dataMapper,
-            ),
-        );
-        $this->app->make(SearchResourcePresenters::class)->register(
-            resource: 'notes',
-            dataClass: \stdClass::class,
-            present: static fn (\stdClass $data): JsonResource => new JsonResource((array) $data),
         );
     }
 

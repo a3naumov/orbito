@@ -11,9 +11,9 @@ use Orbito\Shared\ApiKit\Domain\Sorting\Exception\InvalidSort;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
 use Orbito\Shared\ApiKit\Presentation\Pagination\Http\Request\PaginationRequest;
 use Orbito\Shared\ApiKit\Presentation\Sorting\Http\Request\SortRule;
-use Orbito\Shared\Search\Application\Search\SearchProviders;
+use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
+use Orbito\Shared\Search\Application\Search\SearchResources;
 use Orbito\Shared\Search\Domain\Search\Exception\SearchFailed;
-use Orbito\Shared\Search\Domain\Search\ValueObject\SearchQuery;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
@@ -79,8 +79,22 @@ final class SearchRequest extends PaginationRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $this->validateProviderAndSorting(validator: $validator);
-            $this->validateWindow(validator: $validator);
+            $type = $validator->getData()['type'] ?? null;
+
+            if (!is_string($type) || $validator->errors()->has('type')) {
+                return;
+            }
+
+            $resource = app(SearchResources::class)->find(type: $type);
+
+            if (null === $resource) {
+                $validator->errors()->add('type', 'The selected search type is invalid.');
+
+                return;
+            }
+
+            $this->validateSorting(validator: $validator, resource: $resource);
+            $this->validateWindow(validator: $validator, maxResults: $resource->maxResultWindow());
         });
     }
 
@@ -123,28 +137,13 @@ final class SearchRequest extends PaginationRequest
     /**
      * @throws SearchFailed
      */
-    private function validateProviderAndSorting(Validator $validator): void
+    private function validateSorting(Validator $validator, SearchResource $resource): void
     {
-        $data = $validator->getData();
-        $resource = $data['type'] ?? null;
-
-        if (!is_string($resource) || $validator->errors()->has('type')) {
-            return;
-        }
-
-        $registration = app(SearchProviders::class)->find(resource: $resource);
-
-        if (null === $registration) {
-            $validator->errors()->add('type', 'The selected search type is invalid.');
-
-            return;
-        }
-
         if ($validator->errors()->has('sort')) {
             return;
         }
 
-        $sort = $data['sort'] ?? null;
+        $sort = $validator->getData()['sort'] ?? null;
 
         if (null === $sort) {
             $this->sorting = new SortParameters();
@@ -153,7 +152,7 @@ final class SearchRequest extends PaginationRequest
         }
 
         if (is_string($sort)) {
-            $rule = new SortRule(allowedFields: $registration->index()->sortFieldNames());
+            $rule = new SortRule(allowedFields: $resource->sortFieldNames());
 
             try {
                 $this->sorting = $rule->parameters(value: $sort);
@@ -164,11 +163,11 @@ final class SearchRequest extends PaginationRequest
     }
 
     /**
-     * @throws \InvalidArgumentException
+     * @param positive-int|null $maxResults
      */
-    private function validateWindow(Validator $validator): void
+    private function validateWindow(Validator $validator, ?int $maxResults): void
     {
-        if ($validator->errors()->hasAny(['page', 'per_page'])) {
+        if (null === $maxResults || $validator->errors()->hasAny(['page', 'per_page'])) {
             return;
         }
 
@@ -176,8 +175,8 @@ final class SearchRequest extends PaginationRequest
         $page = filter_var($data['page'] ?? PageParameters::DEFAULT_PAGE, \FILTER_VALIDATE_INT);
         $perPage = filter_var($data['per_page'] ?? PageParameters::DEFAULT_PER_PAGE, \FILTER_VALIDATE_INT);
 
-        if (false !== $page && false !== $perPage && !SearchQuery::fitsWindow(pagination: new PageParameters(page: $page, perPage: $perPage))) {
-            $validator->errors()->add('page', 'The requested page exceeds the first 10,000 search results.');
+        if (false !== $page && false !== $perPage && $page > intdiv($maxResults, $perPage)) {
+            $validator->errors()->add('page', sprintf('The requested page exceeds the first %s search results.', number_format($maxResults)));
         }
     }
 }

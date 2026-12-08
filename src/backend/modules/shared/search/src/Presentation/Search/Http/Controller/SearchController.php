@@ -6,11 +6,11 @@ namespace Orbito\Shared\Search\Presentation\Search\Http\Controller;
 
 use Dedoc\Scramble\Attributes\Header as ApiHeader;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
 use Orbito\Shared\Search\Application\Search\UseCase\PerformSearch\PerformSearchHandler;
 use Orbito\Shared\Search\Application\Search\UseCase\PerformSearch\PerformSearchQuery;
-use Orbito\Shared\Search\Presentation\Search\Http\Presenter\SearchResourcePresenters;
 use Orbito\Shared\Search\Presentation\Search\Http\Request\SearchRequest;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,7 +19,6 @@ final readonly class SearchController
     public function __construct(
         private ApiExceptionResponder $errors,
         private PageResponseFactory $pages,
-        private SearchResourcePresenters $presenters,
     ) {
     }
 
@@ -47,9 +46,8 @@ final readonly class SearchController
     public function __invoke(SearchRequest $request, PerformSearchHandler $handler): Response
     {
         try {
-            $resource = $request->resource();
             $page = $handler->handle(query: new PerformSearchQuery(
-                resource: $resource,
+                resource: $request->resource(),
                 text: $request->text(),
                 pagination: $request->parameters(),
                 sorting: $request->sorting(),
@@ -57,7 +55,7 @@ final readonly class SearchController
             $response = $this->pages->make(
                 page: $page,
                 request: $request,
-                resource: $this->presenters->get(resource: $resource),
+                resource: static fn (array $item): JsonResource => new JsonResource($item),
             );
             $response->headers->set('Accept-Query', 'application/json');
             $response->headers->set('Cache-Control', 'private, no-store');

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloquent\Repository;
 
 use Illuminate\Database\UniqueConstraintViolationException;
-use Orbito\Core\Project\Application\Project\Search\Index\ProjectSearchIndex;
+use Orbito\Core\Project\Application\Project\Contract\ProjectChangeNotifier;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectKeyAlreadyInUse;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
@@ -19,7 +19,6 @@ use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
 use Orbito\Shared\ApiKit\Infrastructure\Sorting\Adapter\Laravel\Persistence\Eloquent\EloquentSort;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
-use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
 
 final readonly class EloquentProjectRepository implements ProjectRepository
 {
@@ -33,14 +32,14 @@ final readonly class EloquentProjectRepository implements ProjectRepository
     public function __construct(
         private ProjectMapper $mapper,
         private EloquentSort $sort,
-        private SearchIndexScheduler $searchIndex,
+        private ProjectChangeNotifier $changes,
     ) {
     }
 
     public function add(Project $project): void
     {
         $model = $this->mapper->fromDomain(project: $project);
-        $this->write(model: $model, id: $model->id, operation: static fn (): bool => $model->save());
+        $this->write(model: $model, id: $project->id, operation: static fn (): bool => $model->save());
     }
 
     public function find(Uuid $id): ?Project
@@ -131,7 +130,7 @@ final readonly class EloquentProjectRepository implements ProjectRepository
 
         return 1 === $this->write(
             model: $model,
-            id: $model->id,
+            id: $project->id,
             operation: static fn (): int => $query->update([
                 'name' => $model->name,
                 'key' => $model->key,
@@ -146,7 +145,7 @@ final readonly class EloquentProjectRepository implements ProjectRepository
         $query->whereKey($id->toString());
         $query->where('user_id', $userId->toString());
 
-        return $this->write(model: $query->getModel(), id: $id->toString(), operation: static fn (): bool => 1 === $query->delete());
+        return $this->write(model: $query->getModel(), id: $id, operation: static fn (): bool => 1 === $query->delete());
     }
 
     /**
@@ -159,7 +158,7 @@ final readonly class EloquentProjectRepository implements ProjectRepository
      * @throws ProjectKeyAlreadyInUse
      * @throws ProjectWriteFailed
      */
-    private function write(ProjectModel $model, string $id, \Closure $operation): mixed
+    private function write(ProjectModel $model, Uuid $id, \Closure $operation): mixed
     {
         try {
             $connection = $model->getConnection();
@@ -168,7 +167,7 @@ final readonly class EloquentProjectRepository implements ProjectRepository
                 $result = $operation();
 
                 if (true === $result || 1 === $result) {
-                    $this->searchIndex->schedule(resource: ProjectSearchIndex::RESOURCE, id: $id);
+                    $this->changes->changed(id: $id);
                 }
 
                 return $result;

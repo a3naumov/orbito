@@ -11,9 +11,9 @@ use OpenSearch\Client;
 use OpenSearch\GuzzleClientFactory;
 use Orbito\Core\OpenSearchSearchAdapter\Infrastructure\Search\Adapter\OpenSearch\OpenSearchClientFactory;
 use Orbito\Core\OpenSearchSearchAdapter\Infrastructure\Search\Adapter\OpenSearch\OpenSearchEngine;
-use Orbito\Shared\Search\Domain\Search\ValueObject\Field\BooleanField;
-use Orbito\Shared\Search\Domain\Search\ValueObject\Field\KeywordField;
-use Orbito\Shared\Search\Domain\Search\ValueObject\Field\TextField;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\Field\BooleanField;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\Field\KeywordField;
+use Orbito\Core\OpenSearchSearchAdapter\Domain\Search\ValueObject\Field\TextField;
 use PHPUnit\Framework\TestCase;
 
 final class OpenSearchEngineTest extends TestCase

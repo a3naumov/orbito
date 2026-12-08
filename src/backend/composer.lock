@@ -3040,12 +3040,13 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/opensearch-search-adapter",
-                "reference": "ed74214521d89e6d0fba80f179a40a18b6d021af"
+                "reference": "0677fd44cbf126ec02a83b6353fd749de820c9ca"
             },
             "require": {
                 "guzzlehttp/guzzle": "^8.0",
                 "laravel/framework": "^13.0",
                 "opensearch-project/opensearch-php": "^2.7",
+                "orbito/shared-api-kit": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
                 "orbito/shared-search": "^0.1.0",
                 "php": "~8.5.0"
@@ -3063,7 +3064,7 @@
                     "Orbito\\Core\\OpenSearchSearchAdapter\\": "src/"
                 }
             },
-            "description": "OpenSearch engine adapter for Orbito Search.",
+            "description": "OpenSearch resource definitions, search, and indexing for Orbito.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -3075,7 +3076,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/project",
-                "reference": "0dde3935c4e9e73634234317fbbef850a4e39d57"
+                "reference": "4a483843f878267d958bc284f989c7f3392467fa"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3083,7 +3084,6 @@
                 "orbito/shared-api-kit": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
-                "orbito/shared-search": "^0.1.0",
                 "php": "~8.5.0"
             },
             "type": "library",
@@ -3217,10 +3217,11 @@
             "dist": {
                 "type": "path",
                 "url": "modules/integration/project",
-                "reference": "637d5a01f232884b6e810be9263a9a52acdabcac"
+                "reference": "d681f8d44dea231880a01605dd6f9886da0a61a8"
             },
             "require": {
                 "laravel/framework": "^13.0",
+                "orbito/core-opensearch-search-adapter": "^0.1.0",
                 "orbito/core-project": "^0.1.0",
                 "orbito/integration-user": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
@@ -3444,7 +3445,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/shared/search",
-                "reference": "e7beb0fc0fbf6c7403023cede0a1e00efa19cc93"
+                "reference": "4ca31d25cec32184ae5f9a1846e9b72d4afbe926"
             },
             "require": {
                 "laravel/framework": "^13.0",
@@ -3466,7 +3467,7 @@
                     "Orbito\\Shared\\Search\\": "src/"
                 }
             },
-            "description": "Search and indexing contracts and workflows for Orbito modules.",
+            "description": "Search request routing and queued resource synchronization for Orbito modules.",
             "transport-options": {
                 "symlink": true,
                 "relative": true

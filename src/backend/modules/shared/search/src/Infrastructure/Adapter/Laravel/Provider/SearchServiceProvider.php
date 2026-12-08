@@ -10,12 +10,11 @@ use Orbito\Shared\Queue\Infrastructure\Queue\Adapter\Laravel\QueueMessageHandler
 use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexBatchScheduler;
 use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
 use Orbito\Shared\Search\Application\Indexing\QueueSearchIndexScheduler;
-use Orbito\Shared\Search\Application\Search\SearchProviders;
+use Orbito\Shared\Search\Application\Search\SearchResources;
 use Orbito\Shared\Search\Infrastructure\Indexing\Adapter\Laravel\LaravelSearchIndexBatchScheduler;
 use Orbito\Shared\Search\Infrastructure\Search\Adapter\Laravel\Exception\Mapper\SearchAuthenticationRequiredMapper;
 use Orbito\Shared\Search\Infrastructure\Search\Adapter\Laravel\Exception\Mapper\SearchFailedMapper;
 use Orbito\Shared\Search\Presentation\Console\Command\ReindexSearchCommand;
-use Orbito\Shared\Search\Presentation\Search\Http\Presenter\SearchResourcePresenters;
 
 final class SearchServiceProvider extends ModuleServiceProvider
 {
@@ -35,8 +34,7 @@ final class SearchServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         parent::register();
-        $this->app->singleton(SearchProviders::class);
-        $this->app->singleton(SearchResourcePresenters::class);
+        $this->app->singleton(SearchResources::class);
     }
 
     /**

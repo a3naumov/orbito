@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "orbito/shared-search",
     "version": "0.1.0",
-    "description": "Search and indexing contracts and workflows for Orbito modules.",
+    "description": "Search request routing and queued resource synchronization for Orbito modules.",
     "type": "library",
     "require": {
         "php": "~8.5.0",

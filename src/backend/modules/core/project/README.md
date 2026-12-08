@@ -7,7 +7,6 @@
 ## Capabilities
 
 - List the authenticated user's projects with `GET /api/projects?page=1&per_page=20` and create projects with `POST /api/projects`. Pagination totals count only that user's active projects.
-- Search the authenticated user's active projects through `QUERY /api/search` with `type` set to `projects`.
 - Read, update, and archive the authenticated user's own project with `GET`, `PUT`, and `DELETE` at `/api/projects/{id}`. Archiving is an idempotent soft delete that hides the project from active lists.
 - Generate UUIDv7 identifiers for new projects and track creation, update, and deletion timestamps in PostgreSQL.
 - Store a short project key and an optional plain-text description. Responses include `id`, `name`, `key`, and `description`.
@@ -16,7 +15,7 @@
 
 1. To add the package to the backend, run `composer require orbito/core-project` from the backend root. Laravel discovers `ProjectServiceProvider` automatically.
 2. Run `php bin/artisan migrate` from the backend root to apply the Project migrations.
-3. Install `orbito/integration-project` to connect Project to User and register Projects search. [Project Integration setup](../../integration/project/README.md#setup)
+3. Install `orbito/integration-project` to connect Project to User. [Project Integration setup](../../integration/project/README.md#setup)
 
 ## Usage
 
@@ -33,15 +32,4 @@ The API returns HTTP `201` on creation. Use the same fields with `PUT /api/proje
 
 List projects with `GET /api/projects?sort=name,-key&page=1&per_page=20` to sort by `name` ascending and then by `key` descending. The supported sort fields are `name` and `key`. Projects with equal sort values are ordered by `id` ascending, which is also the default order when `sort` is omitted.
 
-Search with a bearer token and a JSON object containing `type` and `q`. Include `page`, `per_page`, or `sort` to override the search defaults.
-
-```sh
-curl --request QUERY http://localhost/api/search \
-    --header "Authorization: Bearer $ACCESS_TOKEN" \
-    --header 'Content-Type: application/json' \
-    --data '{"type":"projects","q":"atl","page":1,"per_page":20,"sort":"name,-key"}'
-```
-
-Search matches the final word as a prefix in project names, the beginning of a key, and whole words in descriptions. Exact keys receive a relevance boost. Search defaults to relevance order, with equal results ordered by `id`. Search pages must end within the first 10,000 hits.
-
-Project changes are indexed asynchronously. A page can contain fewer records while the index catches up, and `meta.total` reflects the index at the time of the search. [Indexing and recovery](../../shared/search/README.md#usage)
+Implement `ProjectChangeNotifier` to react to project creation, updates, and soft deletion. The repository calls it inside the write transaction. Project Integration uses this port to schedule index updates. [Project search](../../integration/project/README.md#usage)

@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | [orbito/core-auth](modules/core/auth/README.md) | 0.1.0 | Authenticate users with access tokens and refresh cookies. |
 | [orbito/core-kafka-queue-adapter](modules/core/kafka-queue-adapter/README.md) | 0.1.0 | Use Kafka as the Laravel queue transport. |
-| [orbito/core-opensearch-search-adapter](modules/core/opensearch-search-adapter/README.md) | 0.1.0 | Use OpenSearch as the shared search engine. |
+| [orbito/core-opensearch-search-adapter](modules/core/opensearch-search-adapter/README.md) | 0.1.0 | Define, query, and synchronize OpenSearch resources. |
 | [orbito/core-project](modules/core/project/README.md) | 0.1.0 | Manage projects through the Project CRUD API. |
 | [orbito/core-task](modules/core/task/README.md) | 0.1.0 | Create, list, read, update, and delete tasks through the Task API. |
 | [orbito/core-user](modules/core/user/README.md) | 0.1.0 | Register users, manage password hashes, and read the current user's UUID and email. |
@@ -35,7 +35,7 @@
 | [orbito/shared-identity](modules/shared/identity/README.md) | 0.1.0 | Work with UUID value objects and generate UUIDv7 identifiers. |
 | [orbito/shared-module-kit](modules/shared/module-kit/README.md) | 0.1.0 | Register module routes and migrations through a common Laravel service provider. |
 | [orbito/shared-queue](modules/shared/queue/README.md) | 0.1.0 | Dispatch application messages through Laravel queues with a transactional PostgreSQL outbox. |
-| [orbito/shared-search](modules/shared/search/README.md) | 0.1.0 | Register search providers, query a resource type and synchronize its index. |
+| [orbito/shared-search](modules/shared/search/README.md) | 0.1.0 | Route search requests and queued synchronization by resource type. |
 
 ## Integration
 
