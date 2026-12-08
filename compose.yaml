@@ -21,7 +21,7 @@ services:
     init: true
     stop_grace_period: 75s
     restart: unless-stopped
-    env_file:
+    env_file: &backend-env
       - path: ./src/backend/.env.example
         required: true
       - path: ./src/backend/.env
@@ -33,15 +33,15 @@ services:
         condition: service_started
       opensearch:
         condition: service_started
-      kafka:
-        condition: service_started
+      kafka-init:
+        condition: service_completed_successfully
     networks:
       - backend
       - opensearch
       - kafka
 
   kafka:
-    image: apache/kafka:4.3.0
+    image: &kafka-image apache/kafka:4.3.0
     restart: unless-stopped
     environment:
       CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
@@ -60,6 +60,24 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
     networks:
+      - kafka
+
+  kafka-init:
+    image: *kafka-image
+    env_file: *backend-env
+    entrypoint: ["/bin/sh", "/opt/kafka/setup/provision-topics.sh"]
+    volumes:
+      - type: bind
+        source: ./docker/kafka
+        target: /opt/kafka/setup
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      kafka:
+        condition: service_started
+    networks:
+      - backend
       - kafka
 
   postgres:

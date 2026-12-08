@@ -10,7 +10,6 @@ use Illuminate\Queue\QueueManager;
 use Orbito\Core\KafkaQueueAdapter\Infrastructure\Queue\Adapter\Kafka\KafkaBroker;
 use Orbito\Core\KafkaQueueAdapter\Infrastructure\Queue\Adapter\Laravel\KafkaJob;
 use Orbito\Core\KafkaQueueAdapter\Infrastructure\Queue\Adapter\Laravel\KafkaQueue;
-use Orbito\Core\KafkaQueueAdapter\Presentation\Console\Command\ProvisionKafkaTopicsCommand;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
 use Orbito\Shared\Queue\Domain\Queue\Exception\QueueTransportFailed;
@@ -56,9 +55,5 @@ final class KafkaQueueAdapterServiceProvider extends ModuleServiceProvider
                 }
             }
         });
-
-        if ($this->app->runningInConsole()) {
-            $this->commands([ProvisionKafkaTopicsCommand::class]);
-        }
     }
 }

@@ -29,7 +29,7 @@ services:
       target: production
     cpus: ${SERVICE_BACKEND_CPUS:-1}
     mem_limit: ${SERVICE_BACKEND_MEM_LIMIT:-512m}
-    env_file:
+    env_file: &backend-prod-env
       - path: ./src/backend/.env.prod
         required: true
     healthcheck:
@@ -45,6 +45,10 @@ services:
         condition: service_healthy
       opensearch:
         condition: service_healthy
+
+  kafka-init:
+    env_file: *backend-prod-env
+    depends_on:
       kafka:
         condition: service_healthy
 

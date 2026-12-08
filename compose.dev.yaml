@@ -26,12 +26,12 @@ services:
         target: /app
     environment:
       TEST_DB_HOST: postgres-test
-    env_file:
+    env_file: &backend-dev-env
       - path: ./src/backend/.env.dev
         required: true
       - path: ./src/backend/.env.dev.local
         required: false
-    extra_hosts:
+    extra_hosts: &backend-dev-hosts
       - host.docker.internal:host-gateway
     ports:
       - "127.0.0.1:${SERVICE_BACKEND_PORT:-8080}:8000"
@@ -47,6 +47,10 @@ services:
             - modules/shared/search/**
         - action: rebuild
           path: ./docker/backend
+
+  kafka-init:
+    env_file: *backend-dev-env
+    extra_hosts: *backend-dev-hosts
 
   frontend:
     container_name: ${COMPOSE_PROJECT_NAME}-frontend
