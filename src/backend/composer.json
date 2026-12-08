@@ -10,6 +10,7 @@
         "laravel/octane": "^2.25.0",
         "orbito/core-auth": "^0.1.0",
         "orbito/core-project": "^0.1.0",
+        "orbito/core-search-adapter-opensearch": "^0.1.0",
         "orbito/core-task": "^0.1.0",
         "orbito/core-user": "^0.1.0",
         "orbito/integration-auth": "^0.1.0",
