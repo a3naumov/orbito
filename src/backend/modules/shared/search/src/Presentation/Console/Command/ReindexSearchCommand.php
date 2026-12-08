@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Orbito\Shared\Search\Presentation\Console\Command;
 
 use Illuminate\Console\Command;
-use Illuminate\Database\DatabaseManager;
-use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
-use Orbito\Shared\Search\Application\Indexing\SearchIndexer;
-use Orbito\Shared\Search\Application\Search\SearchProviders;
+use Orbito\Shared\Search\Application\Indexing\UseCase\ReindexSearchResource\ReindexSearchResourceCommand;
+use Orbito\Shared\Search\Application\Indexing\UseCase\ReindexSearchResource\ReindexSearchResourceHandler;
+use Orbito\Shared\Search\Domain\Indexing\Exception\SearchResourceNotRegistered;
 
 final class ReindexSearchCommand extends Command
 {
@@ -16,33 +15,22 @@ final class ReindexSearchCommand extends Command
 
     protected $description = 'Create the search index and queue existing records for a resource type.';
 
-    public function handle(SearchProviders $providers, SearchIndexer $indexer, SearchIndexScheduler $scheduler, DatabaseManager $db): int
+    public function handle(ReindexSearchResourceHandler $handler): int
     {
         $type = $this->argument('type');
 
-        if (!is_string($type) || null === ($registration = $providers->find(resource: $type))) {
+        if (!is_string($type)) {
             $this->error('Unknown search provider.');
 
             return self::FAILURE;
         }
 
-        $cursor = null;
-        $count = 0;
-
         try {
-            $provider = $registration->indexing();
-            $indexer->ensure(index: $registration->index());
-            $connection = $db->connection();
+            $count = $handler->handle(command: new ReindexSearchResourceCommand(resource: $type));
+        } catch (SearchResourceNotRegistered) {
+            $this->error('Unknown search provider.');
 
-            while ([] !== ($ids = $provider->idsAfter(cursor: $cursor, limit: 500))) {
-                $connection->transaction(static function () use ($scheduler, $type, $ids): void {
-                    foreach ($ids as $id) {
-                        $scheduler->schedule(resource: $type, id: $id);
-                    }
-                });
-                $count += count($ids);
-                $cursor = $ids[array_key_last($ids)];
-            }
+            return self::FAILURE;
         } catch (\Throwable $exception) {
             report($exception);
             $this->error($exception->getMessage());

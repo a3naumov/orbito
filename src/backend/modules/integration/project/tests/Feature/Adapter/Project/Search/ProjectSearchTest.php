@@ -20,6 +20,7 @@ use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Orbito\Shared\Queue\Infrastructure\Queue\Adapter\Laravel\HandleQueuedMessage;
+use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexScheduler;
 use Orbito\Shared\Search\Application\Indexing\Contract\SearchIndexingProvider;
 use Orbito\Shared\Search\Application\Indexing\UseCase\IndexSearchDocument\IndexSearchDocumentMessage;
 use Orbito\Shared\Search\Application\Search\Contract\SearchEngine;
@@ -30,6 +31,7 @@ use Orbito\Shared\Search\Application\Search\Contract\SearchResourceProvider;
 use Orbito\Shared\Search\Application\Search\SearchProviders;
 use Orbito\Shared\Search\Application\Search\SearchResourceCollection;
 use Orbito\Shared\Search\Application\Search\SearchResourceRegistration;
+use Orbito\Shared\Search\Domain\Search\Exception\SearchFailed;
 use Orbito\Shared\Search\Domain\Search\ValueObject\Field\TextField;
 use Orbito\Shared\Search\Domain\Search\ValueObject\MatchMode;
 use Orbito\Shared\Search\Domain\Search\ValueObject\SearchCriteria;
@@ -136,6 +138,38 @@ final class ProjectSearchTest extends TestCase
         $this->assertDatabaseHas('queue_outbox', ['queue' => 'search-index', 'attempts' => 1]);
         self::assertSame($id, $this->outboxMessages()[0]->id);
         $this->assertDatabaseHas('projects', ['id' => $id]);
+    }
+
+    public function testReindexRollsBackOnlyTheFailedOutboxBatch(): void
+    {
+        $projects = array_map(static fn (int $number): array => [
+            'id' => sprintf('00000000-0000-4000-8000-%012d', $number),
+            'user_id' => self::OWNER,
+            'name' => 'Project '.$number,
+            'key' => 'P'.$number,
+        ], range(1, 502));
+        DB::table('projects')->insert($projects);
+        $this->mock(SearchEngine::class)->shouldReceive('ensureIndex')->once();
+
+        $scheduler = $this->app->make(SearchIndexScheduler::class);
+        $this->mock(SearchIndexScheduler::class)->shouldReceive('schedule')->times(502)->andReturnUsing(
+            static function (string $resource, string $id) use ($scheduler, $projects): void {
+                if ($projects[501]['id'] === $id) {
+                    throw new SearchFailed(message: 'Could not schedule search indexing.');
+                }
+
+                $scheduler->schedule(resource: $resource, id: $id);
+            },
+        );
+
+        $this->artisan('search:reindex', ['type' => 'projects'])
+            ->expectsOutput('Could not schedule search indexing.')
+            ->assertExitCode(1);
+
+        self::assertSame(
+            array_column(array_slice($projects, 0, 500), 'id'),
+            array_map(static fn (IndexSearchDocumentMessage $message): string => $message->id, $this->outboxMessages()),
+        );
     }
 
     public function testSearchAndIndexLifecycleAgainstOpenSearch(): void
