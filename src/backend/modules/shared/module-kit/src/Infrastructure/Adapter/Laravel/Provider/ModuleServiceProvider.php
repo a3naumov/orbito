@@ -14,6 +14,13 @@ use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Modu
 abstract class ModuleServiceProvider extends ServiceProvider
 {
     /**
+     * List concrete classes or map an abstract type to its singleton implementation.
+     *
+     * @var array<int|class-string, class-string>
+     */
+    public array $singletons = [];
+
+    /**
      * @var list<string>|null
      */
     protected ?array $configs = null;

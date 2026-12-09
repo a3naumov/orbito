@@ -62,7 +62,7 @@ final class ApiDocumentationAccessTest extends TestCase
             ->assertJsonPath('paths./search/{resource}.query.requestBody.required', true)
             ->assertJsonStructure(['paths' => ['/search/{resource}' => ['query' => [
                 'requestBody' => ['content' => ['application/json' => ['schema']]],
-                'responses' => ['501'],
+                'responses' => ['404', '501'],
             ]]]])
             ->assertJsonStructure(['components' => ['schemas' => ['SearchRequest' => ['properties' => [
                 'query', 'page', 'per_page', 'sort',

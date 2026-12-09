@@ -47,6 +47,15 @@ final class SearchControllerTest extends TestCase
             ->assertJsonPath('error.code', 'search_not_implemented');
     }
 
+    public function testRejectsAnUnregisteredResource(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+
+        $this->queryJson('/api/search/unknown', ['query' => 'atlas'])
+            ->assertNotFound()
+            ->assertJsonPath('error.code', 'not_found');
+    }
+
     public function testRejectsMissingOrUnsupportedContentType(): void
     {
         $this->withoutMiddleware(Authenticate::class);

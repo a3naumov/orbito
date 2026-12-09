@@ -66,6 +66,6 @@ Configuration, route, and migration paths are relative to the module root. The p
 
 Create one `ExceptionMapper` implementation per source exception under `src/Infrastructure/<Subdomain>/Adapter/Laravel/Exception/Mapper/`. Declare the source type with `@implements ExceptionMapper<InvalidName>`. Have `mapping()` return a closure that accepts the concrete source exception and returns the mapped `Throwable`. The provider resolves the mapper through Laravel's container, and Laravel uses the closure's parameter type to select the mapping.
 
-Use the module's `$bindings` property for regular interface bindings. Use `$scopedBindings` for services shared within a request or job and `$fallbackBindings` for defaults that apply when an interface has no binding. When overriding `register()` or `boot()`, call the corresponding parent method before module-specific logic.
+Use the module's `$bindings` property for regular interface bindings. For singletons, list concrete classes in `$singletons` or map an interface to its implementation in the same property. Use `$scopedBindings` for services shared within a request or job and `$fallbackBindings` for defaults that apply when an interface has no binding. When overriding `register()` or `boot()`, call the corresponding parent method before module-specific logic.
 
 Override `loadModuleConfigs()`, `loadModuleRoutes()`, `loadModuleMigrations()`, or `loadModuleExceptionMappers()` for custom registration logic. Override `loadModuleResources()` to customize resource loading during `boot()`.

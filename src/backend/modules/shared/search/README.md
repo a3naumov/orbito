@@ -7,11 +7,13 @@
 ## Capabilities
 
 - Accept authenticated `QUERY /api/search/{resource}` requests with a JSON object for search text, pagination, and sorting.
-- Return HTTP 501 with `search_not_implemented` after validating the request. Resource registration and search execution are planned for a later release.
+- Resolve resource types through `SearchResourceRegistry`. Core Project registers `projects` during application boot.
+- Return HTTP 501 with `search_not_implemented` for a registered resource. An unknown resource returns HTTP 404 with `not_found`.
 
 ## Setup
 
 1. Install `orbito/shared-search` from the backend Composer project. Laravel discovers its service provider automatically.
+2. Implement `SearchResource` and register the instance through `SearchResourceRegistry::register()` in the resource module's service provider. Each type can be registered once.
 
 ## Usage
 
