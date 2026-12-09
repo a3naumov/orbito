@@ -4,38 +4,39 @@ declare(strict_types=1);
 
 namespace Orbito\Shared\Search\Presentation\Search\Http\Controller;
 
-use Illuminate\Http\JsonResponse;
-use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
+use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
+use Orbito\Shared\Search\Application\Search\Exception\SearchResourceNotFound;
+use Orbito\Shared\Search\Application\Search\UseCase\PerformSearch\PerformSearchHandler;
+use Orbito\Shared\Search\Application\Search\UseCase\PerformSearch\PerformSearchQuery;
+use Orbito\Shared\Search\Presentation\Search\Http\Factory\SearchQueryFactory;
 use Orbito\Shared\Search\Presentation\Search\Http\Request\SearchRequest;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final readonly class SearchController
 {
     public function __construct(
-        private SearchResourceRegistry $resources,
+        private SearchQueryFactory $queries,
+        private PerformSearchHandler $search,
+        private ApiExceptionResponder $errors,
+        private PageResponseFactory $pages,
     ) {
     }
 
-    /**
-     * Validate a search request for a resource.
-     *
-     * Omit all search options by sending an empty JSON object.
-     * A registered resource currently returns HTTP 501. An unknown resource returns HTTP 404.
-     *
-     * @throws NotFoundHttpException
-     * @throws \InvalidArgumentException
-     */
-    public function __invoke(SearchRequest $request, string $resource): JsonResponse
+    public function __invoke(SearchRequest $request, string $resource): Response
     {
-        if (null === $this->resources->find(type: $resource)) {
-            throw new NotFoundHttpException();
-        }
+        try {
+            $searchQuery = $this->queries->make(request: $request, resource: $resource);
+            $result = $this->search->handle(query: new PerformSearchQuery(searchQuery: $searchQuery));
+            $page = new Page(items: $result->ids, parameters: $searchQuery->pagination, total: $result->total);
 
-        return new JsonResponse([
-            'error' => [
-                'code' => 'search_not_implemented',
-                'message' => 'Search is not implemented yet.',
-            ],
-        ], JsonResponse::HTTP_NOT_IMPLEMENTED, ['Cache-Control' => 'no-store']);
+            return $this->pages->make(page: $page, request: $request);
+        } catch (SearchResourceNotFound $exception) {
+            throw new NotFoundHttpException(previous: $exception);
+        } catch (\Throwable $exception) {
+            return $this->errors->respond(request: $request, exception: $exception);
+        }
     }
 }

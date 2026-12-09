@@ -7,6 +7,8 @@ namespace Orbito\Shared\Search\Tests\Feature\Presentation\Search\Http\Controller
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Testing\TestResponse;
+use Orbito\Shared\Search\Application\Search\Contract\SearchEngine;
+use Orbito\Shared\Search\Domain\Search\ValueObject\SearchResult;
 
 final class SearchControllerTest extends TestCase
 {
@@ -35,7 +37,37 @@ final class SearchControllerTest extends TestCase
             'page' => 2,
             'per_page' => 20,
             'sort' => 'name,-rank',
-        ])->assertStatus(501)->assertJsonPath('error.code', 'search_not_implemented');
+        ])->assertInternalServerError()
+            ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
+    }
+
+    public function testReturnsMatchingIdsAndPaginationWhenTheEngineSucceeds(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+        $this->mock(SearchEngine::class)
+            ->shouldReceive('search')
+            ->once()
+            ->andReturn(new SearchResult(ids: ['project-2', 'project-1'], total: 5));
+
+        $this->queryJson(self::ENDPOINT, ['page' => 2, 'per_page' => 2])
+            ->assertOk()
+            ->assertExactJson([
+                'data' => ['project-2', 'project-1'],
+                'meta' => ['current_page' => 2, 'per_page' => 2, 'total' => 5, 'last_page' => 3],
+            ]);
+    }
+
+    public function testReportsUnexpectedEngineFailuresAsServerErrors(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+        $this->mock(SearchEngine::class)
+            ->shouldReceive('search')
+            ->once()
+            ->andThrow(new \RuntimeException('Engine failure.'));
+
+        $this->queryJson(self::ENDPOINT, ['query' => 'atlas'])
+            ->assertInternalServerError()
+            ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
     }
 
     public function testAcceptsAnEmptyObjectAndIgnoresUrlParameters(): void
@@ -43,8 +75,8 @@ final class SearchControllerTest extends TestCase
         $this->withoutMiddleware(Authenticate::class);
 
         $this->queryWithBody(body: '{}', uri: self::ENDPOINT.'?query[]=atlas&per_page=101')
-            ->assertStatus(501)
-            ->assertJsonPath('error.code', 'search_not_implemented');
+            ->assertInternalServerError()
+            ->assertJsonPath('error.code', 'internal_error');
     }
 
     public function testRejectsAnUnregisteredResource(): void

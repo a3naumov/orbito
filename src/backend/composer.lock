@@ -3042,12 +3042,13 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/search-adapter-opensearch",
-                "reference": "fcc7a7b622ee86a7d0f7d37c6836b6ffa74dc0b2"
+                "reference": "7cd2e3aee03d71ff6c0081a7745374e2c1592920"
             },
             "require": {
                 "laravel/framework": "^13.0",
                 "opensearch-project/opensearch-php": "^2.7.1",
                 "orbito/shared-module-kit": "^0.1.0",
+                "orbito/shared-search": "^0.1.0",
                 "php": "~8.5.0"
             },
             "type": "library",

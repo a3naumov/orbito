@@ -2,11 +2,12 @@
 
 ## Purpose
 
-`orbito/core-search-adapter-opensearch` owns Orbito's dependency on the OpenSearch PHP SDK and provides the Laravel package for a future search engine adapter.
+`orbito/core-search-adapter-opensearch` owns Orbito's dependency on the OpenSearch PHP SDK and supplies the default implementation of the Shared Search engine contract.
 
 ## Capabilities
 
 - Install the OpenSearch PHP SDK with the backend and discover `SearchAdapterOpenSearchServiceProvider` automatically.
+- Bind `SearchEngine` to `OpensearchSearchEngine`. The current engine throws `SearchFailed` on each search.
 
 ## Setup
 
@@ -20,4 +21,4 @@ Check which SDK version Composer installed from the backend root.
 composer show opensearch-project/opensearch-php
 ```
 
-The search engine adapter and connection configuration are planned for a later release. [OpenSearch PHP SDK](https://packagist.org/packages/opensearch-project/opensearch-php)
+Search execution and connection configuration are planned for a later release. [OpenSearch PHP SDK](https://packagist.org/packages/opensearch-project/opensearch-php)

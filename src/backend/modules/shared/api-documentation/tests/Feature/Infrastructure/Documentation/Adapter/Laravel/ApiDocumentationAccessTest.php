@@ -60,13 +60,16 @@ final class ApiDocumentationAccessTest extends TestCase
             ->assertJsonPath('paths./search/{resource}.query.parameters.0.name', 'resource')
             ->assertJsonPath('paths./search/{resource}.query.parameters.0.in', 'path')
             ->assertJsonPath('paths./search/{resource}.query.requestBody.required', true)
+            ->assertJsonPath('paths./search/{resource}.query.responses.200.content.application/json.schema.properties.data.items.type', 'string')
+            ->assertJsonPath('paths./search/{resource}.query.responses.200.content.application/json.schema.properties.meta.properties.total.type', 'integer')
             ->assertJsonStructure(['paths' => ['/search/{resource}' => ['query' => [
                 'requestBody' => ['content' => ['application/json' => ['schema']]],
-                'responses' => ['404', '501'],
+                'responses' => ['200', '404', '500'],
             ]]]])
             ->assertJsonStructure(['components' => ['schemas' => ['SearchRequest' => ['properties' => [
                 'query', 'page', 'per_page', 'sort',
             ]]]]])
+            ->assertJsonMissingPath('paths./search/{resource}.query.responses.501')
             ->assertJsonMissingPath('components.schemas.SearchRequest.required');
     }
 }
