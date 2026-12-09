@@ -22,4 +22,4 @@ Generate an OpenAPI file from the backend environment.
 php bin/artisan scramble:export --path=/tmp/orbito-openapi.json
 ```
 
-To send a protected request from the reference, enter a Bearer token issued by the [Auth API](../../core/auth/README.md#usage).
+To send a protected request from the Scalar reference, enter the `access_token` issued by `POST /api/auth/login` in its Bearer authentication field. [Auth API](../../core/auth/README.md#usage)

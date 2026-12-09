@@ -42,7 +42,11 @@ final class ApiDocumentationServiceProvider extends ModuleServiceProvider
             ->useConfig($scramble)
             ->withDocumentTransformers(static function (OpenApi $document): void {
                 $document->info->title = 'Orbito API';
-                $document->secure(SecurityScheme::http('bearer', 'JWT')->as('bearerAuth'));
+                $document->secure(
+                    SecurityScheme::http('bearer', 'JWT')
+                        ->as('bearerAuth')
+                        ->setDescription('Get an `access_token` from `POST /api/auth/login`. Send it as `Authorization: Bearer <access_token>` on protected requests.'),
+                );
             })
             ->withOperationTransformers([
                 NormalizeApiOperations::class,

@@ -23,6 +23,10 @@ final class ApiDocumentationAccessTest extends TestCase
             ->assertHeaderMissing('Set-Cookie')
             ->assertJsonPath('info.title', 'Orbito API')
             ->assertJsonPath('components.securitySchemes.bearerAuth.scheme', 'bearer')
+            ->assertJsonPath('components.securitySchemes.bearerAuth.bearerFormat', 'JWT')
+            ->assertJsonPath('security.0.bearerAuth', [])
+            ->assertJsonPath('paths./auth/login.post.security', [])
+            ->assertJsonPath('paths./users/register.post.security', [])
             ->assertJsonStructure(['paths' => ['/projects' => ['post' => ['requestBody']]]])
             ->assertJsonMissingPath('paths./projects.post.parameters')
             ->assertJsonPath('paths./tasks.post.parameters.0.name', 'X-Project-Id');
