@@ -13,7 +13,11 @@ final class ApiDocumentationAccessTest extends TestCase
     {
         $this->app->detectEnvironment(static fn (): string => 'local');
 
-        $this->get('/docs/api')->assertOk()->assertSee('Orbito API')->assertHeaderMissing('Set-Cookie');
+        $this->get('/docs/api')
+            ->assertOk()
+            ->assertSee('Orbito API')
+            ->assertSee('Scalar.createApiReference')
+            ->assertHeaderMissing('Set-Cookie');
         $this->get('/docs/api.json')
             ->assertOk()
             ->assertHeaderMissing('Set-Cookie')
