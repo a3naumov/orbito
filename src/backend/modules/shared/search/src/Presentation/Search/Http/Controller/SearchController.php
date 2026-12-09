@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Orbito\Shared\Search\Presentation\Search\Http\Controller;
 
+use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
 use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
@@ -25,6 +26,18 @@ final readonly class SearchController
     ) {
     }
 
+    #[ApiResponse(
+        status: Response::HTTP_OK,
+        type: 'array{data: list<string>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}',
+    )]
+    #[ApiResponse(
+        status: Response::HTTP_NOT_FOUND,
+        type: "array{error: array{code: 'not_found', message: string}}",
+    )]
+    #[ApiResponse(
+        status: Response::HTTP_INTERNAL_SERVER_ERROR,
+        type: "array{error: array{code: 'internal_error', message: string}}",
+    )]
     public function __invoke(SearchRequest $request, string $resource): Response
     {
         try {
@@ -34,7 +47,7 @@ final readonly class SearchController
 
             return $this->pages->make(page: $page, request: $request);
         } catch (SearchResourceNotFound $exception) {
-            throw new NotFoundHttpException(previous: $exception);
+            throw new NotFoundHttpException(previous: $exception); // @phpstan-ignore missingType.checkedException (Laravel renders this exception as an HTTP 404 response.)
         } catch (\Throwable $exception) {
             return $this->errors->respond(request: $request, exception: $exception);
         }
