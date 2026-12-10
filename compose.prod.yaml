@@ -1,11 +1,5 @@
 services:
   caddy:
-    build:
-      context: ./src/frontend
-      dockerfile: ../../docker/frontend/Dockerfile
-      additional_contexts:
-        caddy_config: ./docker/caddy
-      target: production
     cpus: ${SERVICE_CADDY_CPUS:-0.5}
     mem_limit: ${SERVICE_CADDY_MEM_LIMIT:-128m}
     environment:
@@ -16,6 +10,10 @@ services:
       - "${SERVICE_CADDY_HTTPS_PORT:-443}:443"
       - "${SERVICE_CADDY_HTTPS_PORT:-443}:443/udp"
     volumes:
+      - type: bind
+        source: ./docker/caddy/Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
       # Persist TLS certificates and private keys across container recreations.
       - type: volume
         source: caddy_data

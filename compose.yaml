@@ -3,6 +3,7 @@ name: ${COMPOSE_PROJECT_NAME:-orbito}
 services:
   caddy:
     container_name: ${COMPOSE_PROJECT_NAME}-caddy
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     depends_on:
       backend:

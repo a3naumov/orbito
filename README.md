@@ -6,6 +6,6 @@ cp .env.example .env
 
 
 ```sh
-make dev   # Development at http://localhost
-make prod  # Production at https://localhost
+make dev   # Development API at http://localhost/api
+make prod  # Production API at https://localhost/api
 ```
