@@ -42,6 +42,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
     protected array $fallbackBindings = [];
 
     /**
+     * @var array<string, list<class-string>>
+     */
+    protected array $tags = [];
+
+    /**
      * Array entries are validated as paths before loading.
      *
      * @var string|array<array-key, mixed>|null
@@ -72,6 +77,10 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         foreach ($this->fallbackBindings as $abstract => $concrete) {
             $this->app->bindIf($abstract, $concrete);
+        }
+
+        foreach ($this->tags as $tag => $abstracts) {
+            $this->app->tag($abstracts, $tag);
         }
     }
 

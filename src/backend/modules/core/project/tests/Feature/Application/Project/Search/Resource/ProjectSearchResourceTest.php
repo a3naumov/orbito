@@ -10,7 +10,7 @@ use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
 
 final class ProjectSearchResourceTest extends TestCase
 {
-    public function testRegistersTheProjectResourceDuringApplicationBoot(): void
+    public function testResolvesTheTaggedProjectResource(): void
     {
         $resource = $this->app->make(SearchResourceRegistry::class)->find(type: 'projects');
 

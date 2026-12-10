@@ -9,10 +9,25 @@ use Orbito\Shared\Search\Application\Search\Exception\DuplicateSearchResource;
 
 final class SearchResourceRegistry
 {
+    public const string TAG = 'search.resources';
+
     /**
      * @var array<string, SearchResource>
      */
     private array $resources = [];
+
+    /**
+     * @param iterable<SearchResource> $resources
+     *
+     * @throws DuplicateSearchResource
+     */
+    public function __construct(
+        iterable $resources = [],
+    ) {
+        foreach ($resources as $resource) {
+            $this->register(resource: $resource);
+        }
+    }
 
     /**
      * @throws DuplicateSearchResource

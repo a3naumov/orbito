@@ -3182,11 +3182,12 @@
             "dist": {
                 "type": "path",
                 "url": "modules/integration/project",
-                "reference": "e4340b311fd732b98e3e43b2a1ada604d0bd310e"
+                "reference": "5efd43bdd1704e236d88eddc176b5915333de99f"
             },
             "require": {
                 "laravel/framework": "^13.0",
                 "orbito/core-project": "^0.1.0",
+                "orbito/core-search-adapter-opensearch": "^0.1.0",
                 "orbito/integration-user": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",

@@ -7,13 +7,13 @@
 ## Capabilities
 
 - Accept authenticated `QUERY /api/search/{resource}` requests with a JSON object for search text, pagination, and sorting.
-- Resolve resource types through `SearchResourceRegistry` and pass the resource and query to `SearchEngine`. Core Project registers `projects` during application boot.
+- Resolve resource types through `SearchResourceRegistry` and pass the resource and query to `SearchEngine`. The registry loads tagged resources on first resolution.
 - Return matching IDs in `data` and pagination in `meta` when the engine succeeds. An unknown resource returns HTTP 404 with `not_found`. A search failure returns HTTP 500 with `internal_error`.
 
 ## Setup
 
 1. Install `orbito/shared-search` from the backend Composer project. Laravel discovers its service provider automatically.
-2. Implement `SearchResource` and register the instance through `SearchResourceRegistry::register()` in the resource module's service provider. Each type can be registered once.
+2. Implement `SearchResource` and list the class under `SearchResourceRegistry::TAG` in the module provider's `$tags` property. For example, Core Project declares `SearchResourceRegistry::TAG => [ProjectSearchResource::class]`. Each resource type must be unique.
 
 ## Usage
 

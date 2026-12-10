@@ -17,8 +17,6 @@ use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloqu
 use Orbito\Core\Project\Infrastructure\User\Adapter\Laravel\Exception\Mapper\ProjectAuthenticationRequiredMapper;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
-use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
-use Orbito\Shared\Search\Application\Search\Exception\DuplicateSearchResource;
 use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
 
 final class ProjectServiceProvider extends ModuleServiceProvider
@@ -29,6 +27,10 @@ final class ProjectServiceProvider extends ModuleServiceProvider
 
     protected array $fallbackBindings = [
         UserState::class => UnavailableUserState::class,
+    ];
+
+    protected array $tags = [
+        SearchResourceRegistry::TAG => [ProjectSearchResource::class],
     ];
 
     /**
@@ -42,15 +44,4 @@ final class ProjectServiceProvider extends ModuleServiceProvider
         ProjectNotFoundMapper::class,
         ProjectAuthenticationRequiredMapper::class,
     ];
-
-    /**
-     * @throws DuplicateSearchResource
-     * @throws ModuleConfigurationException
-     */
-    public function boot(): void
-    {
-        parent::boot();
-
-        $this->app->make(SearchResourceRegistry::class)->register(resource: new ProjectSearchResource());
-    }
 }

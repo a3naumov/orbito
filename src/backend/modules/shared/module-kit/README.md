@@ -8,6 +8,7 @@
 
 - Merge the PHP files listed in `$configs` under their filenames without the extension. The default value `null` disables config loading.
 - Register class-to-class mappings from `$scopedBindings` with Laravel's `scoped()` and those from `$fallbackBindings` with `bindIf()`. Both maps default to empty.
+- Register container tags from `$tags`, a map of tag names to lists of service classes. The map is empty by default.
 - Load `routes/api.php` by default. Set `$routes` to one file, an array of files loaded in order, or `null` to disable route loading.
 - Register `database/migrations/` by default. Set `$migrations` to a different directory or `null` to disable migration registration.
 - Register exception mappers listed in `$exceptionMappers`. The list is empty by default.

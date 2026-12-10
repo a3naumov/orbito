@@ -7,18 +7,57 @@
 ## Capabilities
 
 - Install the OpenSearch PHP SDK with the backend and discover `SearchAdapterOpenSearchServiceProvider` automatically.
-- Bind `SearchEngine` to `OpensearchSearchEngine`. The current engine throws `SearchFailed` on each search.
+- Derive OpenSearch field mappings, search fields, and sort keys from an index class with PHP attributes.
+- Build OpenSearch requests with pagination, full-text search, and configured sort fields.
+- Execute searches through the application client contract and return the matching document IDs and exact total to Shared Search. Missing `#[OpenSearchResource]` attributes, invalid index definitions, and failed or incomplete OpenSearch responses produce `SearchFailed`.
 
 ## Setup
 
 1. From the backend root, install the package with `composer require orbito/core-search-adapter-opensearch`. The backend already declares this package as a runtime dependency, so `composer install` installs it in existing checkouts.
+2. Set `OPENSEARCH_URL` if the backend cannot reach OpenSearch at `http://opensearch:9200`. Set `opensearch.connect_timeout` and `opensearch.timeout` to override the default connection timeout of 2 seconds and request timeout of 5 seconds. Both values must be finite, non-negative numbers of seconds.
 
 ## Usage
 
-Check which SDK version Composer installed from the backend root.
+Define an index class in the integration module. Use `#[Index]` to specify the index name or alias and `#[Field]` to map each property by its PHP name. Put `#[OpenSearchResource]` on the Shared Search resource to associate it with the schema.
 
-```sh
-composer show opensearch-project/opensearch-php
+```php
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
+use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
+
+#[Index(name: 'examples-v1')]
+final readonly class ExampleIndex
+{
+    public function __construct(
+        #[Field(type: FieldType::Text, searchable: true, sortKey: 'name')]
+        public string $name,
+
+        #[Field(type: FieldType::Text, searchable: true)]
+        public ?string $description,
+    ) {
+    }
+}
+
+#[OpenSearchResource(indexDefinition: ExampleIndex::class)]
+final readonly class ExampleSearchResource implements SearchResource
+{
+    public function type(): string
+    {
+        return 'examples';
+    }
+}
 ```
 
-Search execution and connection configuration are planned for a later release. [OpenSearch PHP SDK](https://packagist.org/packages/opensearch-project/opensearch-php)
+Register the resource in your module service provider under `SearchResourceRegistry::TAG` from Shared Search.
+
+```php
+protected array $tags = [
+    SearchResourceRegistry::TAG => [ExampleSearchResource::class],
+];
+```
+
+Pass the index definition to `IndexMappingBuilder::build()` to generate the `mappings` section when creating the index. `TextFieldMappingBuilder` adds a `keyword` subfield to sortable text properties. `DefaultFieldMappingBuilder` maps keyword properties directly.
+
+Register specialized `FieldMappingBuilder` implementations under `IndexMappingBuilder::TAG`. The index builder selects the first field builder that supports the field type and falls back to the default builder. Create and populate the index before running searches. [OpenSearch Search API](https://docs.opensearch.org/latest/api-reference/search-apis/search/)
