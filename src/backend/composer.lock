@@ -3006,7 +3006,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/project",
-                "reference": "0dde3935c4e9e73634234317fbbef850a4e39d57"
+                "reference": "4a483843f878267d958bc284f989c7f3392467fa"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3014,7 +3014,6 @@
                 "orbito/shared-api-kit": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
-                "orbito/shared-search": "^0.1.0",
                 "php": "~8.5.0"
             },
             "type": "library",
@@ -3182,7 +3181,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/integration/project",
-                "reference": "5efd43bdd1704e236d88eddc176b5915333de99f"
+                "reference": "08b723cb89002c0c201979d2491cd11dc1bd5dd6"
             },
             "require": {
                 "laravel/framework": "^13.0",
@@ -3191,6 +3190,7 @@
                 "orbito/integration-user": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
+                "orbito/shared-search": "^0.1.0",
                 "php": "~8.5.0"
             },
             "type": "library",

@@ -11,7 +11,8 @@
         "orbito/core-search-adapter-opensearch": "^0.1.0",
         "orbito/integration-user": "^0.1.0",
         "orbito/shared-identity": "^0.1.0",
-        "orbito/shared-module-kit": "^0.1.0"
+        "orbito/shared-module-kit": "^0.1.0",
+        "orbito/shared-search": "^0.1.0"
     },
     "autoload": {
         "psr-4": {

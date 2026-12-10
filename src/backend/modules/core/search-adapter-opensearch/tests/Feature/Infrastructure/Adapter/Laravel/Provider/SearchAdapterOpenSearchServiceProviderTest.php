@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Orbito\Core\SearchAdapterOpenSearch\Tests\Feature\Infrastructure\Adapter\Laravel\Provider;
 
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Testing\TestCase;
 use OpenSearch\Client;
 use OpenSearch\GuzzleClientFactory;
-use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\OpenSearchClient;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Engine\OpensearchSearchEngine;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
@@ -34,7 +35,31 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
     public function testBindsTheOpenSearchEngineAndClient(): void
     {
         self::assertInstanceOf(OpensearchSearchEngine::class, $this->app->make(SearchEngine::class));
-        self::assertInstanceOf(SdkClient::class, $this->app->make(OpenSearchClient::class));
+        self::assertInstanceOf(SdkClient::class, $this->app->make(SearchClient::class));
+    }
+
+    public function testReusesTheSdkClientWithinTheContainerScope(): void
+    {
+        $first = $this->createStub(Client::class);
+        $second = $this->createStub(Client::class);
+        $factory = $this->createMock(GuzzleClientFactory::class);
+        $factory->expects(self::exactly(2))->method('create')->willReturnOnConsecutiveCalls($first, $second);
+        $this->app->instance(GuzzleClientFactory::class, $factory);
+
+        self::assertSame($first, $this->app->make(Client::class));
+        self::assertSame($first, $this->app->make(Client::class));
+        $this->app->forgetScopedInstances();
+        self::assertSame($second, $this->app->make(Client::class));
+    }
+
+    public function testReportsInvalidClientConfigurationAsAnApiServerError(): void
+    {
+        $this->withoutMiddleware(Authenticate::class);
+        config(['opensearch.connect_timeout' => -1]);
+
+        $this->json('QUERY', '/api/search/projects', ['query' => 'atlas'])
+            ->assertInternalServerError()
+            ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
     }
 
     public function testPassesConfiguredTimeoutsAndBuildsTheSdkResponse(): void
@@ -63,7 +88,7 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
         ])->willReturn($sdk);
         $this->app->instance(GuzzleClientFactory::class, $factory);
 
-        $response = $this->app->make(OpenSearchClient::class)->search(request: new Request(
+        $response = $this->app->make(SearchClient::class)->search(request: new Request(
             index: 'examples-v1',
             body: new Body(
                 pagination: new PageWindow(from: 0, size: 10),
@@ -77,7 +102,7 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
 
     public function testSearchesUsingTheResourceAttributeAndReturnsTheParsedResult(): void
     {
-        $client = $this->createMock(OpenSearchClient::class);
+        $client = $this->createMock(SearchClient::class);
         $client->expects(self::once())
             ->method('search')
             ->with(self::callback(static fn (Request $request): bool => 'examples-v1' === $request->index
@@ -96,7 +121,7 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
                     ],
                 ],
             ]));
-        $this->app->instance(OpenSearchClient::class, $client);
+        $this->app->instance(SearchClient::class, $client);
 
         $result = $this->app->make(SearchEngine::class)->search(resource: new ExampleSearchResource(), query: $this->searchQuery());
 
@@ -106,9 +131,9 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
 
     public function testDoesNotCallTheClientWithoutAnOpenSearchResourceAttribute(): void
     {
-        $client = $this->createMock(OpenSearchClient::class);
+        $client = $this->createMock(SearchClient::class);
         $client->expects(self::never())->method('search');
-        $this->app->instance(OpenSearchClient::class, $client);
+        $this->app->instance(SearchClient::class, $client);
 
         $resource = $this->createStub(SearchResource::class);
         $resource->method('type')->willReturn('examples');
@@ -126,9 +151,9 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
     public function testPreservesTheCauseOfAClientFailure(): void
     {
         $failure = new OperationFailed(message: 'Search service timed out.');
-        $client = $this->createMock(OpenSearchClient::class);
+        $client = $this->createMock(SearchClient::class);
         $client->expects(self::once())->method('search')->willThrowException($failure);
-        $this->app->instance(OpenSearchClient::class, $client);
+        $this->app->instance(SearchClient::class, $client);
 
         try {
             $this->app->make(SearchEngine::class)->search(resource: new ExampleSearchResource(), query: $this->searchQuery());

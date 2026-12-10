@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Infrastructure\Adapter\Laravel\Provider;
 
-use Orbito\Core\Project\Application\Project\Search\Resource\ProjectSearchResource;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\State\UnavailableUserState;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
@@ -17,7 +16,6 @@ use Orbito\Core\Project\Infrastructure\Project\Adapter\Laravel\Persistence\Eloqu
 use Orbito\Core\Project\Infrastructure\User\Adapter\Laravel\Exception\Mapper\ProjectAuthenticationRequiredMapper;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
-use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
 
 final class ProjectServiceProvider extends ModuleServiceProvider
 {
@@ -27,10 +25,6 @@ final class ProjectServiceProvider extends ModuleServiceProvider
 
     protected array $fallbackBindings = [
         UserState::class => UnavailableUserState::class,
-    ];
-
-    protected array $tags = [
-        SearchResourceRegistry::TAG => [ProjectSearchResource::class],
     ];
 
     /**

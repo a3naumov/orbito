@@ -7,6 +7,7 @@
 ## Capabilities
 
 - Install the OpenSearch PHP SDK with the backend and discover `SearchAdapterOpenSearchServiceProvider` automatically.
+- List the index definitions registered by Orbito modules and show which indices or aliases exist in OpenSearch.
 - Derive OpenSearch field mappings, search fields, and sort keys from an index class with PHP attributes.
 - Build OpenSearch requests with pagination, full-text search, and configured sort fields.
 - Execute searches through the application client contract and return the matching document IDs and exact total to Shared Search. Missing `#[OpenSearchResource]` attributes, invalid index definitions, and failed or incomplete OpenSearch responses produce `SearchFailed`.
@@ -17,6 +18,10 @@
 2. Set `OPENSEARCH_URL` if the backend cannot reach OpenSearch at `http://opensearch:9200`. Set `opensearch.connect_timeout` and `opensearch.timeout` to override the default connection timeout of 2 seconds and request timeout of 5 seconds. Both values must be finite, non-negative numbers of seconds.
 
 ## Usage
+
+From the backend root, run `php bin/artisan opensearch:indices:list` to display registered index names and their readiness status. An index is shown as `Ready` when all checks pass. The existence check reports `Not created` when the index name or alias is absent.
+
+The command reads index definitions from registered search resources with the `#[OpenSearchResource]` attribute.
 
 Define an index class in the integration module. Use `#[Index]` to specify the index name or alias and `#[Field]` to map each property by its PHP name. Put `#[OpenSearchResource]` on the Shared Search resource to associate it with the schema.
 

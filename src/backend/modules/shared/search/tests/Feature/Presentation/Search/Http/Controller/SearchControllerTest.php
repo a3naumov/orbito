@@ -31,14 +31,17 @@ final class SearchControllerTest extends TestCase
     public function testAcceptsSearchOptionsInAJsonBody(): void
     {
         $this->withoutMiddleware(Authenticate::class);
+        $this->mock(SearchEngine::class)
+            ->shouldReceive('search')
+            ->once()
+            ->andReturn(new SearchResult(ids: [], total: 0));
 
         $this->queryJson(self::ENDPOINT, [
             'query' => 'atlas',
             'page' => 2,
             'per_page' => 20,
             'sort' => 'name,-rank',
-        ])->assertInternalServerError()
-            ->assertExactJson(['error' => ['code' => 'internal_error', 'message' => 'Server Error']]);
+        ])->assertOk();
     }
 
     public function testReturnsMatchingIdsAndPaginationWhenTheEngineSucceeds(): void
@@ -73,10 +76,12 @@ final class SearchControllerTest extends TestCase
     public function testAcceptsAnEmptyObjectAndIgnoresUrlParameters(): void
     {
         $this->withoutMiddleware(Authenticate::class);
+        $this->mock(SearchEngine::class)
+            ->shouldReceive('search')
+            ->once()
+            ->andReturn(new SearchResult(ids: [], total: 0));
 
-        $this->queryWithBody(body: '{}', uri: self::ENDPOINT.'?query[]=atlas&per_page=101')
-            ->assertInternalServerError()
-            ->assertJsonPath('error.code', 'internal_error');
+        $this->queryWithBody(body: '{}', uri: self::ENDPOINT.'?query[]=atlas&per_page=101')->assertOk();
     }
 
     public function testRejectsAnUnregisteredResource(): void

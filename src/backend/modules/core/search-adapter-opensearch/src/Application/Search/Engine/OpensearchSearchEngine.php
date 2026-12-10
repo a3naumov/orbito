@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Orbito\Core\SearchAdapterOpenSearch\Application\Search\Engine;
 
-use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\OpenSearchClient;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Mapper\SearchResultMapper;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder;
@@ -19,7 +19,7 @@ final readonly class OpensearchSearchEngine implements SearchEngine
     public function __construct(
         private IndexDefinitionReader $indexDefinitions,
         private RequestBuilder $requestBuilder,
-        private OpenSearchClient $client,
+        private SearchClient $client,
         private SearchResultMapper $mapper,
     ) {
     }

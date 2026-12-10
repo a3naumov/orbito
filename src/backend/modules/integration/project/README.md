@@ -32,4 +32,4 @@ The port returns `false` for missing and soft-deleted projects.
 
 To create a project in Orbito, send a Bearer access token to `POST /api/projects`. The Project API saves the authenticated user's UUID as the owner.
 
-Core Project registers `ProjectSearchResource` for the `projects` resource type. `ProjectIndex` declares the OpenSearch alias, enables search on `name`, `key`, and `description`, and maps sorting to `name.keyword` and `key`. HTTP search for projects requires a populated index and owner filtering.
+Project Integration registers `ProjectSearchResource` for the `projects` resource type. Its `#[OpenSearchResource]` attribute links the resource to `ProjectIndex`, which declares the OpenSearch alias, search fields, and sort mappings. The index appears in `opensearch:indices:list`.

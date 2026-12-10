@@ -8,6 +8,8 @@ parameters:
     # PHPStan otherwise sees mixed when checking the OpenAPI operation transformers.
     stubFiles:
         - modules/shared/api-documentation/phpstan/scramble.stub
+        # The SDK methods can propagate transport failures without declaring them.
+        - modules/core/search-adapter-opensearch/phpstan/opensearch.stub
 
     excludePaths:
         analyse:

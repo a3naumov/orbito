@@ -13,7 +13,7 @@
 ## Setup
 
 1. Install `orbito/shared-search` from the backend Composer project. Laravel discovers its service provider automatically.
-2. Implement `SearchResource` and list the class under `SearchResourceRegistry::TAG` in the module provider's `$tags` property. For example, Core Project declares `SearchResourceRegistry::TAG => [ProjectSearchResource::class]`. Each resource type must be unique.
+2. Implement `SearchResource` and list the class under `SearchResourceRegistry::TAG` in the module provider's `$tags` property. For example, Project Integration declares `SearchResourceRegistry::TAG => [ProjectSearchResource::class]`. Each resource type must be unique.
 
 ## Usage
 

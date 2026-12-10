@@ -10,6 +10,7 @@ use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Support\ServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
+use Symfony\Component\Console\Command\Command;
 
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -63,6 +64,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
     protected array $exceptionMappers = [];
 
     /**
+     * @var list<class-string<Command>>
+     */
+    protected array $consoleCommands = [];
+
+    /**
      * @throws ModuleConfigurationException
      */
     public function register(): void
@@ -90,6 +96,10 @@ abstract class ModuleServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadModuleResources();
+
+        if ([] !== $this->consoleCommands && $this->app->runningInConsole()) {
+            $this->commands($this->consoleCommands);
+        }
     }
 
     /**

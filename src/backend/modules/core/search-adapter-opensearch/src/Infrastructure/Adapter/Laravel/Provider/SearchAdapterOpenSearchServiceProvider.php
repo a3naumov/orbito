@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Adapter\Laravel\Provider;
 
-use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\OpenSearchClient;
+use Illuminate\Contracts\Container\Container;
+use OpenSearch\Client;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexCatalog;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Engine\OpensearchSearchEngine;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader\AttributeIndexDefinitionReader;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusCheck\IndexExistenceCheck;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\Field\TextFieldMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\IndexMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Adapter\OpenSearch\Client\SdkClient;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Adapter\OpenSearch\Client\SdkClientFactory;
+use Orbito\Core\SearchAdapterOpenSearch\Presentation\Search\Console\Command\ListIndicesCommand;
 use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
 use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\ModuleConfigurationException;
 use Orbito\Shared\Search\Application\Search\Contract\SearchEngine;
@@ -19,7 +26,8 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
 {
     public array $bindings = [
         SearchEngine::class => OpensearchSearchEngine::class,
-        OpenSearchClient::class => SdkClient::class,
+        SearchClient::class => SdkClient::class,
+        IndexCatalog::class => SdkClient::class,
         IndexDefinitionReader::class => AttributeIndexDefinitionReader::class,
     ];
 
@@ -27,6 +35,11 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
 
     protected array $tags = [
         IndexMappingBuilder::TAG => [TextFieldMappingBuilder::class],
+        IndexStatusResolver::TAG => [IndexExistenceCheck::class],
+    ];
+
+    protected array $consoleCommands = [
+        ListIndicesCommand::class,
     ];
 
     /**
@@ -36,8 +49,17 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
     {
         parent::register();
 
+        $this->app->scoped(
+            Client::class,
+            static fn (Container $app): Client => $app->make(SdkClientFactory::class)->create(),
+        );
+
         $this->app->when(IndexMappingBuilder::class)
             ->needs('$fieldBuilders')
             ->giveTagged(IndexMappingBuilder::TAG);
+
+        $this->app->when(IndexStatusResolver::class)
+            ->needs('$checks')
+            ->giveTagged(IndexStatusResolver::TAG);
     }
 }

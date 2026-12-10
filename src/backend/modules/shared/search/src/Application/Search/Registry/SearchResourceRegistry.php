@@ -47,4 +47,12 @@ final class SearchResourceRegistry
     {
         return $this->resources[$type] ?? null;
     }
+
+    /**
+     * @return list<SearchResource>
+     */
+    public function all(): array
+    {
+        return array_values($this->resources);
+    }
 }
