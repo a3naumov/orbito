@@ -1,13 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { extname } from 'node:path';
 import type { Connect, Plugin } from 'vite';
 
-const demoRoot = '/demo/';
 const workspaceRoot = '/workspace/';
 const workspaceFilePath = /\.[^/]*\/?$/;
-const legacyWorkspacePath =
-    /^\/(?:projects(?:\/|$)|my-tasks\/?$|profile\/?$|sign-in\/?$|sign-up\/?$)/;
-const passthroughPath = /^\/(?:api|assets)(?:\/|$)/;
 
 export function routeApplicationEntries(
     request: IncomingMessage,
@@ -21,33 +16,17 @@ export function routeApplicationEntries(
     }
 
     const { pathname, search } = new URL(request.url ?? '/', 'http://localhost');
-    let target: string | undefined;
 
-    if (pathname === '/demo' || pathname === '/app') {
-        target = demoRoot;
-    } else if (pathname === '/workspace') {
-        target = workspaceRoot;
-    } else if (pathname.startsWith('/app/')) {
-        target = `/demo${pathname.slice('/app'.length)}`;
-    } else if (legacyWorkspacePath.test(pathname)) {
-        target = `/demo${pathname}`;
-    }
-
-    if (target) {
-        response.writeHead(308, { Location: `${target}${search}` });
+    if (pathname === '/workspace') {
+        response.writeHead(308, { Location: `${workspaceRoot}${search}` });
         response.end();
 
         return;
     }
 
     const accept = request.headers.accept;
-    const isWorkspacePath = pathname.startsWith(workspaceRoot);
 
-    if (
-        (accept && !accept.includes('text/html') && !accept.includes('*/*')) ||
-        passthroughPath.test(pathname) ||
-        (isWorkspacePath ? workspaceFilePath.test(pathname) : extname(pathname))
-    ) {
+    if (accept && !accept.includes('text/html') && !accept.includes('*/*')) {
         next();
 
         return;
@@ -55,15 +34,8 @@ export function routeApplicationEntries(
 
     if (pathname === '/') {
         request.url = `/landing/index.html${search}`;
-    } else if (pathname.startsWith(demoRoot)) {
-        request.url = `/demo/index.html${search}`;
-    } else if (isWorkspacePath) {
+    } else if (pathname.startsWith(workspaceRoot) && !workspaceFilePath.test(pathname)) {
         request.url = `/workspace/index.html${search}`;
-    } else if (!pathname.startsWith('/@') && !pathname.startsWith('/node_modules/')) {
-        response.writeHead(308, { Location: `${demoRoot}${search}` });
-        response.end();
-
-        return;
     }
 
     next();

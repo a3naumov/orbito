@@ -25,7 +25,6 @@ const sharedDependencies = new Map([
     ['src/shared/pagination', new Set(['src/shared/ui'])],
     ['src/apps/workspace/shared/error-screen', new Set(['src/shared/ui'])],
     ['src/apps/workspace/shared/current-user', new Set(['src/shared/api'])],
-    ['src/apps/demo/shared/workspace-ui', new Set(['src/shared/ui'])],
 ]);
 
 function filesUnder(directory) {
@@ -336,7 +335,7 @@ export function inspectArchitecture() {
         const imports = collectImports(program);
 
         if (
-            ['demo', 'workspace'].includes(owner.app) &&
+            owner.app === 'workspace' &&
             basename(file) === 'page.tsx' &&
             !readFileSync(join(root, directory, 'index.ts'), 'utf8').includes("import('./page')")
         ) {

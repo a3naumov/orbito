@@ -43,6 +43,10 @@ describe('application entry routing', () => {
     });
 
     it.each([
+        ['/demo/', {}],
+        ['/demo/projects', {}],
+        ['/app', {}],
+        ['/projects', {}],
         ['/api/auth', {}],
         ['/assets/main.js', {}],
         ['/workspace/main.tsx', {}],

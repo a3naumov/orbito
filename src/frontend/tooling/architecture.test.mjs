@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { parse } from '@babel/parser';
 import { collectImports, dependencyViolation, inspectArchitecture } from './architecture.mjs';
 
-const router = 'src/apps/demo/router/demo-router.tsx';
-const tasks = 'src/apps/demo/modules/tasks';
-const projects = 'src/apps/demo/modules/projects';
-const page = tasks + '/pages/my-tasks/page.tsx';
-const workspaceUi = 'src/apps/demo/shared/workspace-ui';
+const app = 'src/apps/workspace/app.tsx';
+const projects = 'src/apps/workspace/modules/projects';
+const profile = 'src/apps/workspace/modules/profile';
+const page = projects + '/pages/projects/page.tsx';
+const errorScreen = 'src/apps/workspace/shared/error-screen';
 const globalUi = 'src/shared/ui';
 
 test('frontend source follows the ownership and layout rules', () => {
@@ -16,22 +16,22 @@ test('frontend source follows the ownership and layout rules', () => {
 });
 
 test('compose features and shared UI through their public API', () => {
-    assert.equal(dependencyViolation(router, tasks + '/index.ts'), null);
-    assert.equal(dependencyViolation(page, workspaceUi + '/index.ts'), null);
+    assert.equal(dependencyViolation(app, projects + '/index.ts'), null);
+    assert.equal(dependencyViolation(page, errorScreen + '/index.ts'), null);
     assert.equal(dependencyViolation(page, globalUi + '/index.ts'), null);
-    assert.equal(dependencyViolation(workspaceUi + '/index.ts', globalUi + '/index.ts'), null);
-    assert.equal(dependencyViolation(page, tasks + '/components/task-lists/index.ts'), null);
+    assert.equal(dependencyViolation(errorScreen + '/index.ts', globalUi + '/index.ts'), null);
+    assert.equal(dependencyViolation(page, projects + '/components/index.ts'), null);
 });
 
 test('reject ownership crossings and private imports regardless of import syntax', () => {
-    assert.ok(dependencyViolation('src/apps/other/app.tsx', tasks + '/index.ts'));
-    assert.ok(dependencyViolation(page, projects + '/index.ts'));
-    assert.ok(dependencyViolation(globalUi + '/index.ts', workspaceUi + '/index.ts'));
+    assert.ok(dependencyViolation('src/apps/landing/app.tsx', projects + '/index.ts'));
+    assert.ok(dependencyViolation(page, profile + '/index.ts'));
+    assert.ok(dependencyViolation(globalUi + '/index.ts', errorScreen + '/index.ts'));
     assert.ok(dependencyViolation('src/shared/lib/index.ts', globalUi + '/index.ts'));
-    assert.ok(dependencyViolation(workspaceUi + '/index.ts', tasks + '/index.ts'));
-    assert.ok(dependencyViolation(router, tasks + '/pages/my-tasks/index.ts'));
+    assert.ok(dependencyViolation(errorScreen + '/index.ts', projects + '/index.ts'));
+    assert.ok(dependencyViolation(app, projects + '/pages/projects/index.ts'));
     assert.ok(dependencyViolation(page, globalUi + '/components/button/index.ts'));
-    assert.ok(dependencyViolation(page, tasks + '/index.ts'));
+    assert.ok(dependencyViolation(page, projects + '/index.ts'));
 });
 
 test('include static imports, type expressions, re-exports and lazy imports in the graph', () => {
