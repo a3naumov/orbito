@@ -9,6 +9,8 @@ use Illuminate\Foundation\Testing\TestCase;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Integration\Project\Adapter\OpenSearch\Resource\ProjectSearchResource;
+use Orbito\Integration\Project\Port\User\CurrentUser;
+use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
 
 final class ProjectSearchResourceTest extends TestCase
@@ -24,6 +26,10 @@ final class ProjectSearchResourceTest extends TestCase
     public function testSendsProjectSearchesToOpenSearch(): void
     {
         $this->withoutMiddleware(Authenticate::class);
+        $user = $this->createStub(CurrentUser::class);
+        $user->method('userId')->willReturn(Uuid::fromString(value: '00000000-0000-4000-8000-000000000001'));
+        $this->app->instance(CurrentUser::class, $user);
+
         $client = $this->createMock(SearchClient::class);
         $client->expects(self::once())
             ->method('search')

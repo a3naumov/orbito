@@ -12,6 +12,8 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Engine\OpensearchSearchEngine;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSource;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\QueryBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Response\ResponseBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
@@ -163,6 +165,26 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
         }
     }
 
+    public function testDoesNotCallTheClientWhenTheResourceQueryBuilderCannotBeResolved(): void
+    {
+        $client = $this->createMock(SearchClient::class);
+        $client->expects(self::never())->method('search');
+        $this->app->instance(SearchClient::class, $client);
+        $this->app->bind(QueryBuilder::class, static function (): never {
+            throw new \RuntimeException('Could not create the builder.');
+        });
+
+        try {
+            $this->app->make(SearchEngine::class)->search(resource: new ExampleSearchResource(), query: $this->searchQuery());
+            self::fail('Expected the search engine to reject the resource query builder.');
+        } catch (SearchFailed $exception) {
+            $cause = $exception->getPrevious();
+            self::assertInstanceOf(OperationFailed::class, $cause);
+            self::assertSame('Could not resolve the OpenSearch query builder for resource examples.', $cause->getMessage());
+            self::assertSame('Could not create the builder.', $cause->getPrevious()?->getMessage());
+        }
+    }
+
     private function searchQuery(): SearchQuery
     {
         return new SearchQuery(
@@ -174,7 +196,11 @@ final class SearchAdapterOpenSearchServiceProviderTest extends TestCase
     }
 }
 
-#[OpenSearchResource(indexDefinition: ExampleIndex::class)]
+#[OpenSearchResource(
+    indexDefinition: ExampleIndex::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: EmptyIndexDocumentSource::class,
+)]
 final readonly class ExampleSearchResource implements SearchResource
 {
     public function type(): string
@@ -190,5 +216,16 @@ final readonly class ExampleIndex
         #[Field(name: 'name', type: FieldType::Text, searchable: true)]
         public string $name,
     ) {
+    }
+}
+
+/**
+ * @implements IndexDocumentSource<ExampleIndex>
+ */
+final readonly class EmptyIndexDocumentSource implements IndexDocumentSource
+{
+    public function documents(): iterable
+    {
+        return [];
     }
 }

@@ -12,6 +12,8 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldTyp
 #[Index(name: 'projects')]
 final readonly class ProjectIndex
 {
+    public const string USER_ID_FIELD = 'user_id';
+
     public function __construct(
         #[Field(name: 'name', type: FieldType::Text, searchable: true, sortKey: ProjectSortField::Name->value)]
         public string $name,
@@ -21,6 +23,9 @@ final readonly class ProjectIndex
 
         #[Field(name: 'description', type: FieldType::Text, searchable: true)]
         public ?string $description,
+
+        #[Field(name: self::USER_ID_FIELD, type: FieldType::Keyword)]
+        public string $userId,
     ) {
     }
 }

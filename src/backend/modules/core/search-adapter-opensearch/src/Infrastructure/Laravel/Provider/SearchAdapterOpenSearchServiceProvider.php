@@ -17,10 +17,12 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSo
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Reindex\IndexReindexLock;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusCheck\IndexExistenceCheck;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusResolver;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\ResourceQueryBuilderResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\Field\TextFieldMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\IndexMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexDocumentSourceResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexReindexLock;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Request\LaravelResourceQueryBuilderResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClient;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClientFactory;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkIndexManagementClient;
@@ -41,6 +43,7 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
         IndexDefinitionReader::class => AttributeIndexDefinitionReader::class,
         IndexDocumentSourceResolver::class => LaravelIndexDocumentSourceResolver::class,
         IndexReindexLock::class => LaravelIndexReindexLock::class,
+        ResourceQueryBuilderResolver::class => LaravelResourceQueryBuilderResolver::class,
     ];
 
     protected ?array $configs = ['config/opensearch.php'];

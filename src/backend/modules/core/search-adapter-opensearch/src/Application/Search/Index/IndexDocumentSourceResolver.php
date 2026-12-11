@@ -10,9 +10,9 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 interface IndexDocumentSourceResolver
 {
     /**
-     * @return IndexDocumentSource<object>|null
+     * @return IndexDocumentSource<object>
      *
      * @throws OperationFailed
      */
-    public function resolve(OpenSearchResource $resource): ?IndexDocumentSource;
+    public function resolve(OpenSearchResource $resource): IndexDocumentSource;
 }

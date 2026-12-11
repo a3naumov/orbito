@@ -13,6 +13,7 @@ final readonly class ProjectDataMapper
     {
         return new ProjectData(
             id: $project->id->toString(),
+            userId: $project->userId->toString(),
             name: $project->name->toString(),
             key: $project->key->toString(),
             description: $project->description?->toString(),

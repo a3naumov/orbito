@@ -8,6 +8,7 @@ final readonly class ProjectData
 {
     public function __construct(
         public string $id,
+        public string $userId,
         public string $name,
         public string $key,
         public ?string $description,

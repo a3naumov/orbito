@@ -25,17 +25,20 @@ From the backend root, run `php bin/artisan opensearch:indices:list` to display 
 
 The command reads index definitions from registered search resources with the `#[OpenSearchResource]` attribute.
 
-Run `php bin/artisan opensearch:indices:reindex` to rebuild all resources with a document source. Pass a comma-separated list of resource types to rebuild specific resources, for example `php bin/artisan opensearch:indices:reindex projects`. Configure the source class with the `documentSource` argument of `#[OpenSearchResource]`.
+Run `php bin/artisan opensearch:indices:reindex` to rebuild all registered OpenSearch resources. Pass a comma-separated list of resource types to rebuild specific resources, for example `php bin/artisan opensearch:indices:reindex projects`. Every resource declares an `IndexDocumentSource` implementation in the `documentSource` argument of `#[OpenSearchResource]`.
 
 Reindexing writes up to 500 documents per batch to a new physical index and switches the search alias after a successful refresh. Previous and incomplete physical indices are retained.
 
-Define an index class in the integration module. Use `#[Index]` to specify the index name or alias. Set the `name` argument of `#[Field]` to the OpenSearch field name. The indexer reads the value from the annotated PHP property. Put `#[OpenSearchResource]` on the Shared Search resource to associate it with the schema.
+Define an index class in the integration module. Use `#[Index]` to specify the index name or alias. Set the `name` argument of `#[Field]` to the OpenSearch field name. The indexer reads the value from the annotated PHP property. Put `#[OpenSearchResource]` on the Shared Search resource to declare its index definition and query builder. A custom builder implements `ResourceQueryBuilder` and returns the `query` clause of the OpenSearch request.
 
 ```php
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSource;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\QueryBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDocument;
 use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
 
 #[Index(name: 'examples-v1')]
@@ -51,7 +54,22 @@ final readonly class ExampleIndex
     }
 }
 
-#[OpenSearchResource(indexDefinition: ExampleIndex::class)]
+/**
+ * @implements IndexDocumentSource<ExampleIndex>
+ */
+final readonly class ExampleDocumentSource implements IndexDocumentSource
+{
+    public function documents(): iterable
+    {
+        yield new IndexDocument(id: 'example-1', source: new ExampleIndex(displayName: 'Example', description: null));
+    }
+}
+
+#[OpenSearchResource(
+    indexDefinition: ExampleIndex::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: ExampleDocumentSource::class,
+)]
 final readonly class ExampleSearchResource implements SearchResource
 {
     public function type(): string

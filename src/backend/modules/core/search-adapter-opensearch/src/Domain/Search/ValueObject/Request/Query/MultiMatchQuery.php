@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query;
 
-final readonly class MultiMatchQuery
+final readonly class MultiMatchQuery implements QueryClause
 {
     /**
      * @param list<string> $fields

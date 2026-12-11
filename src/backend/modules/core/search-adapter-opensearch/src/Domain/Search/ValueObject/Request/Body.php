@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request;
 
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Pagination\PageWindow;
-use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query\MatchAllQuery;
-use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query\MultiMatchQuery;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query\QueryClause;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Sort\SortCriterion;
 
 final readonly class Body
@@ -16,7 +15,7 @@ final readonly class Body
      */
     public function __construct(
         public PageWindow $pagination,
-        public MatchAllQuery|MultiMatchQuery $query,
+        public QueryClause $query,
         public array $sort = [],
     ) {
     }
@@ -27,7 +26,7 @@ final readonly class Body
      *     size: int,
      *     track_total_hits: true,
      *     _source: false,
-     *     query: array{match_all: \stdClass}|array{multi_match: array{query: string, fields: list<string>}},
+     *     query: array<string, mixed>,
      *     sort?: list<array<string, 'asc'|'desc'>>
      * }
      */

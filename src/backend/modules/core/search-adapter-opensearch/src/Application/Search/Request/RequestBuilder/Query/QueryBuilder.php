@@ -8,14 +8,15 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query\MatchAllQuery;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query\MultiMatchQuery;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query\QueryClause;
 use Orbito\Shared\Search\Domain\Search\ValueObject\SearchQuery;
 
-final readonly class QueryBuilder
+final readonly class QueryBuilder implements ResourceQueryBuilder
 {
     /**
      * @throws OperationFailed
      */
-    public function build(IndexDefinition $definition, SearchQuery $query): MatchAllQuery|MultiMatchQuery
+    public function build(IndexDefinition $definition, SearchQuery $query): QueryClause
     {
         $text = trim($query->query ?? '');
 

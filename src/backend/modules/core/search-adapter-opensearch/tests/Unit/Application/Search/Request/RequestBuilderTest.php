@@ -6,6 +6,7 @@ namespace Orbito\Core\SearchAdapterOpenSearch\Tests\Unit\Application\Search\Requ
 
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\QueryBuilder;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\ResourceQueryBuilderResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Sort\SortBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
@@ -17,6 +18,7 @@ use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\PageParameters;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortCriterion;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortDirection;
 use Orbito\Shared\ApiKit\Domain\Sorting\ValueObject\SortParameters;
+use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
 use Orbito\Shared\Search\Domain\Search\ValueObject\SearchQuery;
 use PHPUnit\Framework\TestCase;
 
@@ -24,7 +26,8 @@ final class RequestBuilderTest extends TestCase
 {
     public function testBuildsATextQueryWithPaginationAndOrderedSortFields(): void
     {
-        $request = new RequestBuilder(queries: new QueryBuilder(), sorts: new SortBuilder())->build(
+        $request = $this->builder()->build(
+            resource: $this->createStub(SearchResource::class),
             definition: $this->definition(),
             query: new SearchQuery(
                 resource: 'examples',
@@ -51,7 +54,8 @@ final class RequestBuilderTest extends TestCase
 
     public function testBuildsMatchAllWithoutAnExplicitSort(): void
     {
-        $request = new RequestBuilder(queries: new QueryBuilder(), sorts: new SortBuilder())->build(
+        $request = $this->builder()->build(
+            resource: $this->createStub(SearchResource::class),
             definition: $this->definition(),
             query: new SearchQuery(
                 resource: 'examples',
@@ -72,7 +76,8 @@ final class RequestBuilderTest extends TestCase
     {
         $this->expectException(OperationFailed::class);
 
-        new RequestBuilder(queries: new QueryBuilder(), sorts: new SortBuilder())->build(
+        $this->builder()->build(
+            resource: $this->createStub(SearchResource::class),
             definition: $this->definition(),
             query: new SearchQuery(
                 resource: 'examples',
@@ -83,6 +88,14 @@ final class RequestBuilderTest extends TestCase
                 ]),
             ),
         );
+    }
+
+    private function builder(): RequestBuilder
+    {
+        $resolver = $this->createStub(ResourceQueryBuilderResolver::class);
+        $resolver->method('resolve')->willReturn(new QueryBuilder());
+
+        return new RequestBuilder(queries: $resolver, sorts: new SortBuilder());
     }
 
     private function definition(): IndexDefinition

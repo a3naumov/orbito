@@ -31,7 +31,7 @@ final readonly class OpensearchSearchEngine implements SearchEngine
     {
         try {
             $definition = $this->indexDefinitions->readForResource(resource: $resource);
-            $request = $this->requestBuilder->build(definition: $definition, query: $query);
+            $request = $this->requestBuilder->build(resource: $resource, definition: $definition, query: $query);
             $response = $this->client->search(request: $request);
 
             return $this->mapper->map(response: $response);

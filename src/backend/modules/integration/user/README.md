@@ -8,6 +8,7 @@
 
 - Check whether a user identified by UUID exists through `UserLookup`.
 - Look up the current user's UUID through `CurrentUser`. User gets the authenticated identity from the `AuthenticatedUser` port implemented by Auth Integration.
+- Supply Project Integration's `CurrentUser` port for authenticated project operations and search.
 - Verify an email and password through `UserCredentialVerifier`. A successful verification returns the user's UUID.
 - Report technical failures through the exception declared by each port.
 

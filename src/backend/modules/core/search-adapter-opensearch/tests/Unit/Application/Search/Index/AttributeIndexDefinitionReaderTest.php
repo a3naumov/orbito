@@ -7,6 +7,7 @@ namespace Orbito\Core\SearchAdapterOpenSearch\Tests\Unit\Application\Search\Inde
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader\AttributeIndexDefinitionReader;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResourceAttributeReader;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\Field\DefaultFieldMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\IndexMappingBuilder;
@@ -17,7 +18,7 @@ final class AttributeIndexDefinitionReaderTest extends TestCase
 {
     public function testUsesTheDeclaredNameForMappingSearchAndSort(): void
     {
-        $definition = new AttributeIndexDefinitionReader()->read(indexClass: IndexWithRenamedField::class);
+        $definition = $this->reader()->read(indexClass: IndexWithRenamedField::class);
         $mapping = new IndexMappingBuilder(fallback: new DefaultFieldMappingBuilder())->build(definition: $definition);
 
         self::assertSame('display_name', $definition->fields[0]->name);
@@ -31,7 +32,7 @@ final class AttributeIndexDefinitionReaderTest extends TestCase
         $this->expectException(InvalidIndexDefinition::class);
         $this->expectExceptionMessage('Missing Index attribute on '.\stdClass::class.'.');
 
-        new AttributeIndexDefinitionReader()->read(indexClass: \stdClass::class);
+        $this->reader()->read(indexClass: \stdClass::class);
     }
 
     public function testRejectsIndexDefinitionsWithoutFields(): void
@@ -39,7 +40,12 @@ final class AttributeIndexDefinitionReaderTest extends TestCase
         $this->expectException(InvalidIndexDefinition::class);
         $this->expectExceptionMessage('OpenSearch index examples must define at least one field.');
 
-        new AttributeIndexDefinitionReader()->read(indexClass: IndexWithoutFields::class);
+        $this->reader()->read(indexClass: IndexWithoutFields::class);
+    }
+
+    private function reader(): AttributeIndexDefinitionReader
+    {
+        return new AttributeIndexDefinitionReader(attributes: new OpenSearchResourceAttributeReader());
     }
 }
 

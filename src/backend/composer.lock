@@ -3181,13 +3181,12 @@
             "dist": {
                 "type": "path",
                 "url": "modules/integration/project",
-                "reference": "08b723cb89002c0c201979d2491cd11dc1bd5dd6"
+                "reference": "53fe2edf13459ac60eca3ceb83f4847be92f0161"
             },
             "require": {
                 "laravel/framework": "^13.0",
                 "orbito/core-project": "^0.1.0",
                 "orbito/core-search-adapter-opensearch": "^0.1.0",
-                "orbito/integration-user": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
                 "orbito/shared-search": "^0.1.0",
@@ -3253,11 +3252,12 @@
             "dist": {
                 "type": "path",
                 "url": "modules/integration/user",
-                "reference": "aa81392f138e3ed140f11c3987a74df0ef453b63"
+                "reference": "7935da1b5febf320278138eb723f712b82b1fa5d"
             },
             "require": {
                 "laravel/framework": "^13.0",
                 "orbito/core-user": "^0.1.0",
+                "orbito/integration-project": "^0.1.0",
                 "orbito/shared-identity": "^0.1.0",
                 "orbito/shared-module-kit": "^0.1.0",
                 "php": "~8.5.0"

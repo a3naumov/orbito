@@ -8,6 +8,7 @@
         "php": "~8.5.0",
         "laravel/framework": "^13.0",
         "orbito/core-user": "^0.1.0",
+        "orbito/integration-project": "^0.1.0",
         "orbito/shared-identity": "^0.1.0",
         "orbito/shared-module-kit": "^0.1.0"
     },

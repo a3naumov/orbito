@@ -13,6 +13,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexManagemen
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSource;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\QueryBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
@@ -28,7 +29,7 @@ final class ReindexIndicesCommandTest extends TestCase
 {
     private const string COMMAND = 'opensearch:indices:reindex';
 
-    public function testReindexesAllResourcesWithSourcesWhenNoResourcesAreSpecified(): void
+    public function testReindexesAllResourcesWhenNoResourcesAreSpecified(): void
     {
         $client = $this->configureResources(documentCount: 0);
 
@@ -69,13 +70,26 @@ final class ReindexIndicesCommandTest extends TestCase
 
     #[TestWith(['primary,unknown', 'Unknown OpenSearch resource unknown.'])]
     #[TestWith(['primary, ', 'Resource types must not be empty.'])]
-    #[TestWith(['primary,without-source', 'No OpenSearch document source is configured for resource without-source.'])]
     public function testRejectsInvalidSelectionsBeforeWriting(string $resources, string $error): void
     {
         $client = $this->configureResources(documentCount: 1);
 
         $this->artisan(self::COMMAND, ['resources' => $resources])
             ->expectsOutput($error)
+            ->assertFailed();
+
+        self::assertSame([], $client->events);
+    }
+
+    #[TestWith(['primary,broken-source'])]
+    #[TestWith([null])]
+    public function testRejectsAnUnresolvableSourceBeforeWriting(?string $resources): void
+    {
+        $client = $this->configureResources(documentCount: 1);
+        $this->app->make(SearchResourceRegistry::class)->register(resource: new ReindexResourceWithBrokenSource());
+
+        $this->artisan(self::COMMAND, null === $resources ? [] : ['resources' => $resources])
+            ->expectsOutput('Could not resolve the OpenSearch document source for resource broken-source.')
             ->assertFailed();
 
         self::assertSame([], $client->events);
@@ -147,7 +161,6 @@ final class ReindexIndicesCommandTest extends TestCase
         $this->app->instance(SearchResourceRegistry::class, new SearchResourceRegistry(resources: [
             new PrimaryReindexResource(),
             new SecondaryReindexResource(),
-            new ReindexResourceWithoutSource(),
         ]));
 
         $documents = new ReindexDocuments(count: $documentCount);
@@ -258,7 +271,11 @@ final readonly class ReindexExampleDocumentSource implements IndexDocumentSource
     }
 }
 
-#[OpenSearchResource(indexDefinition: ReindexExampleIndex::class, documentSource: ReindexExampleDocumentSource::class)]
+#[OpenSearchResource(
+    indexDefinition: ReindexExampleIndex::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: ReindexExampleDocumentSource::class,
+)]
 final readonly class PrimaryReindexResource implements SearchResource
 {
     public function type(): string
@@ -267,7 +284,11 @@ final readonly class PrimaryReindexResource implements SearchResource
     }
 }
 
-#[OpenSearchResource(indexDefinition: SecondaryReindexExampleIndex::class, documentSource: ReindexExampleDocumentSource::class)]
+#[OpenSearchResource(
+    indexDefinition: SecondaryReindexExampleIndex::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: ReindexExampleDocumentSource::class,
+)]
 final readonly class SecondaryReindexResource implements SearchResource
 {
     public function type(): string
@@ -276,11 +297,15 @@ final readonly class SecondaryReindexResource implements SearchResource
     }
 }
 
-#[OpenSearchResource(indexDefinition: ReindexExampleIndex::class)]
-final readonly class ReindexResourceWithoutSource implements SearchResource
+#[OpenSearchResource(
+    indexDefinition: ReindexExampleIndex::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: IndexDocumentSource::class,
+)]
+final readonly class ReindexResourceWithBrokenSource implements SearchResource
 {
     public function type(): string
     {
-        return 'without-source';
+        return 'broken-source';
     }
 }

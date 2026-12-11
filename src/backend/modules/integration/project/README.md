@@ -8,12 +8,12 @@
 
 - Check whether a project is active through the `ProjectLookup` port.
 - Translate lookup failures into the port's `ProjectLookupFailed` exception.
-- Resolve the UUID of the user creating a project through the User Integration `CurrentUser` port.
+- Resolve the authenticated user's UUID for project operations and search through the Project Integration `CurrentUser` port.
 - Describe the OpenSearch index for the `projects` resource through `ProjectIndex`.
 
 ## Setup
 
-1. Run `composer require orbito/integration-project` from the backend root to enable user assignment, or require the package in a consuming integration package to use the lookup port. Composer installs User Integration and the OpenSearch adapter as dependencies, and Laravel discovers their providers. In Orbito, [Auth Integration](../auth/README.md) supplies User with the JWT identity.
+1. Run `composer require orbito/integration-project` from the backend root, or require the package in a consuming integration package to use the lookup port. Composer installs the OpenSearch adapter and Laravel discovers the providers. For authenticated project operations, install [Auth Integration](../auth/README.md), which brings in [User Integration](../user/README.md) to supply the Project `CurrentUser` port.
 2. Run `php bin/artisan migrate` from the backend root to apply the Project and User migrations.
 
 ## Usage
@@ -32,4 +32,6 @@ The port returns `false` for missing and soft-deleted projects.
 
 To create a project in Orbito, send a Bearer access token to `POST /api/projects`. The Project API saves the authenticated user's UUID as the owner.
 
-Project Integration registers `ProjectSearchResource` for the `projects` resource type. Its `#[OpenSearchResource]` attribute links the resource to `ProjectIndex`, which declares the OpenSearch alias, search fields, and sort mappings. The index appears in `opensearch:indices:list`.
+Project Integration registers `ProjectSearchResource` for the `projects` resource type. Its `#[OpenSearchResource]` attribute links the resource to `ProjectIndex`, its document source, and `ProjectQueryBuilder`. The builder uses the authenticated user's UUID to filter indexed projects by `user_id` before pagination and counting.
+
+Run `php bin/artisan opensearch:indices:reindex projects` to populate the owner field in a new physical index and publish it through the `projects` alias.

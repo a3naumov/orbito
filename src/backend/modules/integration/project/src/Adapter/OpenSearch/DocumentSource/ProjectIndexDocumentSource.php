@@ -40,6 +40,7 @@ final readonly class ProjectIndexDocumentSource implements IndexDocumentSource
                         name: $project->name,
                         key: $project->key,
                         description: $project->description,
+                        userId: $project->userId,
                     ),
                 );
             }

@@ -26,18 +26,13 @@ final readonly class ReindexIndicesHandler
      */
     public function handle(ReindexIndicesCommand $command): void
     {
-        $all = [] === $command->resources;
-        $resources = $all ? $this->resources->all() : $this->selectResources(types: $command->resources);
+        $resources = [] === $command->resources
+            ? $this->resources->all()
+            : $this->selectResources(types: $command->resources);
         $targets = [];
 
         foreach ($resources as $resource) {
-            $source = $this->sources->resolve(resource: $resource);
-
-            if (null !== $source) {
-                $targets[] = [$resource, $source];
-            } elseif (!$all) {
-                throw new OperationFailed(message: 'No OpenSearch document source is configured for resource '.$resource->resource->type().'.');
-            }
+            $targets[] = [$resource, $this->sources->resolve(resource: $resource)];
         }
 
         foreach ($targets as [$resource, $source]) {

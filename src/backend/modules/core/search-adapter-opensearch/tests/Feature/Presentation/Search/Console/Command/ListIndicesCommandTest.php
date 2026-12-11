@@ -12,6 +12,8 @@ use OpenSearch\Namespaces\IndicesNamespace;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexCatalog;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSource;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\QueryBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
@@ -140,7 +142,11 @@ final class ListIndicesCommandTest extends TestCase
     }
 }
 
-#[OpenSearchResource(indexDefinition: \stdClass::class)]
+#[OpenSearchResource(
+    indexDefinition: \stdClass::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: EmptyIndexDocumentSource::class,
+)]
 final readonly class InvalidIndexSearchResource implements SearchResource
 {
     public function type(): string
@@ -149,7 +155,11 @@ final readonly class InvalidIndexSearchResource implements SearchResource
     }
 }
 
-#[OpenSearchResource(indexDefinition: ExampleIndex::class)]
+#[OpenSearchResource(
+    indexDefinition: ExampleIndex::class,
+    queryBuilder: QueryBuilder::class,
+    documentSource: EmptyIndexDocumentSource::class,
+)]
 final readonly class ExampleSearchResource implements SearchResource
 {
     public function type(): string
@@ -165,5 +175,16 @@ final readonly class ExampleIndex
         #[Field(name: 'name', type: FieldType::Keyword)]
         public string $name,
     ) {
+    }
+}
+
+/**
+ * @implements IndexDocumentSource<ExampleIndex>
+ */
+final readonly class EmptyIndexDocumentSource implements IndexDocumentSource
+{
+    public function documents(): iterable
+    {
+        return [];
     }
 }

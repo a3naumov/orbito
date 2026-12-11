@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request\Query;
 
-final readonly class MatchAllQuery
+final readonly class MatchAllQuery implements QueryClause
 {
     /**
      * @return array{match_all: \stdClass}

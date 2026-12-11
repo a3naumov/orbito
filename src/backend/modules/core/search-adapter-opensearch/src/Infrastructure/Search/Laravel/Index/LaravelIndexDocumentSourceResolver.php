@@ -20,21 +20,16 @@ final readonly class LaravelIndexDocumentSourceResolver implements IndexDocument
     }
 
     /**
-     * @return IndexDocumentSource<object>|null
+     * @return IndexDocumentSource<object>
      *
      * @throws OperationFailed
      */
-    public function resolve(OpenSearchResource $resource): ?IndexDocumentSource
+    public function resolve(OpenSearchResource $resource): IndexDocumentSource
     {
         $type = $resource->resource->type();
 
         try {
             $sourceClass = $this->attributes->read(resource: $resource->resource)->documentSource;
-
-            if (null === $sourceClass) {
-                return null;
-            }
-
             $source = $this->container->get($sourceClass);
         } catch (\Throwable $exception) {
             throw new OperationFailed(message: 'Could not resolve the OpenSearch document source for resource '.$type.'.', previous: $exception);

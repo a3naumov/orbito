@@ -46,6 +46,7 @@ final class ListActiveProjectsHandlerTest extends TestCase
         }
 
         self::assertSame([self::FIRST_PROJECT, self::SECOND_PROJECT, self::LAST_PROJECT], array_column($result, 'id'));
+        self::assertSame([self::FIRST_OWNER, self::SECOND_OWNER, self::FIRST_OWNER], array_column($result, 'userId'));
         self::assertCount(2, $queries);
         self::assertSame([self::SECOND_PROJECT], $queries[1]['bindings']);
     }
