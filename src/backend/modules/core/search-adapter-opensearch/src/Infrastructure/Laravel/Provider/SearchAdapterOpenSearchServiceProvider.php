@@ -8,6 +8,7 @@ use Illuminate\Contracts\Container\Container;
 use OpenSearch\Client;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexCatalog;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexingClient;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexManagementClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Engine\OpensearchSearchEngine;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader;
@@ -18,6 +19,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\Field\TextFi
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\IndexMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClient;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClientFactory;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkIndexManagementClient;
 use Orbito\Core\SearchAdapterOpenSearch\Presentation\Search\Console\Command\ListIndicesCommand;
 use Orbito\Core\SearchAdapterOpenSearch\Presentation\Search\Console\Command\ReindexIndicesCommand;
 use Orbito\Shared\ModuleKit\Infrastructure\Laravel\Provider\ModuleServiceProvider;
@@ -31,6 +33,7 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
         SearchClient::class => SdkClient::class,
         IndexCatalog::class => SdkClient::class,
         IndexingClient::class => SdkClient::class,
+        IndexManagementClient::class => SdkIndexManagementClient::class,
         IndexDefinitionReader::class => AttributeIndexDefinitionReader::class,
     ];
 
