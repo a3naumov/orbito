@@ -16,7 +16,7 @@
 ## Setup
 
 1. Add `"orbito/shared-module-kit": "^0.1.0"` to the module's Composer `require` section. Install or update the module through the host application's Composer project.
-2. Create the module's provider at `src/Infrastructure/Adapter/Laravel/Provider/<ModuleName>ServiceProvider.php` and extend `ModuleServiceProvider`.
+2. Create the module's provider at `src/Infrastructure/Laravel/Provider/<ModuleName>ServiceProvider.php` and extend `ModuleServiceProvider`.
 3. Add the concrete provider's class to `extra.laravel.providers` in the module's `composer.json`.
 
 ## Usage
@@ -28,11 +28,11 @@ This provider merges two config files, loads API and web routes, disables migrat
 
 declare(strict_types=1);
 
-namespace Example\Module\Infrastructure\Adapter\Laravel\Provider;
+namespace Example\Module\Infrastructure\Laravel\Provider;
 
-use Example\Module\Infrastructure\Name\Adapter\Laravel\Exception\Mapper\InvalidNameMapper;
-use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
-use Orbito\Shared\ModuleKit\Infrastructure\Module\Adapter\Laravel\Exception\Contract\ExceptionMapper;
+use Example\Module\Infrastructure\Name\Laravel\Exception\Mapper\InvalidNameMapper;
+use Orbito\Shared\ModuleKit\Infrastructure\Laravel\Provider\ModuleServiceProvider;
+use Orbito\Shared\ModuleKit\Infrastructure\Module\Laravel\Exception\Contract\ExceptionMapper;
 
 final class ExampleServiceProvider extends ModuleServiceProvider
 {
@@ -65,7 +65,7 @@ final class ExampleServiceProvider extends ModuleServiceProvider
 
 Configuration, route, and migration paths are relative to the module root. The provider skips paths that are absent. For example, `config/example.php` supplies the defaults for `config('example')`. Laravel merges the host application's configuration over the package defaults.
 
-Create one `ExceptionMapper` implementation per source exception under `src/Infrastructure/<Subdomain>/Adapter/Laravel/Exception/Mapper/`. Declare the source type with `@implements ExceptionMapper<InvalidName>`. Have `mapping()` return a closure that accepts the concrete source exception and returns the mapped `Throwable`. The provider resolves the mapper through Laravel's container, and Laravel uses the closure's parameter type to select the mapping.
+Create one `ExceptionMapper` implementation per source exception under `src/Infrastructure/<Subdomain>/Laravel/Exception/Mapper/`. Declare the source type with `@implements ExceptionMapper<InvalidName>`. Have `mapping()` return a closure that accepts the concrete source exception and returns the mapped `Throwable`. The provider resolves the mapper through Laravel's container, and Laravel uses the closure's parameter type to select the mapping.
 
 Use the module's `$bindings` property for regular interface bindings. For singletons, list concrete classes in `$singletons` or map an interface to its implementation in the same property. Use `$scopedBindings` for services shared within a request or job and `$fallbackBindings` for defaults that apply when an interface has no binding. When overriding `register()` or `boot()`, call the corresponding parent method before module-specific logic.
 

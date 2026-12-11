@@ -18,7 +18,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Orbito\\Shared\\ApiDocumentation\\Infrastructure\\Adapter\\Laravel\\Provider\\ApiDocumentationServiceProvider"
+                "Orbito\\Shared\\ApiDocumentation\\Infrastructure\\Laravel\\Provider\\ApiDocumentationServiceProvider"
             ]
         }
     }

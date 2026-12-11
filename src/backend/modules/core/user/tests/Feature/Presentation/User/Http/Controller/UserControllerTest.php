@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Orbito\Core\User\Application\User\Contract\PasswordHasher;
 use Orbito\Core\User\Application\User\Exception\PasswordHashingFailed;
 use Orbito\Core\User\Domain\User\Password\Contract\PasswordRule;
-use Orbito\Core\User\Infrastructure\User\Adapter\Laravel\Persistence\Eloquent\Model\UserModel;
+use Orbito\Core\User\Infrastructure\User\Laravel\Persistence\Eloquent\Model\UserModel;
 
 final class UserControllerTest extends TestCase
 {

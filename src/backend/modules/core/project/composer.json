@@ -20,7 +20,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Orbito\\Core\\Project\\Infrastructure\\Adapter\\Laravel\\Provider\\ProjectServiceProvider"
+                "Orbito\\Core\\Project\\Infrastructure\\Laravel\\Provider\\ProjectServiceProvider"
             ]
         }
     }

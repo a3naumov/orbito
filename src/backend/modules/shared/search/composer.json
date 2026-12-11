@@ -19,7 +19,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Orbito\\Shared\\Search\\Infrastructure\\Adapter\\Laravel\\Provider\\SearchServiceProvider"
+                "Orbito\\Shared\\Search\\Infrastructure\\Laravel\\Provider\\SearchServiceProvider"
             ]
         }
     }

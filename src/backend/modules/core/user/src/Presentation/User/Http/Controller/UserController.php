@@ -12,7 +12,7 @@ use Orbito\Core\User\Application\User\UseCase\UpdateCurrentUser\UpdateCurrentUse
 use Orbito\Core\User\Presentation\User\Http\Request\RegisterUserRequest;
 use Orbito\Core\User\Presentation\User\Http\Request\UpdateCurrentUserRequest;
 use Orbito\Core\User\Presentation\User\Http\Resource\UserResource;
-use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Laravel\Exception\ApiExceptionResponder;
 use Symfony\Component\HttpFoundation\Response;
 
 final readonly class UserController

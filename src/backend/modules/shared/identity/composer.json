@@ -17,7 +17,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Orbito\\Shared\\Identity\\Infrastructure\\Adapter\\Laravel\\Provider\\IdentityServiceProvider"
+                "Orbito\\Shared\\Identity\\Infrastructure\\Laravel\\Provider\\IdentityServiceProvider"
             ]
         }
     }

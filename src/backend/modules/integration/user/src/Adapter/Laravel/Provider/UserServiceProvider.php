@@ -12,7 +12,7 @@ use Orbito\Integration\User\Adapter\User\UserStateAdapter;
 use Orbito\Integration\User\Port\User\CurrentUser;
 use Orbito\Integration\User\Port\User\UserCredentialVerifier;
 use Orbito\Integration\User\Port\User\UserLookup;
-use Orbito\Shared\ModuleKit\Infrastructure\Adapter\Laravel\Provider\ModuleServiceProvider;
+use Orbito\Shared\ModuleKit\Infrastructure\Laravel\Provider\ModuleServiceProvider;
 
 final class UserServiceProvider extends ModuleServiceProvider
 {
@@ -22,9 +22,4 @@ final class UserServiceProvider extends ModuleServiceProvider
         UserCredentialVerifier::class => UserCredentialVerifierAdapter::class,
         UserState::class => UserStateAdapter::class,
     ];
-
-    protected function getModulePath(): string
-    {
-        return dirname(__DIR__, 4);
-    }
 }

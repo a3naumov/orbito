@@ -20,7 +20,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Orbito\\Core\\Task\\Infrastructure\\Adapter\\Laravel\\Provider\\TaskServiceProvider"
+                "Orbito\\Core\\Task\\Infrastructure\\Laravel\\Provider\\TaskServiceProvider"
             ]
         }
     }

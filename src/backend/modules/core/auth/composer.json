@@ -19,7 +19,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Orbito\\Core\\Auth\\Infrastructure\\Adapter\\Laravel\\Provider\\AuthServiceProvider"
+                "Orbito\\Core\\Auth\\Infrastructure\\Laravel\\Provider\\AuthServiceProvider"
             ]
         }
     }

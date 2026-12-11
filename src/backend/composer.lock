@@ -2972,7 +2972,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/auth",
-                "reference": "c36ec0f197b17c8864f8e00aa12903dd29e37c47"
+                "reference": "0658f630d43615ae31b071c9e9ac5a4321d8447a"
             },
             "require": {
                 "a3naumov/laravel-jwt": "^0.1",
@@ -2985,7 +2985,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Core\\Auth\\Infrastructure\\Adapter\\Laravel\\Provider\\AuthServiceProvider"
+                        "Orbito\\Core\\Auth\\Infrastructure\\Laravel\\Provider\\AuthServiceProvider"
                     ]
                 }
             },
@@ -3006,7 +3006,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/project",
-                "reference": "4a483843f878267d958bc284f989c7f3392467fa"
+                "reference": "60d3dbe1e5af0f6d89c51c47ca99e55dadca5d5e"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3020,7 +3020,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Core\\Project\\Infrastructure\\Adapter\\Laravel\\Provider\\ProjectServiceProvider"
+                        "Orbito\\Core\\Project\\Infrastructure\\Laravel\\Provider\\ProjectServiceProvider"
                     ]
                 }
             },
@@ -3041,7 +3041,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/search-adapter-opensearch",
-                "reference": "7cd2e3aee03d71ff6c0081a7745374e2c1592920"
+                "reference": "8f5564f68a9c52ae32e270fde25c9ec9fe03417c"
             },
             "require": {
                 "laravel/framework": "^13.0",
@@ -3054,7 +3054,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Core\\SearchAdapterOpenSearch\\Infrastructure\\Adapter\\Laravel\\Provider\\SearchAdapterOpenSearchServiceProvider"
+                        "Orbito\\Core\\SearchAdapterOpenSearch\\Infrastructure\\Laravel\\Provider\\SearchAdapterOpenSearchServiceProvider"
                     ]
                 }
             },
@@ -3075,7 +3075,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/task",
-                "reference": "f8e285a3a70fa1cfea6febe7a1f4cfa130212eea"
+                "reference": "29bd783e50f437648fe7f29dc5ed9a255bb49862"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -3089,7 +3089,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Core\\Task\\Infrastructure\\Adapter\\Laravel\\Provider\\TaskServiceProvider"
+                        "Orbito\\Core\\Task\\Infrastructure\\Laravel\\Provider\\TaskServiceProvider"
                     ]
                 }
             },
@@ -3110,7 +3110,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/core/user",
-                "reference": "bbd186fb706929805dee6fed286b23333f0d9570"
+                "reference": "0fc51514e218ff8abee3c94e2e1722f632c38b74"
             },
             "require": {
                 "ext-filter": "*",
@@ -3125,7 +3125,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Core\\User\\Infrastructure\\Adapter\\Laravel\\Provider\\UserServiceProvider"
+                        "Orbito\\Core\\User\\Infrastructure\\Laravel\\Provider\\UserServiceProvider"
                     ]
                 }
             },
@@ -3287,7 +3287,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/shared/api-kit",
-                "reference": "32f96c3cf97172ec0f230eadcbd700fa5488367e"
+                "reference": "603fa4fe17eda5432fe3bbba32a2c8425fb2b458"
             },
             "require": {
                 "laravel/framework": "^13.0",
@@ -3300,7 +3300,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Shared\\ApiKit\\Infrastructure\\Adapter\\Laravel\\Provider\\ApiKitServiceProvider"
+                        "Orbito\\Shared\\ApiKit\\Infrastructure\\Laravel\\Provider\\ApiKitServiceProvider"
                     ]
                 }
             },
@@ -3321,7 +3321,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/shared/identity",
-                "reference": "81591bbab6bbfac1a6baf975816c89355e9535e6"
+                "reference": "59096672594be572c5ece8ee1efdaf8d30db444b"
             },
             "require": {
                 "orbito/shared-module-kit": "^0.1.0",
@@ -3332,7 +3332,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Shared\\Identity\\Infrastructure\\Adapter\\Laravel\\Provider\\IdentityServiceProvider"
+                        "Orbito\\Shared\\Identity\\Infrastructure\\Laravel\\Provider\\IdentityServiceProvider"
                     ]
                 }
             },
@@ -3377,7 +3377,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/shared/search",
-                "reference": "cc22ef85b67d1774ba2aa61bfd171d1567b26407"
+                "reference": "2c43b7e72fdd24487fa0f44e6cbf1ae6eb2fb5af"
             },
             "require": {
                 "laravel/framework": "^13.44.1",
@@ -3390,7 +3390,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Shared\\Search\\Infrastructure\\Adapter\\Laravel\\Provider\\SearchServiceProvider"
+                        "Orbito\\Shared\\Search\\Infrastructure\\Laravel\\Provider\\SearchServiceProvider"
                     ]
                 }
             },
@@ -8182,7 +8182,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/shared/api-documentation",
-                "reference": "f98f5f8aee335dd158149efacabd762e6c170f2f"
+                "reference": "40a420c99da41ab065ffc3e1cfa12570b77fad38"
             },
             "require": {
                 "dedoc/scramble": "^0.13.55",
@@ -8194,7 +8194,7 @@
             "extra": {
                 "laravel": {
                     "providers": [
-                        "Orbito\\Shared\\ApiDocumentation\\Infrastructure\\Adapter\\Laravel\\Provider\\ApiDocumentationServiceProvider"
+                        "Orbito\\Shared\\ApiDocumentation\\Infrastructure\\Laravel\\Provider\\ApiDocumentationServiceProvider"
                     ]
                 }
             },

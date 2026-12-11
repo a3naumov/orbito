@@ -17,7 +17,7 @@ use Orbito\Core\Task\Application\Task\UseCase\UpdateTask\UpdateTaskCommand;
 use Orbito\Core\Task\Application\Task\UseCase\UpdateTask\UpdateTaskHandler;
 use Orbito\Core\Task\Presentation\Task\Http\Request\SaveTaskRequest;
 use Orbito\Core\Task\Presentation\Task\Http\Resource\TaskResource;
-use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Laravel\Exception\ApiExceptionResponder;
 use Orbito\Shared\Identity\Domain\Identifier\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\Response;
 

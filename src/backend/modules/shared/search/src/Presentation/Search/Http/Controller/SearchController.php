@@ -6,8 +6,8 @@ namespace Orbito\Shared\Search\Presentation\Search\Http\Controller;
 
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Orbito\Shared\ApiKit\Domain\Pagination\ValueObject\Page;
-use Orbito\Shared\ApiKit\Infrastructure\Error\Adapter\Laravel\Exception\ApiExceptionResponder;
-use Orbito\Shared\ApiKit\Infrastructure\Pagination\Adapter\Laravel\Response\PageResponseFactory;
+use Orbito\Shared\ApiKit\Infrastructure\Error\Laravel\Exception\ApiExceptionResponder;
+use Orbito\Shared\ApiKit\Infrastructure\Pagination\Laravel\Response\PageResponseFactory;
 use Orbito\Shared\Search\Application\Search\Exception\SearchResourceNotFound;
 use Orbito\Shared\Search\Application\Search\UseCase\PerformSearch\PerformSearchHandler;
 use Orbito\Shared\Search\Application\Search\UseCase\PerformSearch\PerformSearchQuery;
