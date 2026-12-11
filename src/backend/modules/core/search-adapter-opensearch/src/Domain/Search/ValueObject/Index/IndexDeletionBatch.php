@@ -12,6 +12,7 @@ final readonly class IndexDeletionBatch
     public function __construct(
         public string $index,
         public array $ids,
+        public bool $requireAlias = false,
     ) {
     }
 }

@@ -15,6 +15,7 @@ final readonly class IndexBatch
     public function __construct(
         public string $index,
         public array $documents,
+        public bool $requireAlias = false,
     ) {
     }
 }

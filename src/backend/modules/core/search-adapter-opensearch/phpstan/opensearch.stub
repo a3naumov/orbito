@@ -56,6 +56,15 @@ class IndicesNamespace
     /**
      * @param array<string, mixed> $params
      *
+     * @throws \Throwable
+     */
+    public function existsAlias(array $params = []): bool
+    {
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     *
      * @return mixed
      *
      * @throws \Throwable

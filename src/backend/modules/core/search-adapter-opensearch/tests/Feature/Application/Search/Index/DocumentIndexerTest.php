@@ -40,6 +40,7 @@ final class DocumentIndexerTest extends TestCase
                 ++$requests;
                 self::assertSame('POST', $request->getMethod());
                 self::assertSame('/examples-v2/_bulk', $request->getUri()->getPath());
+                self::assertSame('', $request->getUri()->getQuery());
                 self::assertSame('application/x-ndjson', $request->getHeaderLine('Content-Type'));
                 self::assertSame(implode("\n", [
                     '{"index":{"_id":"one"}}',

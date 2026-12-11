@@ -11,6 +11,7 @@ use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSource;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDocument;
+use Orbito\Integration\Project\Adapter\OpenSearch\Document\ProjectIndexDocumentFactory;
 use Orbito\Integration\Project\Adapter\OpenSearch\Index\ProjectIndex;
 
 /**
@@ -20,6 +21,7 @@ final readonly class ProjectIndexDocumentSource implements IndexDocumentSource
 {
     public function __construct(
         private ListActiveProjectsHandler $projects,
+        private ProjectIndexDocumentFactory $documentFactory,
     ) {
     }
 
@@ -34,15 +36,7 @@ final readonly class ProjectIndexDocumentSource implements IndexDocumentSource
             $projects = $this->projects->handle(query: new ListActiveProjectsQuery());
 
             foreach ($projects as $project) {
-                yield new IndexDocument(
-                    id: $project->id,
-                    source: new ProjectIndex(
-                        name: $project->name,
-                        key: $project->key,
-                        description: $project->description,
-                        userId: $project->userId,
-                    ),
-                );
+                yield $this->documentFactory->create(project: $project);
             }
         } catch (\InvalidArgumentException|InvalidStoredProject|ProjectReadFailed $exception) {
             throw new OperationFailed(message: 'Could not read projects for indexing.', previous: $exception);
