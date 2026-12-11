@@ -6,6 +6,7 @@ namespace Orbito\Core\Project\Infrastructure\Project\Laravel\Persistence\Eloquen
 
 use Illuminate\Database\UniqueConstraintViolationException;
 use Orbito\Core\Project\Domain\Project\Entity\Project;
+use Orbito\Core\Project\Domain\Project\Exception\InvalidStoredProject;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectKeyAlreadyInUse;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectReadFailed;
 use Orbito\Core\Project\Domain\Project\Exception\ProjectWriteFailed;
@@ -71,6 +72,25 @@ final readonly class EloquentProjectRepository implements ProjectRepository
             return new Page(items: $projects, parameters: $parameters, total: $page->total());
         } catch (\InvalidArgumentException $exception) {
             throw new ProjectReadFailed(message: 'Could not paginate projects.', previous: $exception);
+        }
+    }
+
+    /**
+     * @return iterable<Project>
+     *
+     * @throws InvalidStoredProject
+     * @throws ProjectReadFailed
+     */
+    public function iterateActive(int $batchSize): iterable
+    {
+        try {
+            foreach (ProjectModel::query()->lazyById($batchSize) as $model) {
+                yield $this->mapper->toDomain(model: $model);
+            }
+        } catch (InvalidStoredProject $exception) {
+            throw $exception;
+        } catch (\InvalidArgumentException|\RuntimeException $exception) {
+            throw new ProjectReadFailed(message: 'Could not read active projects.', previous: $exception);
         }
     }
 

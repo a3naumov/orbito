@@ -41,6 +41,14 @@ interface ProjectRepository
     public function paginateForUser(Uuid $userId, PageParameters $parameters, SortParameters $sorting): Page;
 
     /**
+     * @return iterable<Project>
+     *
+     * @throws InvalidStoredProject
+     * @throws ProjectReadFailed
+     */
+    public function iterateActive(int $batchSize): iterable;
+
+    /**
      * @throws ProjectKeyAlreadyInUse
      * @throws ProjectWriteFailed
      */
