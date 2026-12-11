@@ -54,5 +54,9 @@ interface ProjectRepository
      */
     public function update(Project $project): bool;
 
+    /**
+     * @throws ProjectKeyAlreadyInUse
+     * @throws ProjectWriteFailed
+     */
     public function deleteForUser(Uuid $id, Uuid $userId): bool;
 }

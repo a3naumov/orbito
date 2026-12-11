@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Orbito\Core\Project\Infrastructure\Laravel\Provider;
 
+use Orbito\Core\Project\Application\Project\Change\NullProjectChangeRecorder;
+use Orbito\Core\Project\Application\Project\Contract\ProjectChangeRecorder;
 use Orbito\Core\Project\Application\User\Contract\UserState;
 use Orbito\Core\Project\Application\User\State\UnavailableUserState;
 use Orbito\Core\Project\Domain\Project\Repository\ProjectRepository;
@@ -24,6 +26,7 @@ final class ProjectServiceProvider extends ModuleServiceProvider
     ];
 
     protected array $fallbackBindings = [
+        ProjectChangeRecorder::class => NullProjectChangeRecorder::class,
         UserState::class => UnavailableUserState::class,
     ];
 

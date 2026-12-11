@@ -15,6 +15,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinition
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader\AttributeIndexDefinitionReader;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSourceResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Reindex\IndexReindexLock;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Reindex\IndexReindexRequestRecorder;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusCheck\IndexExistenceCheck;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Request\RequestBuilder\Query\ResourceQueryBuilderResolver;
@@ -22,6 +23,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\Field\TextFi
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\IndexMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexDocumentSourceResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexReindexLock;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexReindexRequestRecorder;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Request\LaravelResourceQueryBuilderResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClient;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClientFactory;
@@ -43,6 +45,7 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
         IndexDefinitionReader::class => AttributeIndexDefinitionReader::class,
         IndexDocumentSourceResolver::class => LaravelIndexDocumentSourceResolver::class,
         IndexReindexLock::class => LaravelIndexReindexLock::class,
+        IndexReindexRequestRecorder::class => LaravelIndexReindexRequestRecorder::class,
         ResourceQueryBuilderResolver::class => LaravelResourceQueryBuilderResolver::class,
     ];
 
