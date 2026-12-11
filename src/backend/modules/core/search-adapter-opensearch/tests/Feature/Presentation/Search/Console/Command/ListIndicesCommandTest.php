@@ -10,8 +10,11 @@ use OpenSearch\Client;
 use OpenSearch\GuzzleClientFactory;
 use OpenSearch\Namespaces\IndicesNamespace;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexCatalog;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
 use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
 use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -26,7 +29,7 @@ final class ListIndicesCommandTest extends TestCase
         $this->mockProjectIndexExists(exists: false);
 
         $this->artisan(self::COMMAND)
-            ->expectsTable(['Index', 'Status'], [['projects', 'Not created']])
+            ->expectsTable(['Resource', 'Index', 'Status'], [['projects', 'projects', 'Not created']])
             ->assertSuccessful();
     }
 
@@ -35,7 +38,23 @@ final class ListIndicesCommandTest extends TestCase
         $this->mockProjectIndexExists(exists: true);
 
         $this->artisan(self::COMMAND)
-            ->expectsTable(['Index', 'Status'], [['projects', 'Ready']])
+            ->expectsTable(['Resource', 'Index', 'Status'], [['projects', 'projects', 'Ready']])
+            ->assertSuccessful();
+    }
+
+    public function testDisplaysTheResourceTypeSeparatelyFromTheIndexName(): void
+    {
+        $this->app->instance(
+            SearchResourceRegistry::class,
+            new SearchResourceRegistry(resources: [new ExampleSearchResource()]),
+        );
+
+        $catalog = $this->createMock(IndexCatalog::class);
+        $catalog->expects(self::once())->method('exists')->with('examples-v1')->willReturn(true);
+        $this->app->instance(IndexCatalog::class, $catalog);
+
+        $this->artisan(self::COMMAND)
+            ->expectsTable(['Resource', 'Index', 'Status'], [['examples', 'examples-v1', 'Ready']])
             ->assertSuccessful();
     }
 
@@ -127,5 +146,24 @@ final readonly class InvalidIndexSearchResource implements SearchResource
     public function type(): string
     {
         return 'invalid';
+    }
+}
+
+#[OpenSearchResource(indexDefinition: ExampleIndex::class)]
+final readonly class ExampleSearchResource implements SearchResource
+{
+    public function type(): string
+    {
+        return 'examples';
+    }
+}
+
+#[Index(name: 'examples-v1')]
+final readonly class ExampleIndex
+{
+    public function __construct(
+        #[Field(name: 'name', type: FieldType::Keyword)]
+        public string $name,
+    ) {
     }
 }

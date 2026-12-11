@@ -16,7 +16,7 @@ final class ListIndicesCommand extends Command
 {
     protected $signature = 'opensearch:indices:list';
 
-    protected $description = 'List Orbito OpenSearch indices and their readiness status';
+    protected $description = 'List Orbito OpenSearch resources, indices, and readiness status';
 
     public function handle(ListIndicesHandler $indices): int
     {
@@ -34,8 +34,9 @@ final class ListIndicesCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->table(['Index', 'Status'], array_map(
+        $this->table(['Resource', 'Index', 'Status'], array_map(
             static fn (IndexSummary $index): array => [
+                $index->resource,
                 $index->name,
                 sprintf('<fg=%s>%s</>', self::statusColor(status: $index->status), $index->status->label()),
             ],

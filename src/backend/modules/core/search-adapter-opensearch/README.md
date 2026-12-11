@@ -19,11 +19,13 @@
 
 ## Usage
 
-From the backend root, run `php bin/artisan opensearch:indices:list` to display registered index names and their readiness status. An index is shown as `Ready` when all checks pass. The existence check reports `Not created` when the index name or alias is absent.
+From the backend root, run `php bin/artisan opensearch:indices:list` to display registered resource types, index names, and readiness status. An index is shown as `Ready` when all checks pass. The existence check reports `Not created` when the index name or alias is absent.
 
 The command reads index definitions from registered search resources with the `#[OpenSearchResource]` attribute.
 
-Define an index class in the integration module. Use `#[Index]` to specify the index name or alias and `#[Field]` to map each property by its PHP name. Put `#[OpenSearchResource]` on the Shared Search resource to associate it with the schema.
+The manual reindex command is a placeholder and currently exits successfully without writing to OpenSearch. Run `php bin/artisan opensearch:indices:reindex` to select all resources or `php bin/artisan opensearch:indices:reindex projects,tasks` to select specific resource types.
+
+Define an index class in the integration module. Use `#[Index]` to specify the index name or alias. Set the `name` argument of `#[Field]` to the OpenSearch field name. The indexer reads the value from the annotated PHP property. Put `#[OpenSearchResource]` on the Shared Search resource to associate it with the schema.
 
 ```php
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
@@ -36,10 +38,10 @@ use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
 final readonly class ExampleIndex
 {
     public function __construct(
-        #[Field(type: FieldType::Text, searchable: true, sortKey: 'name')]
-        public string $name,
+        #[Field(name: 'display_name', type: FieldType::Text, searchable: true, sortKey: 'name')]
+        public string $displayName,
 
-        #[Field(type: FieldType::Text, searchable: true)]
+        #[Field(name: 'description', type: FieldType::Text, searchable: true)]
         public ?string $description,
     ) {
     }

@@ -187,7 +187,7 @@ final readonly class ExampleSearchResource implements SearchResource
 final readonly class ExampleIndex
 {
     public function __construct(
-        #[Field(type: FieldType::Text, searchable: true)]
+        #[Field(name: 'name', type: FieldType::Text, searchable: true)]
         public string $name,
     ) {
     }

@@ -55,7 +55,7 @@ final readonly class AttributeIndexDefinitionReader implements IndexDefinitionRe
 
             $field = $attribute->newInstance();
             $fields[] = new IndexField(
-                name: $property->getName(),
+                name: $field->name,
                 type: $field->type,
                 searchable: $field->searchable,
                 sortKey: $field->sortKey,

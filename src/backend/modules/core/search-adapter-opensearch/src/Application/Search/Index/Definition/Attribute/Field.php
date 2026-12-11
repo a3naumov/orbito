@@ -10,6 +10,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldTyp
 final readonly class Field
 {
     public function __construct(
+        public string $name,
         public FieldType $type,
         public bool $searchable = false,
         public ?string $sortKey = null,

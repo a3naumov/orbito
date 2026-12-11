@@ -30,6 +30,7 @@ final readonly class ListIndicesHandler
 
         foreach ($this->resources->all() as $resource) {
             $indices[] = new IndexSummary(
+                resource: $resource->resource->type(),
                 name: $resource->indexDefinition->index,
                 status: $this->statuses->resolve(resource: $resource),
             );

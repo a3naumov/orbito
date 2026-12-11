@@ -13,13 +13,13 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldTyp
 final readonly class ProjectIndex
 {
     public function __construct(
-        #[Field(type: FieldType::Text, searchable: true, sortKey: ProjectSortField::Name->value)]
+        #[Field(name: 'name', type: FieldType::Text, searchable: true, sortKey: ProjectSortField::Name->value)]
         public string $name,
 
-        #[Field(type: FieldType::Keyword, searchable: true, sortKey: ProjectSortField::Key->value)]
+        #[Field(name: 'key', type: FieldType::Keyword, searchable: true, sortKey: ProjectSortField::Key->value)]
         public string $key,
 
-        #[Field(type: FieldType::Text, searchable: true)]
+        #[Field(name: 'description', type: FieldType::Text, searchable: true)]
         public ?string $description,
     ) {
     }
