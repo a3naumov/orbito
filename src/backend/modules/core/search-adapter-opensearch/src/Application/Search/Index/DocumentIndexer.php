@@ -8,6 +8,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\IndexingClient
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexBatch;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDeletionBatch;
 
 final readonly class DocumentIndexer
 {
@@ -35,11 +36,43 @@ final readonly class DocumentIndexer
         }
 
         foreach ($batch->documents as $document) {
-            if ('' === trim($document->id)) {
-                throw new OperationFailed(message: 'A document in OpenSearch index '.$batch->index.' is missing its ID.');
-            }
+            $this->assertDocumentId(index: $batch->index, id: $document->id);
         }
 
         $this->client->bulkIndex(batch: $batch);
+    }
+
+    /**
+     * @throws OperationFailed
+     */
+    public function delete(string $index, string $id): void
+    {
+        $this->bulkDelete(batch: new IndexDeletionBatch(index: $index, ids: [$id]));
+    }
+
+    /**
+     * @throws OperationFailed
+     */
+    public function bulkDelete(IndexDeletionBatch $batch): void
+    {
+        if ([] === $batch->ids) {
+            return;
+        }
+
+        foreach ($batch->ids as $id) {
+            $this->assertDocumentId(index: $batch->index, id: $id);
+        }
+
+        $this->client->bulkDelete(batch: $batch);
+    }
+
+    /**
+     * @throws OperationFailed
+     */
+    private function assertDocumentId(string $index, string $id): void
+    {
+        if ('' === trim($id)) {
+            throw new OperationFailed(message: 'A document in OpenSearch index '.$index.' is missing its ID.');
+        }
     }
 }

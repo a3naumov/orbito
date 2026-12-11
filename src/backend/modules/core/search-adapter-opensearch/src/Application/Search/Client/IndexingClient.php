@@ -7,6 +7,7 @@ namespace Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexBatch;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDeletionBatch;
 
 interface IndexingClient
 {
@@ -17,4 +18,14 @@ interface IndexingClient
      * @throws OperationFailed
      */
     public function bulkIndex(IndexBatch $batch): void;
+
+    /**
+     * @throws OperationFailed
+     */
+    public function bulkDelete(IndexDeletionBatch $batch): void;
+
+    /**
+     * @throws OperationFailed
+     */
+    public function delete(string $index, string $id): void;
 }

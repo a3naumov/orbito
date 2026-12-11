@@ -12,9 +12,12 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Response\ResponseBuil
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexBatch;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDeletionBatch;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Request;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Response;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Index\IndexNameValidator;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Request\Bulk\BulkRequestBodyBuilder;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Response\Bulk\BulkDeleteResponseValidator;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Response\Bulk\BulkResponseValidator;
 
 final readonly class SdkClient implements SearchClient, IndexCatalog, IndexingClient
@@ -24,6 +27,8 @@ final readonly class SdkClient implements SearchClient, IndexCatalog, IndexingCl
         private ResponseBuilder $responseBuilder,
         private BulkRequestBodyBuilder $bulkRequestBodyBuilder,
         private BulkResponseValidator $bulkResponseValidator,
+        private BulkDeleteResponseValidator $bulkDeleteResponseValidator,
+        private IndexNameValidator $indexNameValidator,
     ) {
     }
 
@@ -74,17 +79,60 @@ final readonly class SdkClient implements SearchClient, IndexCatalog, IndexingCl
     public function bulkIndex(IndexBatch $batch): void
     {
         $body = $this->bulkRequestBodyBuilder->build(batch: $batch);
+        $payload = $this->sendBulkRequest(
+            index: $batch->index,
+            body: $body,
+            failureMessage: 'OpenSearch bulk indexing failed for '.$batch->index.'.',
+        );
 
+        $this->bulkResponseValidator->validate(index: $batch->index, payload: $payload, expectedItems: count($batch->documents));
+    }
+
+    /**
+     * @throws OperationFailed
+     */
+    public function delete(string $index, string $id): void
+    {
+        $this->bulkDelete(batch: new IndexDeletionBatch(index: $index, ids: [$id]));
+    }
+
+    /**
+     * @throws OperationFailed
+     */
+    public function bulkDelete(IndexDeletionBatch $batch): void
+    {
+        if ([] === $batch->ids) {
+            return;
+        }
+
+        $this->indexNameValidator->validate(name: $batch->index, kind: 'index');
+        $target = 1 === count($batch->ids) ? $batch->index.' (document '.$batch->ids[0].')' : $batch->index;
+
+        // Bulk preserves structured results for missing documents and missing indices.
+        $payload = $this->sendBulkRequest(
+            index: $batch->index,
+            body: $this->bulkRequestBodyBuilder->buildDeletion(batch: $batch),
+            failureMessage: 'OpenSearch bulk deletion failed for '.$target.'.',
+        );
+
+        $this->bulkDeleteResponseValidator->validate(batch: $batch, payload: $payload);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $body
+     *
+     * @throws OperationFailed
+     */
+    private function sendBulkRequest(string $index, array $body, string $failureMessage): mixed
+    {
         try {
-            $payload = $this->client->bulk([
-                'index' => $batch->index,
+            return $this->client->bulk([
+                'index' => $index,
                 'body' => $body,
                 'client' => ['headers' => ['Content-Type' => 'application/x-ndjson']],
             ]);
         } catch (\Throwable $exception) {
-            throw new OperationFailed(message: 'OpenSearch bulk indexing failed for '.$batch->index.'.', previous: $exception);
+            throw new OperationFailed(message: $failureMessage, previous: $exception);
         }
-
-        $this->bulkResponseValidator->validate(index: $batch->index, payload: $payload, expectedItems: count($batch->documents));
     }
 }

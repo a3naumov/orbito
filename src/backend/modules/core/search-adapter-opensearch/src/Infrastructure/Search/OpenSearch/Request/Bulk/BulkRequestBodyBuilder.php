@@ -8,6 +8,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSo
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexBatch;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDeletionBatch;
 
 final readonly class BulkRequestBodyBuilder
 {
@@ -34,5 +35,13 @@ final readonly class BulkRequestBodyBuilder
         }
 
         return $body;
+    }
+
+    /**
+     * @return list<array{delete: array{_id: string}}>
+     */
+    public function buildDeletion(IndexDeletionBatch $batch): array
+    {
+        return array_map(static fn (string $id): array => ['delete' => ['_id' => $id]], $batch->ids);
     }
 }

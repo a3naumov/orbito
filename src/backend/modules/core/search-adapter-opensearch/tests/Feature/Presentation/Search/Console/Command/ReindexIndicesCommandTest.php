@@ -19,6 +19,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\FieldType;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexBatch;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDefinition;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDeletionBatch;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDocument;
 use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
 use Orbito\Shared\Search\Application\Search\Registry\SearchResourceRegistry;
@@ -217,6 +218,16 @@ final class RecordingReindexClient implements IndexManagementClient, IndexingCli
         if (null !== $this->afterRefresh) {
             ($this->afterRefresh)();
         }
+    }
+
+    public function delete(string $index, string $id): void
+    {
+        $this->bulkDelete(batch: new IndexDeletionBatch(index: $index, ids: [$id]));
+    }
+
+    public function bulkDelete(IndexDeletionBatch $batch): void
+    {
+        throw new \LogicException('Reindexing should not delete documents.');
     }
 
     public function switchAlias(string $alias, string $targetIndex): void
