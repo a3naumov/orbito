@@ -113,9 +113,11 @@ final readonly class SdkClient implements SearchClient, IndexCatalog, IndexingCl
         $this->indexNameValidator->validate(name: $batch->index, kind: 'index');
 
         if ($batch->requireAlias) {
+            $alias = $batch->index;
+
             // OpenSearch does not apply require_alias to bulk delete actions.
             try {
-                $exists = $this->client->indices()->existsAlias(['name' => $batch->index, 'expand_wildcards' => 'all']);
+                $exists = $this->client->indices()->existsAlias(['name' => $alias, 'expand_wildcards' => 'all']);
             } catch (\Throwable $exception) {
                 throw new OperationFailed(message: 'Could not check OpenSearch alias '.$alias.'.', previous: $exception);
             }
