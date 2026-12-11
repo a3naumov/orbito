@@ -22,7 +22,7 @@ final class IndexDocumentSourceMapper
     }
 
     /**
-     * @param IndexDocument<covariant object> $document
+     * @param IndexDocument<object> $document
      *
      * @return array<string, mixed>
      *

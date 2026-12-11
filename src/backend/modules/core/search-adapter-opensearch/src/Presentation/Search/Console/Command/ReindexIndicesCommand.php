@@ -7,16 +7,26 @@ namespace Orbito\Core\SearchAdapterOpenSearch\Presentation\Search\Console\Comman
 use Illuminate\Console\Command;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\UseCase\ReindexIndices\ReindexIndicesCommand as ReindexCommand;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\UseCase\ReindexIndices\ReindexIndicesHandler;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
+use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 
 final class ReindexIndicesCommand extends Command
 {
     protected $signature = 'opensearch:indices:reindex {resources? : Comma-separated resource types (defaults to all)}';
 
-    protected $description = 'Reindex OpenSearch indices (placeholder)';
+    protected $description = 'Rebuild and publish OpenSearch indices';
 
     public function handle(ReindexIndicesHandler $handler): int
     {
-        $handler->handle(command: new ReindexCommand(resources: $this->resources()));
+        try {
+            $handler->handle(command: new ReindexCommand(resources: $this->resources()));
+        } catch (InvalidIndexDefinition|OperationFailed $exception) {
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $this->info('OpenSearch reindex completed.');
 
         return self::SUCCESS;
     }

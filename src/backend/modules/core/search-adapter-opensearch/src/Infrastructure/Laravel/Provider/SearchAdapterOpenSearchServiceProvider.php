@@ -13,10 +13,14 @@ use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Client\SearchClient;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Engine\OpensearchSearchEngine;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader\AttributeIndexDefinitionReader;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDocumentSourceResolver;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Reindex\IndexReindexLock;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusCheck\IndexExistenceCheck;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Status\IndexStatusResolver;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\Field\TextFieldMappingBuilder;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Index\Mapping\IndexMappingBuilder;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexDocumentSourceResolver;
+use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\Laravel\Index\LaravelIndexReindexLock;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClient;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkClientFactory;
 use Orbito\Core\SearchAdapterOpenSearch\Infrastructure\Search\OpenSearch\Client\SdkIndexManagementClient;
@@ -35,6 +39,8 @@ final class SearchAdapterOpenSearchServiceProvider extends ModuleServiceProvider
         IndexingClient::class => SdkClient::class,
         IndexManagementClient::class => SdkIndexManagementClient::class,
         IndexDefinitionReader::class => AttributeIndexDefinitionReader::class,
+        IndexDocumentSourceResolver::class => LaravelIndexDocumentSourceResolver::class,
+        IndexReindexLock::class => LaravelIndexReindexLock::class,
     ];
 
     protected ?array $configs = ['config/opensearch.php'];

@@ -8,6 +8,7 @@
 
 - Install the OpenSearch PHP SDK with the backend and discover `SearchAdapterOpenSearchServiceProvider` automatically.
 - List the index definitions registered by Orbito modules and show which indices or aliases exist in OpenSearch.
+- Rebuild indices from registered document sources and publish them through stable search aliases.
 - Derive OpenSearch field mappings, search fields, and sort keys from an index class with PHP attributes.
 - Build OpenSearch requests with pagination, full-text search, and configured sort fields.
 - Execute searches through the application client contract and return the matching document IDs and exact total to Shared Search. Missing `#[OpenSearchResource]` attributes, invalid index definitions, and failed or incomplete OpenSearch responses produce `SearchFailed`.
@@ -16,6 +17,7 @@
 
 1. From the backend root, install the package with `composer require orbito/core-search-adapter-opensearch`. The backend already declares this package as a runtime dependency, so `composer install` installs it in existing checkouts.
 2. Set `OPENSEARCH_URL` if the backend cannot reach OpenSearch at `http://opensearch:9200`. Set `opensearch.connect_timeout` and `opensearch.timeout` to override the default connection timeout of 2 seconds and request timeout of 5 seconds. Both values must be finite, non-negative numbers of seconds.
+3. Use a shared Laravel cache store with renewable atomic locks for reindexing across processes. The backend uses Redis by default.
 
 ## Usage
 
@@ -23,7 +25,9 @@ From the backend root, run `php bin/artisan opensearch:indices:list` to display 
 
 The command reads index definitions from registered search resources with the `#[OpenSearchResource]` attribute.
 
-The manual reindex command is a placeholder and currently exits successfully without writing to OpenSearch. Run `php bin/artisan opensearch:indices:reindex` to select all resources or `php bin/artisan opensearch:indices:reindex projects,tasks` to select specific resource types.
+Run `php bin/artisan opensearch:indices:reindex` to rebuild all resources with a document source. Pass a comma-separated list of resource types to rebuild specific resources, for example `php bin/artisan opensearch:indices:reindex projects`. Configure the source class with the `documentSource` argument of `#[OpenSearchResource]`.
+
+Reindexing writes up to 500 documents per batch to a new physical index and switches the search alias after a successful refresh. Previous and incomplete physical indices are retained.
 
 Define an index class in the integration module. Use `#[Index]` to specify the index name or alias. Set the `name` argument of `#[Field]` to the OpenSearch field name. The indexer reads the value from the annotated PHP property. Put `#[OpenSearchResource]` on the Shared Search resource to associate it with the schema.
 

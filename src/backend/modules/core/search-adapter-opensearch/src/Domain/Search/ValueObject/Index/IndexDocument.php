@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index;
 
 /**
- * @template TSource of object
+ * @template-covariant TSource of object
  */
 final readonly class IndexDocument
 {

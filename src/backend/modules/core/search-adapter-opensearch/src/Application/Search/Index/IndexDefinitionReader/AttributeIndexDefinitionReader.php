@@ -7,7 +7,7 @@ namespace Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefi
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Field;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\Definition\Attribute\Index;
 use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Index\IndexDefinitionReader;
-use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResource;
+use Orbito\Core\SearchAdapterOpenSearch\Application\Search\Resource\Attribute\OpenSearchResourceAttributeReader;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\InvalidIndexDefinition;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\SearchResourceNotConfigured;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDefinition;
@@ -16,16 +16,20 @@ use Orbito\Shared\Search\Application\Search\Contract\SearchResource;
 
 final readonly class AttributeIndexDefinitionReader implements IndexDefinitionReader
 {
+    public function __construct(
+        private OpenSearchResourceAttributeReader $attributes,
+    ) {
+    }
+
     /**
      * @throws SearchResourceNotConfigured
      * @throws InvalidIndexDefinition
      */
     public function readForResource(SearchResource $resource): IndexDefinition
     {
-        $attribute = new \ReflectionClass($resource)->getAttributes(OpenSearchResource::class)[0]
-            ?? throw new SearchResourceNotConfigured(message: 'No OpenSearchResource attribute is declared for resource '.$resource->type().'.');
+        $attribute = $this->attributes->read(resource: $resource);
 
-        return $this->read(indexClass: $attribute->newInstance()->indexDefinition);
+        return $this->read(indexClass: $attribute->indexDefinition);
     }
 
     /**

@@ -8,7 +8,7 @@ use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\Exception\OperationFailed;
 use Orbito\Core\SearchAdapterOpenSearch\Domain\Search\ValueObject\Index\IndexDocument;
 
 /**
- * @template TSource of object
+ * @template-covariant TSource of object
  */
 interface IndexDocumentSource
 {
