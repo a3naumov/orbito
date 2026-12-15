@@ -17,3 +17,11 @@ config/secrets/*/*.decrypt.private.php
 .idea/
 .vscode/
 .DS_Store
+
+# Tests and development tools
+tests/
+bin/phpunit
+phpunit*.xml
+.phpunit.cache/
+phpstan.neon*
+.php-cs-fixer.*
