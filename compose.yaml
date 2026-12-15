@@ -1,3 +1,8 @@
+x-postgres-env: &postgres-env
+  POSTGRES_USER: ${SERVICE_POSTGRES_USER:-dbuser}
+  POSTGRES_PASSWORD: ${SERVICE_POSTGRES_PASSWORD:-dbpassword}
+  POSTGRES_DB: ${SERVICE_POSTGRES_DB:-orbito}
+
 services:
   caddy:
     container_name: ${COMPOSE_PROJECT_NAME}-caddy
@@ -27,6 +32,12 @@ services:
         APP_GID: ${SERVICE_BACKEND_GID:-1000}
     image: ${COMPOSE_PROJECT_NAME}-backend
     environment:
+      # Postgres environment
+      <<: *postgres-env
+      POSTGRES_HOST: ${SERVICE_BACKEND_POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${SERVICE_BACKEND_POSTGRES_INTERNAL_PORT:-5432}
+      POSTGRES_SERVER_VERSION: ${SERVICE_BACKEND_POSTGRES_SERVER_VERSION:-19}
+
       # Trust forwarded headers only from Caddy.
       SYMFONY_TRUSTED_PROXIES: "172.30.0.2"
       SYMFONY_TRUSTED_HEADERS: "x-forwarded-for,x-forwarded-proto"
@@ -38,10 +49,7 @@ services:
   postgres:
     container_name: ${COMPOSE_PROJECT_NAME}-postgres
     image: postgres:19.0-alpine3.25
-    environment:
-      POSTGRES_USER: ${SERVICE_POSTGRES_USER:-dbuser}
-      POSTGRES_PASSWORD: ${SERVICE_POSTGRES_PASSWORD:-dbpassword}
-      POSTGRES_DB: ${SERVICE_POSTGRES_DB:-orbito}
+    environment: *postgres-env
     volumes:
       - type: volume
         source: postgres-data
