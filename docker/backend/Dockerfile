@@ -49,6 +49,38 @@ COPY --from=php_conf /dev/xdebug.ini ${PHP_INI_DIR}/conf.d/zz-xdebug.ini
 USER ${APP_USER}:${APP_GROUP}
 
 # ======================================================================================================================
+# Dependencies
+# ======================================================================================================================
+FROM base AS dependencies
+
+COPY composer.json composer.lock symfony.lock ./
+
+RUN chown "$APP_USER:$APP_GROUP" /app
+
+USER ${APP_USER}:${APP_GROUP}
+
+# --no-dev          Skip development dependencies.
+# --no-interaction  Prevent interactive prompts during Docker builds.
+# --no-scripts      Skip Composer scripts until the application is available.
+# --no-autoloader   Defer autoloader generation until the source code is copied.
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-scripts \
+    --no-autoloader
+
+COPY src/ ./src/
+
+# --no-dev    Exclude development autoloading rules.
+# --optimize  Generate a class map for faster class loading.
+#
+# dump-env prod --empty
+# Generate .env.local.php with APP_ENV=prod without reading .env files.
+# All other environment variables must be provided at runtime.
+RUN composer dump-autoload --no-dev --optimize \
+    && composer dump-env prod --empty
+
+# ======================================================================================================================
 # Prod
 # ======================================================================================================================
 FROM base as prod
@@ -59,6 +91,9 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY --from=php_conf /prod/opcache.ini ${PHP_INI_DIR}/conf.d/zz-opcache.ini
 
 COPY . /app
+
+COPY --from=dependencies /app/vendor ./vendor
+COPY --from=dependencies /app/.env.local.php ./
 
 # Create writable directories for Symfony cache and logs
 RUN mkdir -p var/cache var/log \

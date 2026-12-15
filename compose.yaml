@@ -10,7 +10,8 @@ services:
         source: caddy-data
         target: /data
     networks:
-      - proxy
+      proxy:
+        ipv4_address: 172.30.0.2
 
   backend:
     container_name: ${COMPOSE_PROJECT_NAME}-backend
@@ -25,6 +26,10 @@ services:
         APP_UID: ${SERVICE_BACKEND_UID:-1000}
         APP_GID: ${SERVICE_BACKEND_GID:-1000}
     image: ${COMPOSE_PROJECT_NAME}-backend
+    environment:
+      # Trust forwarded headers only from Caddy.
+      SYMFONY_TRUSTED_PROXIES: "172.30.0.2"
+      SYMFONY_TRUSTED_HEADERS: "x-forwarded-for,x-forwarded-proto"
     working_dir: /app
     networks:
       - proxy
@@ -60,6 +65,10 @@ networks:
   proxy:
     name: ${COMPOSE_PROJECT_NAME}-proxy
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          ip_range: 172.30.0.128/25
   backend:
     name: ${COMPOSE_PROJECT_NAME}-backend
     driver: bridge
