@@ -18,3 +18,7 @@ services:
   postgres:
     ports:
       - "127.0.0.1:${SERVICE_POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:${SERVICE_REDIS_PORT:-6379}:6379"

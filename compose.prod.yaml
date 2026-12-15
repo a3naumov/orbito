@@ -21,8 +21,12 @@ services:
     environment:
       # Application secret used for cryptographic signing.
       APP_SECRET: ${SERVICE_BACKEND_APP_SECRET:-6ffa38b3ec74fda19e6b11eb0f94843b}
+
       # Base URI for generating absolute URLs outside HTTP requests.
       DEFAULT_URI: https://${SITE_DOMAIN:-localhost}
+
+      # Enable worker mode (to keep Symfony in memory between HTTP requests).
+      FRANKENPHP_CONFIG: "worker /app/public/index.php ${SERVICE_BACKEND_WORKERS:-2}"
     restart: unless-stopped
     healthcheck:
       # Verify that Symfony boots and responds with HTTP 204.
