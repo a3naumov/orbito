@@ -48,7 +48,13 @@ RUN install-php-extensions xdebug
 # Use the "zz-" prefix to load settings after docker-php-ext-xdebug.ini
 COPY --from=php_conf /dev/xdebug.ini ${PHP_INI_DIR}/conf.d/zz-xdebug.ini
 
+COPY --from=entrypoint --chmod=755 /entrypoint.dev.sh /usr/local/bin/entrypoint
+
 USER ${APP_USER}:${APP_GROUP}
+
+ENTRYPOINT ["entrypoint"]
+
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
 
 # ======================================================================================================================
 # Dependencies

@@ -29,5 +29,6 @@ jobs:
         needs: check
         runs-on: ubuntu-latest
         steps:
-            -   uses: actions/checkout@v7
-            -   run: docker compose -f compose.yaml -f compose.prod.yaml build backend
+            - uses: actions/checkout@v7
+            - run: make init
+            - run: docker compose -f compose.yaml -f compose.prod.yaml build backend

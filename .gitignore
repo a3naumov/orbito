@@ -1,2 +1,25 @@
-/.idea/
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE settings
+.idea/
+.vscode/
+
+# Editor swap and backup files
+*.swp
+*.swo
+*~
+
+# Local environment files and secrets
 /.env
+/.env.*
+!/.env.example
+
+# Local Docker Compose overrides
+/compose.override.yaml
+/compose.override.yml
+
+# Composer credentials
+auth.json
