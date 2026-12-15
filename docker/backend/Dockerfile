@@ -10,6 +10,7 @@ WORKDIR /app
 
 # Install php extensions
 RUN install-php-extensions \
+    intl \
     pdo_pgsql \
     redis \
 ;
