@@ -38,6 +38,9 @@ services:
       POSTGRES_PORT: ${SERVICE_BACKEND_POSTGRES_INTERNAL_PORT:-5432}
       POSTGRES_SERVER_VERSION: ${SERVICE_BACKEND_POSTGRES_SERVER_VERSION:-19}
 
+      # Redis configuration
+      REDIS_URL: "redis://${SERVICE_BACKEND_REDIS_HOST:-redis}:${SERVICE_BACKEND_REDIS_INTERNAL_PORT:-6379}"
+
       # Trust forwarded headers only from Caddy.
       SYMFONY_TRUSTED_PROXIES: "172.30.0.2"
       SYMFONY_TRUSTED_HEADERS: "x-forwarded-for,x-forwarded-proto"

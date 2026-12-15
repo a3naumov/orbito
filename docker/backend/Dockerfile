@@ -11,6 +11,7 @@ WORKDIR /app
 # Install php extensions
 RUN install-php-extensions \
     pdo_pgsql \
+    redis \
 ;
 
 # Install composer
