@@ -1,0 +1,6 @@
+{$SITE_DOMAIN} {
+    log
+    encode
+
+    reverse_proxy backend:80
+}

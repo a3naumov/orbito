@@ -1,0 +1,20 @@
+services:
+  caddy:
+    build:
+      target: dev
+    image: ${COMPOSE_PROJECT_NAME}-caddy:dev
+    ports:
+      - "127.0.0.1:${SERVICE_CADDY_HTTP_PORT:-80}:80"
+
+  backend:
+    build:
+      target: dev
+    image: ${COMPOSE_PROJECT_NAME}-backend:dev
+    volumes:
+      - type: bind
+        source: ./src/backend
+        target: /app
+
+  postgres:
+    ports:
+      - "127.0.0.1:${SERVICE_POSTGRES_PORT:-5432}:5432"

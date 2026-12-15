@@ -1,0 +1,19 @@
+# Dependencies
+vendor/
+node_modules/
+
+# Runtime
+var/
+
+# Environment
+.env
+.env.*
+
+# Secrets
+auth.json
+config/secrets/*/*.decrypt.private.php
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,65 @@
+services:
+  caddy:
+    container_name: ${COMPOSE_PROJECT_NAME}-caddy
+    build:
+      context: ./docker/caddy
+      dockerfile: Dockerfile
+    image: ${COMPOSE_PROJECT_NAME}-caddy
+    volumes:
+      - type: volume
+        source: caddy-data
+        target: /data
+    networks:
+      - proxy
+
+  backend:
+    container_name: ${COMPOSE_PROJECT_NAME}-backend
+    build:
+      context: ./src/backend
+      dockerfile: ../../docker/backend/Dockerfile
+      additional_contexts:
+        php_conf: ./docker/backend/conf
+      args:
+        APP_USER: ${SERVICE_BACKEND_USER:-appuser}
+        APP_GROUP: ${SERVICE_BACKEND_GROUP:-appgroup}
+        APP_UID: ${SERVICE_BACKEND_UID:-1000}
+        APP_GID: ${SERVICE_BACKEND_GID:-1000}
+    image: ${COMPOSE_PROJECT_NAME}-backend
+    working_dir: /app
+    networks:
+      - proxy
+      - backend
+
+  postgres:
+    container_name: ${COMPOSE_PROJECT_NAME}-postgres
+    image: postgres:19.0-alpine3.25
+    environment:
+      POSTGRES_USER: ${SERVICE_POSTGRES_USER:-dbuser}
+      POSTGRES_PASSWORD: ${SERVICE_POSTGRES_PASSWORD:-dbpassword}
+      POSTGRES_DB: ${SERVICE_POSTGRES_DB:-orbito}
+    volumes:
+      - type: volume
+        source: postgres-data
+        target: /var/lib/postgresql
+    networks:
+      - backend
+
+  redis:
+    container_name: ${COMPOSE_PROJECT_NAME}-redis
+    image: redis:8.12.2-alpine3.23
+    networks:
+      - backend
+
+volumes:
+  caddy-data:
+    driver: local
+  postgres-data:
+    driver: local
+
+networks:
+  proxy:
+    name: ${COMPOSE_PROJECT_NAME}-proxy
+    driver: bridge
+  backend:
+    name: ${COMPOSE_PROJECT_NAME}-backend
+    driver: bridge

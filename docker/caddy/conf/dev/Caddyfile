@@ -1,0 +1,4 @@
+:80 {
+    log
+    reverse_proxy backend:80
+}
