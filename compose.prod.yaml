@@ -25,7 +25,11 @@ services:
       DEFAULT_URI: https://${SITE_DOMAIN:-localhost}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:2019/metrics"]
+      # Verify that Symfony boots and responds with HTTP 204.
+      test: [ "CMD-SHELL", "curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1/healthz | grep -qx 204" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
       start_period: 10s
       start_interval: 2s
     depends_on:
