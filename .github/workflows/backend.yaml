@@ -12,9 +12,29 @@ jobs:
         runs-on: ubuntu-latest
         env:
             APP_ENV: test
+            POSTGRES_HOST: 127.0.0.1
+            POSTGRES_PORT: '5432'
+            POSTGRES_SERVER_VERSION: '19'
+            POSTGRES_DB: orbito
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: ci-only
         defaults:
             run:
                 working-directory: src/backend
+        services:
+            postgres:
+                image: postgres:19.0-alpine3.25
+                env:
+                    POSTGRES_DB: orbito
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: ci-only
+                ports:
+                    - '127.0.0.1:5432:5432'
+                options: >-
+                    --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d orbito"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
         steps:
             - uses: actions/checkout@v7
             - uses: shivammathur/setup-php@v2

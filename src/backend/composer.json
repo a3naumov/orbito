@@ -19,6 +19,7 @@
         "symfony/uid": "8.2.*"
     },
     "require-dev": {
+        "dama/doctrine-test-bundle": "^8.8",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-doctrine": "^2.1",
@@ -73,9 +74,14 @@
         "analyse": "phpstan analyse",
         "cs:check": "php-cs-fixer check --diff",
         "cs:fix": "php-cs-fixer fix",
+        "test:db:prepare": [
+            "@php bin/console doctrine:database:create --env=test --if-not-exists",
+            "@php bin/console doctrine:migrations:migrate --env=test --no-interaction"
+        ],
         "check": [
             "@cs:check",
             "@analyse",
+            "@test:db:prepare",
             "@php bin/phpunit"
         ]
     },
