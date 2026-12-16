@@ -1,0 +1,22 @@
+---
+name: orbito-backend-rules
+description: "Apply Orbito's backend conventions in src/backend. Use when writing, suggesting, or reviewing PHP methods and their PHPDoc, or working with Doctrine ORM, DBAL, persistence models, mapping attributes, indexes, schema changes, and migrations."
+---
+
+# Orbito Backend Rules
+
+Read only the groups relevant to the task. Apply the same conventions when
+suggesting code, editing files, or reviewing changes.
+
+## Rule groups
+
+### Formatting
+
+When writing, suggesting, or reviewing PHP methods, follow the
+[formatting rules](references/formatting.md) for method PHPDoc.
+
+### Doctrine
+
+For any Doctrine work, read [Doctrine rules](references/doctrine.md) first.
+This includes ORM and DBAL code, persistence models, schema diffs, and
+migrations. Check both the mapping and the intended PostgreSQL schema.
