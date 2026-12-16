@@ -25,3 +25,8 @@ phpunit*.xml
 .phpunit.cache/
 phpstan.neon*
 .php-cs-fixer.*
+
+# Development tools and project metadata
+.agents/
+.editorconfig
+.gitignore

@@ -81,8 +81,7 @@ successful assignment.
 
 ## Check integration
 
-Paths below are relative to `src/backend/`. Follow `AGENTS.md` for local
-Symfony conventions. Check the relevant configuration before changing it.
+Paths below are relative to `src/backend/`.
 
 - `composer.json` maps `App\` to `src/`. Check `config/services.php` and
   `config/routes.php` before registering services or routes manually.
