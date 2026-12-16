@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Shared\ErrorHandling\Presentation\Http\Controller;
+namespace App\Shared\ErrorHandling\Presentation\Error\Http\Controller;
 
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 use Symfony\Component\HttpFoundation\JsonResponse;

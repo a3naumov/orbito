@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Functional\Shared\Health\Presentation\Http\Controller;
+namespace App\Tests\Functional\Shared\Health\Presentation\Health\Http\Controller;
 
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Functional\Shared\ErrorHandling\Presentation\Http\Controller;
+namespace App\Tests\Functional\Shared\ErrorHandling\Presentation\Error\Http\Controller;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
