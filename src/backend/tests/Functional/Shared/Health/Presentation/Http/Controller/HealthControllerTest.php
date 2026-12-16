@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Shared\Health\Presentation\Http\Controller;
 
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
 class HealthControllerTest extends WebTestCase
 {
-    public function testHealthCheckReturnsNoContent(): void
+    #[Test]
+    public function healthCheckReturnsNoContent(): void
     {
         $client = self::createClient();
         $client->request('GET', '/healthz');
