@@ -1,7 +1,0 @@
-cache:
-    # Isolate cache keys by application and environment.
-    prefix_seed: 'orbito/%kernel.environment%'
-
-    # Redis
-    app: cache.adapter.redis
-    default_redis_provider: '%env(REDIS_URL)%'

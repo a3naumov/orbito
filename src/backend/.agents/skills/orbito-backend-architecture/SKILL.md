@@ -84,12 +84,15 @@ successful assignment.
 Paths below are relative to `src/backend/`. Follow `AGENTS.md` for local
 Symfony conventions. Check the relevant configuration before changing it.
 
-- `composer.json` maps `App\` to `src/`. Check `config/services.yaml` and
-  `config/routes.yaml` for existing discovery before adding registrations.
-- For persistence changes, verify the namespace and directory in
-  `config/packages/doctrine.yaml`. The original `App\Entity` mapping covers
-  `src/Entity`. Check `config/packages/doctrine_migrations.yaml` before
-  choosing a migration path.
+- `composer.json` maps `App\` to `src/`. Check `config/services.php` and
+  `config/routes.php` before registering services or routes manually.
+  Service discovery excludes each module's `Domain/` directory.
+- Keep Doctrine persistence models in the owning module's `Infrastructure/`
+  layer. Doctrine discovers entities with ORM attributes during Symfony's
+  class scan. Check `config/packages/doctrine.php` before adding explicit
+  mappings.
+- All modules share one migration history. Use `App\Migrations` in
+  `src/Migrations/` as configured in `config/packages/doctrine_migrations.php`.
 - Test the affected rule and its observable API behavior. For workspace
   access changes, include a case where the actor has permission only in
   another workspace. Run `composer check` in the backend container for
