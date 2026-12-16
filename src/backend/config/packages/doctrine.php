@@ -19,6 +19,10 @@ return App::config([
         'orm' => [
             // Convert entity and property names to snake_case for database tables and columns.
             'naming_strategy' => 'doctrine.orm.naming_strategy.underscore',
+
+            // Use the DBAL schema editor to build the expected database schema from ORM mappings.
+            // Doctrine compares it with the actual schema to validate it and generate migrations.
+            'use_schema_editor_api' => true,
         ],
     ],
 
