@@ -175,4 +175,131 @@ final class ProjectControllerTest extends WebTestCase
 
         self::assertProblemDetails($status, $title);
     }
+
+    #[Test]
+    public function renamesProject(): void
+    {
+        $client = self::createClient();
+
+        $client->jsonRequest('POST', '/api/projects', ['name' => 'Orbito']);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $created = json_decode(
+            $client->getResponse()->getContent(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        $path = '/api/projects/'.$created['id'];
+        $expected = json_encode([
+            'id' => $created['id'],
+            'name' => 'Orbito Board',
+        ], JSON_THROW_ON_ERROR);
+
+        $client->jsonRequest('PATCH', $path, ['name' => '  Orbito Board  ']);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertResponseHeaderSame('Content-Type', 'application/json');
+        self::assertJsonStringEqualsJsonString($expected, $client->getResponse()->getContent());
+
+        $client->request('GET', $path);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertJsonStringEqualsJsonString($expected, $client->getResponse()->getContent());
+    }
+
+    #[Test]
+    #[TestWith(
+        ['invalid-id', Response::HTTP_BAD_REQUEST, 'Bad Request'],
+        'malformed ID',
+    )]
+    #[TestWith(
+        ['017f22e2-79b0-7cc3-98c4-dc0c0c073990', Response::HTTP_NOT_FOUND, 'Not Found'],
+        'missing project',
+    )]
+    public function rejectsRenameWhenProjectLookupFails(
+        string $id,
+        int $status,
+        string $title,
+    ): void {
+        $client = self::createClient();
+        $client->catchExceptions(false);
+
+        $client->jsonRequest('PATCH', '/api/projects/'.$id, [
+            'name' => 'Orbito Board',
+        ]);
+
+        self::assertProblemDetails($status, $title);
+    }
+
+
+    #[Test]
+    public function rejectsBlankNameAndKeepsOriginalProject(): void
+    {
+        $client = self::createClient();
+
+        $client->jsonRequest('POST', '/api/projects', ['name' => 'Orbito']);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $original = $client->getResponse()->getContent();
+        $id = json_decode($original, true, flags: JSON_THROW_ON_ERROR)['id'];
+        $path = '/api/projects/'.$id;
+
+        $client->jsonRequest('PATCH', $path, ['name' => '   ']);
+
+        self::assertProblemDetails(Response::HTTP_UNPROCESSABLE_ENTITY, 'Unprocessable Content');
+
+        $client->request('GET', $path);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertJsonStringEqualsJsonString($original, $client->getResponse()->getContent());
+    }
+
+    #[Test]
+    public function deletesProject(): void
+    {
+        $client = self::createClient();
+
+        $client->jsonRequest('POST', '/api/projects', ['name' => 'Orbito']);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $created = json_decode(
+            $client->getResponse()->getContent(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        $path = '/api/projects/'.$created['id'];
+
+        $client->request('DELETE', $path);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        self::assertSame('', $client->getResponse()->getContent());
+
+        $client->request('GET', $path);
+
+        self::assertProblemDetails(Response::HTTP_NOT_FOUND, 'Not Found');
+    }
+
+    #[Test]
+    #[TestWith(
+        ['invalid-id', Response::HTTP_BAD_REQUEST, 'Bad Request'],
+        'malformed ID',
+    )]
+    #[TestWith(
+        ['017f22e2-79b0-7cc3-98c4-dc0c0c073990', Response::HTTP_NOT_FOUND, 'Not Found'],
+        'missing project',
+    )]
+    public function rejectsDeleteWhenProjectLookupFails(
+        string $id,
+        int $status,
+        string $title,
+    ): void {
+        $client = self::createClient();
+        $client->catchExceptions(false);
+
+        $client->request('DELETE', '/api/projects/'.$id);
+
+        self::assertProblemDetails($status, $title);
+    }
 }

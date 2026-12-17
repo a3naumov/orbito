@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Core\Project\Presentation\Project\Http\Api\Mapper;
 
 use App\Core\Project\Application\Project\Command\CreateProject\CreateProjectResult;
+use App\Core\Project\Application\Project\Command\RenameProject\RenameProjectResult;
 use App\Core\Project\Application\Project\ReadModel\ProjectView;
 use App\Core\Project\Presentation\Project\Http\Api\Mapper\ProjectResourceMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,5 +41,19 @@ final class ProjectResourceMapperTest extends TestCase
 
         self::assertSame($view->id, $resource->id);
         self::assertSame($view->name, $resource->name);
+    }
+
+    #[Test]
+    public function mapsRenameProjectResultToResource(): void
+    {
+        $result = new RenameProjectResult(
+            id: '017f22e2-79b0-7cc3-98c4-dc0c0c073991',
+            name: 'Orbito Board',
+        );
+
+        $resource = (new ProjectResourceMapper())->fromRenameProjectResult($result);
+
+        self::assertSame($result->id, $resource->id);
+        self::assertSame($result->name, $resource->name);
     }
 }
