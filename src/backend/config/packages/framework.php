@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Shared\ErrorHandling\Presentation\Error\Http\Controller\ErrorController;
+use App\Shared\ErrorHandling\Presentation\Error\Http\Api\Controller\ErrorController;
 use Symfony\Component\DependencyInjection\Loader\Configurator\App;
 
 return App::config([

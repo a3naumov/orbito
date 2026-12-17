@@ -19,4 +19,4 @@ parameters:
             -
                 identifier: missingType.checkedException
                 message: '#throws checked exception InvalidArgumentException\b#'
-                path: src/*/*/Presentation/*/Http/Controller/*.php
+                path: src/*/*/Presentation/*/Http/Api/Controller/*.php
