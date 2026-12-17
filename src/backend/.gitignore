@@ -20,3 +20,6 @@
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+# Symfony automatically generates this schema for YAML configuration.
+/config/schema.json
