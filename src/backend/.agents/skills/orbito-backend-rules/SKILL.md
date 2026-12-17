@@ -1,6 +1,6 @@
 ---
 name: orbito-backend-rules
-description: "Apply Orbito's backend conventions in src/backend. Use when writing, suggesting, or reviewing Symfony HTTP controllers, PHP methods and their PHPDoc, or working with Doctrine ORM, DBAL, persistence models, mapping attributes, indexes, schema changes, and migrations."
+description: "Apply Orbito's backend conventions in src/backend. Use when writing, suggesting, or reviewing Symfony HTTP controllers, PHP enums, class constants, methods and their PHPDoc, or working with Doctrine ORM, DBAL, persistence models, mapping attributes, indexes, schema changes, and migrations."
 ---
 
 # Orbito Backend Rules
@@ -12,8 +12,8 @@ suggesting code, editing files, or reviewing changes.
 
 ### Formatting
 
-When writing, suggesting, or reviewing PHP methods, follow the
-[formatting rules](references/formatting.md) for method PHPDoc.
+Follow the [formatting rules](references/formatting.md) for PHP enum cases,
+class constants, and method PHPDoc.
 
 ### HTTP controllers
 
