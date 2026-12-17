@@ -7,7 +7,7 @@ namespace App\Shared\Health\Presentation\Health\Http\Api\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-class HealthController
+final readonly class HealthController
 {
     #[Route('/api/healthz', name: 'app.api.health', methods: ['GET'])]
     public function __invoke(): Response

@@ -9,7 +9,7 @@ use Symfony\Component\ErrorHandler\Exception\FlattenException;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-final class ErrorController
+final readonly class ErrorController
 {
     public function __invoke(FlattenException $exception): ProblemDetailsResponse
     {

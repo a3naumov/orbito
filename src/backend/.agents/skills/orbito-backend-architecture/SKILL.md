@@ -54,8 +54,9 @@ Review source dependencies separately from the runtime call sequence.
 Use Symfony's PHP configuration as the composition root. Wire concrete
 adapters there when autowiring needs help. Keep the container out of the core.
 
-Place HTTP controllers under `Presentation/{Subdomain}/Http/Controller/`.
-`Shared/Health/Presentation/Health/` serves `GET /healthz` with an empty
+Place `final readonly` API controllers under
+`Presentation/{Subdomain}/Http/Api/Controller/`.
+`Shared/Health/Presentation/Health/` serves `GET /api/healthz` with an empty
 204 response. `Shared/ErrorHandling/Presentation/Error/` renders API errors.
 Both features currently need only the Presentation layer.
 
@@ -167,7 +168,7 @@ module path from `src/backend/src/`. Use the namespace
   rules and public module contracts. Include cycles between modules.
 
 For example, put the health check test in
-`tests/Functional/Shared/Health/Presentation/Health/Http/Controller/HealthControllerTest.php`.
+`tests/Functional/Shared/Health/Presentation/Health/Http/Api/Controller/HealthControllerTest.php`.
 Test the blank name rule in
 `tests/Unit/Core/Project/Domain/Project/ValueObject/ProjectNameTest.php`
 and assert that it throws `ProjectNameCannotBeBlank`. These paths are relative
